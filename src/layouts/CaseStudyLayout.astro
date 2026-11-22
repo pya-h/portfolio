@@ -87,6 +87,13 @@ const laneColors: Record<MacroLane, string> = {
         </div>
       )}
 
+      {(ownership || teamContext) && (
+        <div class="mb-4 text-xs font-mono text-(--ink-secondary) bg-(--bg-canvas) p-3 rounded-lg border border-(--border-subtle)">
+          {ownership && <div><strong class="text-(--ink-primary)">Role:</strong> {ownership}</div>}
+          {teamContext && <div class="mt-1"><strong class="text-(--ink-primary)">Team:</strong> {teamContext}</div>}
+        </div>
+      )}
+
       <!-- Tech Stack & Links Bar -->
       <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pt-4 border-t border-(--border-subtle)">
         <div class="flex flex-wrap gap-1.5">

@@ -1,0 +1,232 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import ProjectCard from '../../components/astro/ProjectCard.astro';
+import {
+  focusLanes,
+  projectsById,
+  claimsById,
+  experiences,
+  getProjectsByLane,
+} from '../../data/registry';
+import type { FocusLane } from '../../utils/schema';
+
+export function getStaticPaths() {
+  return focusLanes.map((lane) => ({
+    params: { lane: lane.slug },
+    props: { lane },
+  }));
+}
+
+interface Props {
+  lane: FocusLane;
+}
+
+const { lane } = Astro.props;
+
+const featuredProjects = lane.featuredProjectIds
+  .map((id) => projectsById.get(id))
+  .filter((p): p is NonNullable<typeof p> => Boolean(p));
+
+const recommendedProjects = lane.recommendedProjectIds
+  .map((id) => projectsById.get(id))
+  .filter((p): p is NonNullable<typeof p> => Boolean(p));
+
+const laneClaims = lane.featuredClaimIds
+  .map((id) => claimsById.get(id))
+  .filter((c): c is NonNullable<typeof c> => Boolean(c));
+
+const laneExperiences = experiences.filter((e) =>
+  lane.experienceHighlightIds.includes(e.id)
+);
+
+const totalLaneProjects = getProjectsByLane(lane.id);
+
+const laneThemes: Record<string, { badge: string; border: string }> = {
+  protocols: {
+    badge: 'bg-(--accent-signal-dim) text-(--accent-signal)',
+    border: 'border-(--accent-signal)/30',
+  },
+  backend: {
+    badge: 'bg-(--accent-systems-dim) text-(--accent-systems)',
+    border: 'border-(--accent-systems)/30',
+  },
+  systems: {
+    badge: 'bg-(--accent-status-dim) text-(--accent-status)',
+    border: 'border-(--accent-status)/30',
+  },
+};
+---
+
+<BaseLayout title={lane.seo.title} description={lane.seo.description}>
+  <!-- Hero Section -->
+  <div class="py-10 sm:py-14 border-b border-(--border-subtle) bg-(--bg-surface)">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6">
+      <nav class="flex items-center gap-2 text-xs font-mono text-(--ink-secondary) mb-6" aria-label="Breadcrumb">
+        <a href="/" class="hover:text-(--ink-primary) transition-colors">Overview</a>
+        <span>/</span>
+        <span class="text-(--ink-secondary)">Focus Lanes</span>
+        <span>/</span>
+        <span class="text-(--ink-primary) font-semibold">{lane.title}</span>
+      </nav>
+
+      <div class="max-w-3xl">
+        <div class="flex items-center gap-2 mb-3">
+          <span class="inline-block w-2 h-2 rounded-full bg-(--accent-signal)"></span>
+          <span class={`text-xs font-mono font-semibold uppercase tracking-wider px-2 py-0.5 rounded ${laneThemes[lane.id].badge}`}>
+            Engineering Focus Lane // {lane.slug}
+          </span>
+        </div>
+
+        <h1 class="text-3xl sm:text-4xl lg:text-5xl font-extrabold text-(--ink-primary) tracking-tight mb-3">
+          {lane.title}
+        </h1>
+        <p class="text-base sm:text-lg font-medium text-(--accent-signal) font-mono mb-4 leading-relaxed">
+          {lane.headline}
+        </p>
+        <p class="text-sm sm:text-base text-(--ink-secondary) leading-relaxed">
+          {lane.openingSummary}
+        </p>
+      </div>
+
+      <!-- Verified metrics strip for this lane -->
+      {laneClaims.length > 0 && (
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 mt-8 pt-6 border-t border-(--border-subtle)">
+          {laneClaims.map((claim) => (
+            <div class="p-3 rounded-lg bg-(--bg-canvas) border border-(--border-subtle)">
+              <div class="text-[11px] font-mono text-(--ink-secondary) uppercase">
+                {claim.shortLabel}
+              </div>
+              <div class="text-xl font-bold font-mono text-(--ink-primary) mt-0.5 tabular">
+                {claim.metric}
+              </div>
+              <div class="text-[11px] text-(--ink-secondary) mt-1 line-clamp-1">
+                {claim.context}
+              </div>
+            </div>
+          ))}
+        </div>
+      )}
+    </div>
+  </div>
+
+  <div class="max-w-6xl mx-auto px-4 sm:px-6 py-12 space-y-16">
+    <!-- Section 1: Flagship Featured Projects -->
+    <section class="space-y-6">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-2 border-b border-(--border-subtle)">
+        <div>
+          <h2 class="text-2xl font-bold text-(--ink-primary) tracking-tight">
+            Flagship Systems in {lane.title}
+          </h2>
+          <p class="text-xs text-(--ink-secondary) mt-0.5">
+            Core production protocols, full implementations, and verified test suites.
+          </p>
+        </div>
+        <a
+          href={`/projects/?lane=${lane.id}`}
+          class="text-xs font-mono text-(--accent-signal) hover:underline"
+        >
+          View all {totalLaneProjects.length} repos in this lane &rarr;
+        </a>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+        {featuredProjects.map((project) => (
+          <ProjectCard project={project} />
+        ))}
+      </div>
+    </section>
+
+    <!-- Section 2: Recommended & Research Projects -->
+    {recommendedProjects.length > 0 && (
+      <section class="space-y-6">
+        <div class="pb-2 border-b border-(--border-subtle)">
+          <h2 class="text-xl font-bold text-(--ink-primary) tracking-tight">
+            Research Repositories & Specialized Subsystems
+          </h2>
+          <p class="text-xs text-(--ink-secondary) mt-0.5">
+            Mathematical models, comparative simulations, diagnostic tools, and microservices in this domain.
+          </p>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+          {recommendedProjects.map((p) => (
+            <div class="p-4 rounded-xl border border-(--border-subtle) bg-(--bg-surface) hover:border-(--border-strong) transition-colors flex flex-col justify-between">
+              <div>
+                <div class="flex items-center justify-between text-[11px] font-mono text-(--ink-secondary) mb-1.5">
+                  <span class="px-1.5 py-0.5 rounded bg-(--bg-surface-muted) text-(--ink-primary)">
+                    {p.scopeTier}
+                  </span>
+                  <span>{p.account}</span>
+                </div>
+                <h3 class="text-sm font-bold text-(--ink-primary)">{p.title}</h3>
+                <p class="text-xs text-(--accent-signal) font-mono mt-0.5">{p.tagline}</p>
+                <p class="text-xs text-(--ink-secondary) mt-2 line-clamp-3 leading-relaxed">
+                  {p.summary}
+                </p>
+              </div>
+
+              <div class="pt-3 mt-3 border-t border-(--border-subtle) flex items-center justify-between text-xs font-mono">
+                <span class="text-[11px] text-(--ink-secondary)">{p.year}</span>
+                {p.primaryRepository && (
+                  <a
+                    href={p.primaryRepository.url}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    class="text-(--accent-signal) hover:underline"
+                  >
+                    View Code ↗
+                  </a>
+                )}
+              </div>
+            </div>
+          ))}
+        </div>
+      </section>
+    )}
+
+    <!-- Section 3: Career History in this Domain -->
+    {laneExperiences.length > 0 && (
+      <section class="space-y-6">
+        <div class="pb-2 border-b border-(--border-subtle)">
+          <h2 class="text-xl font-bold text-(--ink-primary) tracking-tight">
+            Production Roles in {lane.title}
+          </h2>
+        </div>
+
+        <div class="space-y-4">
+          {laneExperiences.map((exp) => (
+            <div class="p-5 rounded-xl border border-(--border-subtle) bg-(--bg-surface)">
+              <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-1 mb-1">
+                <h3 class="text-base font-bold text-(--ink-primary)">
+                  {exp.role} &mdash; <span class="text-(--accent-signal)">{exp.company}</span>
+                </h3>
+                <span class="text-xs font-mono text-(--ink-secondary) tabular">{exp.period}</span>
+              </div>
+              <p class="text-xs text-(--ink-secondary) leading-relaxed mt-2">
+                {exp.description}
+              </p>
+            </div>
+          ))}
+        </div>
+      </section>
+    )}
+
+    <!-- Section 4: Catalog Action Close -->
+    <section class="p-8 rounded-xl border border-(--border-subtle) bg-(--bg-surface) text-center space-y-3">
+      <h3 class="text-lg font-bold text-(--ink-primary)">
+        Looking for more code in this domain?
+      </h3>
+      <p class="text-xs sm:text-sm text-(--ink-secondary) max-w-lg mx-auto">
+        Explore the complete multi-account catalog of 37 software systems, filterable by language, stack, and scope tier.
+      </p>
+      <div class="pt-2">
+        <a
+          href={`/projects/?lane=${lane.id}`}
+          class="inline-flex items-center gap-2 px-4 py-2 rounded-lg text-xs font-semibold bg-(--accent-signal) text-white hover:opacity-95 transition-opacity"
+        >
+          <span>Explore All {totalLaneProjects.length} Repos in {lane.title} &rarr;</span>
+        </a>
+      </div>
+    </section>
+  </div>
+</BaseLayout>

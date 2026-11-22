@@ -1,0 +1,268 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import ExperienceList from '../components/astro/ExperienceList.astro';
+---
+
+<BaseLayout
+  title="About Pedram Makanparast (PaYa) — Engineering Background, Story & Timeline"
+  description="Systems, Protocols & Backend Engineer with 9+ years of experience and B.Sc. in Control Systems from IUST. Detailed career history, engineering philosophy, and live products."
+>
+  <div class="py-10 sm:py-14 border-b border-(--border-subtle) bg-(--bg-surface)">
+    <div class="max-w-4xl mx-auto px-4 sm:px-6">
+      <nav class="flex items-center gap-2 text-xs font-mono text-(--ink-secondary) mb-6" aria-label="Breadcrumb">
+        <a href="/" class="hover:text-(--ink-primary) transition-colors">Overview</a>
+        <span>/</span>
+        <span class="text-(--ink-primary) font-semibold">About</span>
+      </nav>
+
+      <div class="flex items-center gap-2 mb-3">
+        <span class="inline-block w-2 h-2 rounded-full bg-(--accent-signal)"></span>
+        <span class="text-xs font-mono font-semibold uppercase tracking-wider text-(--accent-signal)">
+          Engineering Identity & Background
+        </span>
+      </div>
+
+      <h1 class="text-3xl sm:text-4xl lg:text-5xl font-extrabold text-(--ink-primary) tracking-tight mb-4">
+        Engineering Philosophy & Career Journey
+      </h1>
+      <p class="text-base sm:text-lg text-(--ink-secondary) leading-relaxed">
+        I am Pedram Makanparast (<strong class="text-(--ink-primary)">PaYa</strong>), a systems, protocols, and backend engineer with 9+ years of hands-on software development experience (coding continuously since 2015). My technical work focuses on high-throughput blockchain protocols (SVM/EVM), automated market maker (AMM) mathematics, custom compiler pipelines in Rust, and resilient distributed backend microservices.
+      </p>
+    </div>
+  </div>
+
+  <div class="max-w-4xl mx-auto px-4 sm:px-6 py-12 space-y-16">
+    <!-- Section 1: Control Systems Thinking -->
+    <section class="space-y-4">
+      <div class="flex items-center gap-2 pb-2 border-b border-(--border-subtle)">
+        <span class="w-2 h-2 rounded-full bg-(--accent-systems)"></span>
+        <h2 class="text-xl sm:text-2xl font-bold text-(--ink-primary) tracking-tight">
+          How Control Systems Theory Shapes My Code
+        </h2>
+      </div>
+
+      <p class="text-sm sm:text-base text-(--ink-secondary) leading-relaxed">
+        I hold a Bachelor of Science (B.Sc.) in Electrical Engineering with a specialization in <strong class="text-(--ink-primary)">Control Systems</strong> from <strong class="text-(--ink-primary)">Iran University of Science and Technology (IUST)</strong> (2015 – 2021).
+      </p>
+
+      <p class="text-sm sm:text-base text-(--ink-secondary) leading-relaxed">
+        Control engineering is the science of designing feedback mechanisms to keep dynamic systems stable under uncertainty and external disturbance. This mathematical mindset directly informs how I architect software systems:
+      </p>
+
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-4 pt-2">
+        <div class="p-4 rounded-xl border border-(--border-subtle) bg-(--bg-surface)">
+          <div class="text-xs font-mono font-semibold text-(--accent-signal) uppercase mb-1">
+            01 // Feedback Loops
+          </div>
+          <h3 class="text-sm font-bold text-(--ink-primary) mb-1.5">
+            Dynamic AMM & Lending Curves
+          </h3>
+          <p class="text-xs text-(--ink-secondary) leading-relaxed">
+            In Pyron Protocol and DekantPM, interest rates and continuous bin prices are modeled as closed-loop dynamical feedback systems that automatically adjust to capital demand and market volatility.
+          </p>
+        </div>
+
+        <div class="p-4 rounded-xl border border-(--border-subtle) bg-(--bg-surface)">
+          <div class="text-xs font-mono font-semibold text-(--accent-systems) uppercase mb-1">
+            02 // State-Space Modeling
+          </div>
+          <h3 class="text-sm font-bold text-(--ink-primary) mb-1.5">
+            Deterministic State Machines
+          </h3>
+          <p class="text-xs text-(--ink-secondary) leading-relaxed">
+            Treating blockchain accounts and distributed services as discrete state vectors ensures rigorous atomicity, clean reentrancy guards, and predictable slot catch-up logic in indexers.
+          </p>
+        </div>
+
+        <div class="p-4 rounded-xl border border-(--border-subtle) bg-(--bg-surface)">
+          <div class="text-xs font-mono font-semibold text-(--accent-status) uppercase mb-1">
+            03 // Numerical Precision
+          </div>
+          <h3 class="text-sm font-bold text-(--ink-primary) mb-1.5">
+            Fixed-Point Math & Invariants
+          </h3>
+          <p class="text-xs text-(--ink-secondary) leading-relaxed">
+            Replacing nondeterministic floats with formal fixed-point representations (U64F64) and enforcing strict mathematical conservation invariants prevents catastrophic rounding arbitrage.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Section 2: Career History & Team Progression -->
+    <section class="space-y-6">
+      <div class="flex items-center justify-between pb-2 border-b border-(--border-subtle)">
+        <div class="flex items-center gap-2">
+          <span class="w-2 h-2 rounded-full bg-(--accent-signal)"></span>
+          <h2 class="text-xl sm:text-2xl font-bold text-(--ink-primary) tracking-tight">
+            Production Experience & Team Roles
+          </h2>
+        </div>
+        <span class="text-xs font-mono text-(--ink-secondary)">2017 &ndash; Present</span>
+      </div>
+
+      <ExperienceList />
+    </section>
+
+    <!-- Section 3: Verifiable Live Products -->
+    <section class="space-y-4">
+      <div class="flex items-center gap-2 pb-2 border-b border-(--border-subtle)">
+        <span class="w-2 h-2 rounded-full bg-(--accent-status)"></span>
+        <h2 class="text-xl sm:text-2xl font-bold text-(--ink-primary) tracking-tight">
+          Verified Live Deployments & Public Artifacts
+        </h2>
+      </div>
+
+      <p class="text-sm text-(--ink-secondary) leading-relaxed">
+        I believe that engineering credibility is rooted in shipped, verifiable software. Here are live systems and verified artifacts you can inspect right now:
+      </p>
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-2">
+        <a
+          href="https://pyron.fi"
+          target="_blank"
+          rel="noopener noreferrer"
+          class="p-4 rounded-xl border border-(--border-subtle) bg-(--bg-surface) hover:border-(--accent-signal) transition-colors block text-decoration-none"
+        >
+          <div class="flex items-center justify-between text-xs font-bold text-(--ink-primary)">
+            <span>Pyron Protocol</span>
+            <span class="text-[10px] font-mono px-1.5 py-0.5 rounded bg-(--accent-signal-dim) text-(--accent-signal)">
+              Live App ↗
+            </span>
+          </div>
+          <p class="text-xs text-(--ink-secondary) mt-1.5 leading-relaxed">
+            Autonomous isolated lending protocol on Solana (SVM) deployed on Fogo. Reached $2.4M peak TVL, 6,000+ wallets, Zenith audited.
+          </p>
+        </a>
+
+        <a
+          href="https://apps.apple.com/ro/app/omenium/id6474731194"
+          target="_blank"
+          rel="noopener noreferrer"
+          class="p-4 rounded-xl border border-(--border-subtle) bg-(--bg-surface) hover:border-(--accent-signal) transition-colors block text-decoration-none"
+        >
+          <div class="flex items-center justify-between text-xs font-bold text-(--ink-primary)">
+            <span>Omenium iOS Client</span>
+            <span class="text-[10px] font-mono px-1.5 py-0.5 rounded bg-(--accent-systems-dim) text-(--accent-systems)">
+              App Store ↗
+            </span>
+          </div>
+          <p class="text-xs text-(--ink-secondary) mt-1.5 leading-relaxed">
+            First mobile production client at Coyab/CoinIran. Connects to exchange microservices with real-time order books.
+          </p>
+        </a>
+
+        <a
+          href="https://t.me/online_pricer_bot"
+          target="_blank"
+          rel="noopener noreferrer"
+          class="p-4 rounded-xl border border-(--border-subtle) bg-(--bg-surface) hover:border-(--accent-signal) transition-colors block text-decoration-none"
+        >
+          <div class="flex items-center justify-between text-xs font-bold text-(--ink-primary)">
+            <span>OnlinePricerBot</span>
+            <span class="text-[10px] font-mono px-1.5 py-0.5 rounded bg-(--bg-surface-muted) text-(--ink-secondary)">
+              Telegram ↗
+            </span>
+          </div>
+          <p class="text-xs text-(--ink-secondary) mt-1.5 leading-relaxed">
+            Solo-operated financial price indexing platform serving 10,000+ registered active users with 2.5M monthly query throughput.
+          </p>
+        </a>
+
+        <a
+          href="https://github.com/pya-h/accessman"
+          target="_blank"
+          rel="noopener noreferrer"
+          class="p-4 rounded-xl border border-(--border-subtle) bg-(--bg-surface) hover:border-(--accent-signal) transition-colors block text-decoration-none"
+        >
+          <div class="flex items-center justify-between text-xs font-bold text-(--ink-primary)">
+            <span>AccessMan</span>
+            <span class="text-[10px] font-mono px-1.5 py-0.5 rounded bg-(--accent-signal-dim) text-(--accent-signal)">
+              GitHub ↗
+            </span>
+          </div>
+          <p class="text-xs text-(--ink-secondary) mt-1.5 leading-relaxed">
+            Role-based access & policy management engine with Preact admin panel and 220+ comprehensive automated tests.
+          </p>
+        </a>
+      </div>
+    </section>
+
+    <!-- Section 4: Multi-Account Provenance -->
+    <section class="space-y-4">
+      <div class="flex items-center gap-2 pb-2 border-b border-(--border-subtle)">
+        <span class="w-2 h-2 rounded-full bg-(--accent-signal)"></span>
+        <h2 class="text-xl sm:text-2xl font-bold text-(--ink-primary) tracking-tight">
+          Multi-Account GitHub Provenance
+        </h2>
+      </div>
+
+      <p class="text-sm text-(--ink-secondary) leading-relaxed">
+        My code footprint is distributed across specialized organizations reflecting different engineering phases:
+      </p>
+
+      <div class="space-y-2 text-xs font-mono">
+        <div class="p-3 rounded-lg border border-(--border-subtle) bg-(--bg-surface) flex items-center justify-between">
+          <div>
+            <strong class="text-(--ink-primary)">github.com/pya-h</strong> &mdash; Primary developer account: protocols, compilers, production bots, fullstack applications.
+          </div>
+          <a href="https://github.com/pya-h" target="_blank" rel="noopener noreferrer" class="text-(--accent-signal) hover:underline">
+            Visit ↗
+          </a>
+        </div>
+        <div class="p-3 rounded-lg border border-(--border-subtle) bg-(--bg-surface) flex items-center justify-between">
+          <div>
+            <strong class="text-(--ink-primary)">github.com/pydea-rs</strong> &mdash; Quantitative research organization: AMM math cores (`dekantpm`, `bmmath`, `LmsrVsBmmSim`).
+          </div>
+          <a href="https://github.com/pydea-rs" target="_blank" rel="noopener noreferrer" class="text-(--accent-signal) hover:underline">
+            Visit ↗
+          </a>
+        </div>
+        <div class="p-3 rounded-lg border border-(--border-subtle) bg-(--bg-surface) flex items-center justify-between">
+          <div>
+            <strong class="text-(--ink-primary)">github.com/pa-ya</strong> &mdash; Numerical exploration & loss bounding studies (`LmsrVsL2normDekant`).
+          </div>
+          <a href="https://github.com/pa-ya" target="_blank" rel="noopener noreferrer" class="text-(--accent-signal) hover:underline">
+            Visit ↗
+          </a>
+        </div>
+      </div>
+    </section>
+
+    <!-- Section 5: Availability & Contact -->
+    <section class="p-6 rounded-xl border border-(--border-subtle) bg-(--bg-surface) text-center space-y-4">
+      <h2 class="text-xl font-bold text-(--ink-primary)">
+        Current Availability & Engagement
+      </h2>
+      <p class="text-xs sm:text-sm text-(--ink-secondary) max-w-xl mx-auto leading-relaxed">
+        I am available for remote full-time protocol engineering, senior backend roles, and high-concurrency systems design contracts worldwide. Open to relocation for high-impact teams.
+      </p>
+
+      <div class="flex flex-wrap items-center justify-center gap-3 pt-2">
+        <a
+          href="mailto:pedram.mpaya@gmail.com"
+          class="inline-flex items-center gap-2 px-4 py-2 rounded-lg text-xs font-semibold bg-(--accent-signal) text-white hover:opacity-95 transition-opacity"
+        >
+          <span>Email: pedram.mpaya@gmail.com</span>
+        </a>
+        <a
+          href="https://www.linkedin.com/in/pedram-makanparast/"
+          target="_blank"
+          rel="noopener noreferrer"
+          class="inline-flex items-center gap-2 px-4 py-2 rounded-lg text-xs font-semibold border border-(--border-strong) bg-(--bg-canvas) text-(--ink-primary) hover:bg-(--bg-surface-muted) transition-colors"
+        >
+          <span>LinkedIn</span>
+          <span class="text-[10px]">↗</span>
+        </a>
+        <a
+          href="https://github.com/pya-h"
+          target="_blank"
+          rel="noopener noreferrer"
+          class="inline-flex items-center gap-2 px-4 py-2 rounded-lg text-xs font-semibold border border-(--border-strong) bg-(--bg-canvas) text-(--ink-primary) hover:bg-(--bg-surface-muted) transition-colors"
+        >
+          <span>GitHub</span>
+          <span class="text-[10px]">↗</span>
+        </a>
+      </div>
+    </section>
+  </div>
+</BaseLayout>
