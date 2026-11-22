@@ -1,0 +1,16 @@
+# Build and dependencies
+node_modules/
+dist/
+.astro/
+
+# Environment and local notes
+.env
+.env.*
+src/private-notes/*.local.*
+
+# Private planning
+.stuff/
+
+# System
+.DS_Store
+Thumbs.db

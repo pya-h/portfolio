@@ -1,0 +1,34 @@
+---
+import { getCollection, render } from 'astro:content';
+import CaseStudyLayout from '../../layouts/CaseStudyLayout.astro';
+import { projectsById } from '../../data/registry';
+
+export async function getStaticPaths() {
+  const caseStudies = await getCollection('case-studies');
+  return caseStudies.map((study) => ({
+    params: { slug: study.id },
+    props: { study },
+  }));
+}
+
+const { study } = Astro.props;
+const { Content } = await render(study);
+
+const canonicalProject = projectsById.get(study.data.projectId);
+---
+
+<CaseStudyLayout
+  title={study.data.title}
+  tagline={study.data.tagline}
+  lane={study.data.lane}
+  scopeTier={study.data.scopeTier}
+  year={study.data.year}
+  technologies={study.data.technologies}
+  featuredMetrics={study.data.featuredMetrics}
+  sourceUrl={canonicalProject?.primaryRepository?.url ?? null}
+  liveUrl={canonicalProject?.liveUrl ?? null}
+  ownership={canonicalProject?.ownership}
+  teamContext={canonicalProject?.teamContext}
+>
+  <Content />
+</CaseStudyLayout>

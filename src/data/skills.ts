@@ -1,0 +1,165 @@
+import { SkillRecordSchema, type SkillRecord } from '../utils/schema';
+
+export const skills: SkillRecord[] = [
+  // Blockchain & Protocols
+  {
+    id: 'rust',
+    name: 'Rust (Systems & Solana SVM)',
+    domain: 'blockchain',
+    evidenceLevel: 'production',
+    projectIds: ['pyron', 'dekant-pm', 'program-chronicle', 'vela', 'dekantpm', 'bmmath'],
+    experienceIds: ['umbralabs'],
+  },
+  {
+    id: 'solana',
+    name: 'Solana SVM & Anchor Framework',
+    domain: 'blockchain',
+    evidenceLevel: 'production',
+    projectIds: ['pyron', 'dekant-pm', 'program-chronicle', 'scratch-binary-market'],
+    experienceIds: ['umbralabs'],
+  },
+  {
+    id: 'solidity',
+    name: 'Solidity & EVM Smart Contracts',
+    domain: 'blockchain',
+    evidenceLevel: 'substantial-build',
+    projectIds: ['askaround', 'tayadex-backend'],
+    experienceIds: ['coyab'],
+  },
+  {
+    id: 'defi-lending',
+    name: 'DeFi Lending & Isolated Margin Markets',
+    domain: 'blockchain',
+    evidenceLevel: 'production',
+    projectIds: ['pyron'],
+    experienceIds: ['umbralabs'],
+  },
+  {
+    id: 'amm-math',
+    name: 'AMM Mathematics (LMSR, Bayesian, Fixed-Point)',
+    domain: 'math-ml',
+    evidenceLevel: 'production',
+    projectIds: ['dekant-pm', 'dekantpm', 'bmmath', 'lmsr-vs-bmm-sim', 'lmsr-vs-l2norm-dekant'],
+    experienceIds: ['umbralabs'],
+  },
+
+  // Backend & Data Systems
+  {
+    id: 'go',
+    name: 'Go (Golang)',
+    domain: 'backend',
+    evidenceLevel: 'production',
+    projectIds: ['pythpal', 'accessman'],
+    experienceIds: ['coyab'],
+  },
+  {
+    id: 'python',
+    name: 'Python (AsyncIO, Django, FastAPI)',
+    domain: 'backend',
+    evidenceLevel: 'production',
+    projectIds: ['online-pricer-bot', 'ai-clinic', 'telebot-kitchen', 'sub-bin-continues-simulation'],
+    experienceIds: ['freelance', 'coyab'],
+  },
+  {
+    id: 'typescript-node',
+    name: 'TypeScript & Node.js',
+    domain: 'backend',
+    evidenceLevel: 'production',
+    projectIds: ['accessman', 'tayadex-backend', 'winmore'],
+    experienceIds: ['coyab', 'freelance'],
+  },
+  {
+    id: 'postgresql',
+    name: 'PostgreSQL & Relational Data Modeling',
+    domain: 'data-infra',
+    evidenceLevel: 'production',
+    projectIds: ['accessman', 'ai-clinic', 'tayadex-backend'],
+    experienceIds: ['coyab', 'umbralabs'],
+  },
+  {
+    id: 'redis',
+    name: 'Redis (Caching & Pub/Sub)',
+    domain: 'data-infra',
+    evidenceLevel: 'production',
+    projectIds: ['tayadex-backend', 'ai-clinic'],
+    experienceIds: ['coyab'],
+  },
+  {
+    id: 'mysql',
+    name: 'MySQL & Query Optimization',
+    domain: 'data-infra',
+    evidenceLevel: 'production',
+    projectIds: ['online-pricer-bot'],
+    experienceIds: ['freelance'],
+  },
+
+  // Systems & Compilers
+  {
+    id: 'compilers',
+    name: 'Compiler Design (AST, Recursive Descent, Code Emission)',
+    domain: 'systems',
+    evidenceLevel: 'substantial-build',
+    projectIds: ['vela', 'lox-plus'],
+    experienceIds: ['freelance'],
+  },
+  {
+    id: 'c-cpp',
+    name: 'C & C++ (C11, Systems, Qt)',
+    domain: 'systems',
+    evidenceLevel: 'substantial-build',
+    projectIds: ['vela', 'qt-messenger', 'shatnard'],
+    experienceIds: ['freelance'],
+  },
+  {
+    id: 'assembly',
+    name: 'x86 / 8086 Assembly',
+    domain: 'systems',
+    evidenceLevel: 'working-knowledge',
+    projectIds: ['assembly-calculators'],
+    experienceIds: ['freelance'],
+  },
+  {
+    id: 'linux-lowlevel',
+    name: 'Linux /proc & Systems Telemetry',
+    domain: 'systems',
+    evidenceLevel: 'substantial-build',
+    projectIds: ['footprint'],
+    experienceIds: ['freelance'],
+  },
+
+  // Frontend & Mobile
+  {
+    id: 'react-preact',
+    name: 'Preact & React',
+    domain: 'frontend',
+    evidenceLevel: 'production',
+    projectIds: ['accessman', 'winmore', 'cryptracker'],
+    experienceIds: ['umbralabs', 'freelance'],
+  },
+  {
+    id: 'swift-ios',
+    name: 'Swift & SwiftUI (iOS)',
+    domain: 'frontend',
+    evidenceLevel: 'production',
+    projectIds: ['omenium-ios'],
+    experienceIds: ['coyab'],
+  },
+
+  // Infra & Testing
+  {
+    id: 'docker',
+    name: 'Docker & Containerization',
+    domain: 'data-infra',
+    evidenceLevel: 'production',
+    projectIds: ['online-pricer-bot', 'ai-clinic', 'winmore'],
+    experienceIds: ['coyab', 'freelance'],
+  },
+  {
+    id: 'testing-tdd',
+    name: 'TDD & Automated Verification (200+ test suites)',
+    domain: 'backend',
+    evidenceLevel: 'production',
+    projectIds: ['dekant-pm', 'accessman', 'cryptracker', 'vela'],
+    experienceIds: ['umbralabs', 'freelance'],
+  },
+].map((s) => SkillRecordSchema.parse(s));

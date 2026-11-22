@@ -1,0 +1,87 @@
+---
+import '../styles/global.css';
+import SiteHeader from '../components/astro/SiteHeader.astro';
+import SiteFooter from '../components/astro/SiteFooter.astro';
+
+interface Props {
+  title?: string;
+  description?: string;
+  canonicalUrl?: string;
+  ogImage?: string;
+  type?: 'website' | 'article';
+}
+
+const {
+  title = 'Pedram Makanparast (PaYa) — Systems, Protocols & Backend Engineer',
+  description = 'Independent portfolio of Pedram Makanparast (PaYa). High-throughput blockchain protocols (SVM/EVM), AMM math, compiler systems, and resilient backend services.',
+  canonicalUrl = Astro.url.href,
+  ogImage = '/og/default.png',
+  type = 'website',
+} = Astro.props;
+
+const siteTitle = title.includes('Pedram Makanparast') ? title : `${title} | Pedram Makanparast (PaYa)`;
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="sitemap" href="/sitemap-index.xml" />
+    <meta name="generator" content={Astro.generator} />
+
+    <!-- Primary Meta Tags -->
+    <title>{siteTitle}</title>
+    <meta name="title" content={siteTitle} />
+    <meta name="description" content={description} />
+    <link rel="canonical" href={canonicalUrl} />
+
+    <!-- Open Graph / Facebook -->
+    <meta property="og:type" content={type} />
+    <meta property="og:url" content={canonicalUrl} />
+    <meta property="og:title" content={siteTitle} />
+    <meta property="og:description" content={description} />
+    <meta property="og:image" content={ogImage} />
+
+    <!-- Twitter -->
+    <meta property="twitter:card" content="summary_large_image" />
+    <meta property="twitter:url" content={canonicalUrl} />
+    <meta property="twitter:title" content={siteTitle} />
+    <meta property="twitter:description" content={description} />
+    <meta property="twitter:image" content={ogImage} />
+
+    <!-- Zero-Flicker Theme Initialization -->
+    <script is:inline>
+      (function () {
+        try {
+          const stored = localStorage.getItem('theme');
+          if (stored === 'dark') {
+            document.documentElement.setAttribute('data-theme', 'dark');
+          } else {
+            document.documentElement.setAttribute('data-theme', 'light');
+          }
+        } catch (e) {
+          document.documentElement.setAttribute('data-theme', 'light');
+        }
+      })();
+    </script>
+  </head>
+  <body class="bg-(--bg-canvas) text-(--ink-primary) min-h-screen flex flex-col font-sans transition-colors duration-150">
+    <!-- Accessible Skip Link -->
+    <a
+      href="#main-content"
+      class="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-50 focus:px-4 focus:py-2 focus:bg-(--accent-signal) focus:text-white focus:rounded focus:font-mono focus:text-xs shadow-lg"
+    >
+      Skip to main content
+    </a>
+
+    <SiteHeader currentPath={Astro.url.pathname} />
+
+    <main id="main-content" class="flex-1 w-full">
+      <slot />
+    </main>
+
+    <SiteFooter />
+  </body>
+</html>

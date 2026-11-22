@@ -1,0 +1,32 @@
+---
+const sections = [
+  { id: 'glance', label: '1. At a Glance' },
+  { id: 'why', label: '2. Why It Existed' },
+  { id: 'contribution', label: '3. Contribution' },
+  { id: 'system-shape', label: '4. System Shape' },
+  { id: 'decisions', label: '5. Technical Decisions' },
+  { id: 'verification', label: '6. Verification' },
+  { id: 'outcome', label: '7. Outcome & Metrics' },
+  { id: 'reflection', label: '8. Reflection' },
+  { id: 'explore', label: '9. Explore Source' },
+];
+---
+
+<nav
+  class="sticky top-16 z-30 py-2.5 px-4 rounded-xl border border-(--border-subtle) bg-(--bg-surface)/95 backdrop-blur-md mb-8 overflow-x-auto shadow-xs"
+  aria-label="Case Study Section Jump Navigation"
+>
+  <div class="flex items-center gap-1 min-w-max text-xs font-mono">
+    <span class="text-[11px] font-bold text-(--accent-signal) uppercase tracking-wider mr-2 hidden sm:inline">
+      Sections //
+    </span>
+    {sections.map((sec) => (
+      <a
+        href={`#${sec.id}`}
+        class="px-2 py-1 rounded text-(--ink-secondary) hover:text-(--ink-primary) hover:bg-(--bg-surface-muted) transition-colors whitespace-nowrap"
+      >
+        {sec.label}
+      </a>
+    ))}
+  </div>
+</nav>

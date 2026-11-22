@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://pya-h.github.io/sitemap-index.xml

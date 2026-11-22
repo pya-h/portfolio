@@ -1,0 +1,32 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+---
+
+<BaseLayout title="404 — Page Not Found" description="The requested route does not exist in this static portfolio.">
+  <div class="max-w-2xl mx-auto px-4 py-24 text-center">
+    <div class="inline-flex items-center justify-center w-12 h-12 rounded-full bg-(--accent-status-dim) text-(--accent-status) font-mono font-bold text-sm mb-6">
+      404
+    </div>
+    <h1 class="text-2xl font-bold tracking-tight text-(--ink-primary) mb-3 font-mono">
+      Signal Terminated // Route Not Found
+    </h1>
+    <p class="text-sm text-(--ink-secondary) mb-8 max-w-md mx-auto">
+      The requested route does not exist in this static build. You can navigate back to the overview or browse the verified project catalog.
+    </p>
+
+    <div class="flex flex-wrap items-center justify-center gap-3">
+      <a
+        href="/"
+        class="inline-flex items-center gap-2 px-4 py-2 rounded text-xs font-medium bg-(--accent-signal) text-white hover:opacity-95 transition-opacity"
+      >
+        <span>Return to Overview</span>
+      </a>
+      <a
+        href="/projects/"
+        class="inline-flex items-center gap-2 px-4 py-2 rounded text-xs font-medium border border-(--border-strong) bg-(--bg-surface) text-(--ink-primary) hover:bg-(--bg-surface-muted) transition-colors"
+      >
+        <span>Explore Project Catalog</span>
+      </a>
+    </div>
+  </div>
+</BaseLayout>

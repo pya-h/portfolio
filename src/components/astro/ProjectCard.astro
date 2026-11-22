@@ -1,0 +1,113 @@
+---
+import type { Project } from '../../utils/schema';
+import ProjectCardTabs from '../islands/ProjectCardTabs';
+
+interface Props {
+  project: Project;
+}
+
+const { project } = Astro.props;
+
+const scopeLabels: Record<string, string> = {
+  L4: 'L4 Full Protocol / Compiler',
+  L3: 'L3 Multi-Service / Product',
+  L2: 'L2 Core Engine / Model',
+  L1: 'L1 Research / Primitive',
+};
+
+const laneColors: Record<string, string> = {
+  protocols: 'text-(--accent-signal) bg-(--accent-signal-dim) border-(--accent-signal)/30',
+  backend: 'text-(--accent-systems) bg-(--accent-systems-dim) border-(--accent-systems)/30',
+  systems: 'text-(--accent-status) bg-(--accent-status-dim) border-(--accent-status)/30',
+};
+---
+
+<article class="p-5 rounded-xl border border-(--border-subtle) bg-(--bg-surface) hover:border-(--border-strong) transition-all shadow-xs flex flex-col justify-between">
+  <div>
+    <!-- Top Metadata Badges -->
+    <div class="flex items-center justify-between gap-2 mb-3">
+      <div class="flex items-center gap-1.5 flex-wrap">
+        <span class={`px-2 py-0.5 rounded text-[10px] font-mono font-semibold uppercase border ${laneColors[project.primaryLane]}`}>
+          {project.primaryLane}
+        </span>
+        <span class="px-2 py-0.5 rounded text-[10px] font-mono text-(--ink-secondary) bg-(--bg-surface-muted) border border-(--border-subtle)">
+          {scopeLabels[project.scopeTier] || project.scopeTier}
+        </span>
+        {project.sourceVisibility === 'private-nda' && (
+          <span class="px-2 py-0.5 rounded text-[10px] font-mono text-(--accent-status) bg-(--accent-status-dim) border border-(--accent-status)/30">
+            Private NDA
+          </span>
+        )}
+      </div>
+
+      <span class="text-xs font-mono text-(--ink-secondary) tabular">
+        {project.year}
+      </span>
+    </div>
+
+    <!-- Title & Tagline -->
+    <h3 class="text-base sm:text-lg font-bold text-(--ink-primary) tracking-tight group-hover:text-(--accent-signal) transition-colors">
+      {project.title}
+    </h3>
+    <p class="text-xs font-medium text-(--accent-signal) mt-0.5 font-mono">
+      {project.tagline}
+    </p>
+
+    <!-- Micro-tabs -->
+    <ProjectCardTabs
+      client:visible
+      summary={project.summary}
+      stack={project.stack}
+      languages={project.languages}
+      ownership={project.ownership}
+      teamContext={project.teamContext}
+      metrics={project.metrics}
+      testCount={project.testCount}
+      hasTestSuite={project.hasTestSuite}
+    />
+  </div>
+
+  <!-- Footer Actions -->
+  <div class="pt-4 mt-4 border-t border-(--border-subtle) flex items-center justify-between gap-2 text-xs font-mono">
+    <div class="flex items-center gap-2">
+      {project.caseStudySlug ? (
+        <a
+          href={`/projects/${project.caseStudySlug}/`}
+          class="inline-flex items-center gap-1 px-3 py-1.5 rounded bg-(--accent-signal) text-white font-semibold hover:opacity-95 transition-opacity"
+        >
+          <span>Case Study</span>
+          <span>&rarr;</span>
+        </a>
+      ) : (
+        <span class="text-[11px] text-(--ink-secondary)">Independent Project</span>
+      )}
+
+      {project.liveUrl && (
+        <a
+          href={project.liveUrl}
+          target="_blank"
+          rel="noopener noreferrer"
+          class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded border border-(--border-subtle) hover:border-(--border-strong) text-(--ink-primary) transition-colors"
+        >
+          <span>Live</span>
+          <span class="text-[10px]">↗</span>
+        </a>
+      )}
+    </div>
+
+    {project.primaryRepository ? (
+      <a
+        href={project.primaryRepository.url}
+        target="_blank"
+        rel="noopener noreferrer"
+        class="inline-flex items-center gap-1 text-(--ink-secondary) hover:text-(--ink-primary) transition-colors"
+        title="View GitHub Repository"
+      >
+        <span>GitHub</span>
+        <span class="text-[10px]">↗</span>
+      </a>
+    ) : (
+      <span class="text-[11px] text-(--ink-secondary)">Source Private</span>
+    )}
+  </div>
+</article>

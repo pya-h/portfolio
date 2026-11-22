@@ -1,0 +1,125 @@
+---
+const clusterRepos = [
+  {
+    category: '1. On-Chain Solana Protocol',
+    repos: [
+      {
+        name: 'pya-h/dekant-pm',
+        title: 'Dekant Continuous Prediction Market',
+        url: 'https://github.com/pya-h/dekant-pm',
+        desc: 'Core Solana SVM program. Implements 17 instructions, dynamic 256-bin discrete partition, and 275+ tests.',
+        role: 'Protocol Engine',
+      },
+    ],
+  },
+  {
+    category: '2. Mathematical Foundations (Rust)',
+    repos: [
+      {
+        name: 'pydea-rs/dekantpm',
+        title: 'dekantpm (AMM Math Core)',
+        url: 'https://github.com/pydea-rs/dekantpm',
+        desc: 'Continuous outcome probability density functions, numeric price integral, and fixed-point pricing logic.',
+        role: 'Quant Core',
+      },
+      {
+        name: 'pydea-rs/bmmath',
+        title: 'bmmath (Bayesian Math Library)',
+        url: 'https://github.com/pydea-rs/bmmath',
+        desc: 'Bayesian model math in Rust calculating posterior belief updates when interacting with informed traders.',
+        role: 'Bayesian Math',
+      },
+    ],
+  },
+  {
+    category: '3. Comparative Simulations & Numerical Verification (Python)',
+    repos: [
+      {
+        name: 'pya-h/SubBinContinuesSimulation',
+        title: 'Sub-Bin Continuous Simulation',
+        url: 'https://github.com/pya-h/SubBinContinuesSimulation',
+        desc: 'Monte Carlo simulation measuring liquidity depth and price slippage across dynamically sub-binned curves.',
+        role: 'Monte Carlo',
+      },
+      {
+        name: 'pydea-rs/LmsrVsBmmSim',
+        title: 'LMSR vs BMM Simulation Bench',
+        url: 'https://github.com/pydea-rs/LmsrVsBmmSim',
+        desc: 'Empirical benchmark analyzing worst-case market maker loss and capital efficiency between LMSR and BMM.',
+        role: 'Empirical Bench',
+      },
+      {
+        name: 'pa-ya/LmsrVsL2normDekant',
+        title: 'LMSR vs L2-Norm Bounding Study',
+        url: 'https://github.com/pa-ya/LmsrVsL2normDekant',
+        desc: 'Analytical study evaluating L2-norm cost functions to bound subsidy loss in unbounded continuous outcome spaces.',
+        role: 'Loss Bounds',
+      },
+      {
+        name: 'pya-h/bayesian-continues-pm',
+        title: 'Bayesian Continuous PM Research',
+        url: 'https://github.com/pya-h/bayesian-continues-pm',
+        desc: 'Initial mathematical design sketches and theoretical notes bridging discrete prediction markets to continuous curves.',
+        role: 'Theory',
+      },
+    ],
+  },
+  {
+    category: '4. Autonomous Liquidity & Agent Stress Testing',
+    repos: [
+      {
+        name: 'pya-h/dekant-trader-bots',
+        title: 'Dekant Trader Bots Suite',
+        url: 'https://github.com/pya-h/dekant-trader-bots',
+        desc: 'Autonomous bot agents (noise traders, arbitrageurs, informed liquidity providers) verifying market convergence under load.',
+        role: 'Simulation Agents',
+      },
+    ],
+  },
+];
+---
+
+<div class="my-8 p-6 rounded-xl border border-(--accent-signal)/30 bg-(--bg-canvas) shadow-xs">
+  <div class="flex items-center gap-2 pb-3 mb-4 border-b border-(--border-subtle)">
+    <span class="w-2.5 h-2.5 rounded-full bg-(--accent-signal)"></span>
+    <h3 class="text-base font-bold text-(--ink-primary) font-mono">
+      The 8-Repo Continuous Prediction Market & AMM Research Lineage
+    </h3>
+  </div>
+  <p class="text-xs text-(--ink-secondary) leading-relaxed mb-6">
+    DekantPM was not developed as an isolated hackathon prototype; it is the culmination of an 8-repository mathematical research and simulation cluster spanning protocol design, Bayesian updating, numerical simulations, and autonomous trading agents.
+  </p>
+
+  <div class="space-y-6">
+    {clusterRepos.map((group) => (
+      <div>
+        <h4 class="text-xs font-mono font-bold uppercase tracking-wider text-(--accent-signal) mb-2.5">
+          {group.category}
+        </h4>
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+          {group.repos.map((r) => (
+            <a
+              href={r.url}
+              target="_blank"
+              rel="noopener noreferrer"
+              class="p-3.5 rounded-lg border border-(--border-subtle) bg-(--bg-surface) hover:border-(--accent-signal) transition-colors group block text-decoration-none"
+            >
+              <div class="flex items-center justify-between text-xs font-bold text-(--ink-primary) group-hover:text-(--accent-signal)">
+                <span>{r.title}</span>
+                <span class="text-[10px] font-mono px-1.5 py-0.5 rounded bg-(--bg-surface-muted) text-(--ink-secondary)">
+                  {r.role}
+                </span>
+              </div>
+              <div class="text-[11px] font-mono text-(--accent-systems) mt-0.5">
+                {r.name} ↗
+              </div>
+              <p class="text-xs text-(--ink-secondary) mt-1.5 leading-relaxed">
+                {r.desc}
+              </p>
+            </a>
+          ))}
+        </div>
+      </div>
+    ))}
+  </div>
+</div>

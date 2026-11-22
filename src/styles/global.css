@@ -1,0 +1,79 @@
+@import "tailwindcss";
+@import "./tokens.css";
+
+@theme {
+  --color-canvas: var(--bg-canvas);
+  --color-surface: var(--bg-surface);
+  --color-surface-muted: var(--bg-surface-muted);
+  --color-border-subtle: var(--border-subtle);
+  --color-border-strong: var(--border-strong);
+  --color-ink-primary: var(--ink-primary);
+  --color-ink-secondary: var(--ink-secondary);
+  --color-signal: var(--accent-signal);
+  --color-signal-dim: var(--accent-signal-dim);
+  --color-systems: var(--accent-systems);
+  --color-systems-dim: var(--accent-systems-dim);
+  --color-status: var(--accent-status);
+  --color-status-dim: var(--accent-status-dim);
+
+  --font-mono: var(--font-mono);
+  --font-sans: var(--font-sans);
+}
+
+/* Base resets & typography */
+html {
+  background-color: var(--bg-canvas);
+  color: var(--ink-primary);
+  font-family: var(--font-sans);
+  scroll-behavior: smooth;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+}
+
+body {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+/* Numeric alignment */
+.tabular {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Code & monospace elements */
+code, kbd, samp, pre {
+  font-family: var(--font-mono);
+}
+
+/* Focus outline for keyboard navigation */
+:focus-visible {
+  outline: 2px solid var(--accent-signal);
+  outline-offset: 2px;
+}
+
+/* Print styles */
+@media print {
+  :root {
+    --bg-canvas: #ffffff !important;
+    --bg-surface: #ffffff !important;
+    --ink-primary: #000000 !important;
+    --ink-secondary: #333333 !important;
+    --border-subtle: #cccccc !important;
+  }
+
+  header, footer, nav, .no-print {
+    display: none !important;
+  }
+
+  main {
+    padding: 0 !important;
+    margin: 0 !important;
+    max-width: 100% !important;
+  }
+
+  a {
+    text-decoration: underline !important;
+    color: #000000 !important;
+  }
+}

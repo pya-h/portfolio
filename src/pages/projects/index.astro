@@ -1,0 +1,76 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import CatalogExplorer from '../../components/islands/CatalogExplorer';
+import { toPublicCatalog } from '../../data/registry';
+
+const catalog = toPublicCatalog();
+---
+
+<BaseLayout
+  title="Project Catalog & Engineering Repository Directory — Pedram Makanparast"
+  description="Comprehensive catalog of 37 software engineering projects, protocols, and research simulations across pya-h, pydea-rs, and commercial systems."
+>
+  <div class="py-10 sm:py-14 border-b border-(--border-subtle) bg-(--bg-surface)">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6">
+      <div class="max-w-3xl">
+        <div class="flex items-center gap-2 mb-3">
+          <span class="inline-block w-2 h-2 rounded-full bg-(--accent-signal)"></span>
+          <span class="text-xs font-mono font-semibold uppercase tracking-wider text-(--accent-signal)">
+            Multi-Account Provenance & Engineering Catalog
+          </span>
+        </div>
+        <h1 class="text-3xl sm:text-4xl font-extrabold text-(--ink-primary) tracking-tight mb-3">
+          Verifiable Software Systems Directory
+        </h1>
+        <p class="text-sm sm:text-base text-(--ink-secondary) leading-relaxed">
+          This catalog aggregates 37 curated repositories across my primary GitHub accounts (<a href="https://github.com/pya-h" target="_blank" rel="noopener noreferrer" class="text-(--ink-primary) underline">github.com/pya-h</a>, <a href="https://github.com/pydea-rs" target="_blank" rel="noopener noreferrer" class="text-(--ink-primary) underline">github.com/pydea-rs</a>, <a href="https://github.com/pa-ya" target="_blank" rel="noopener noreferrer" class="text-(--ink-primary) underline">github.com/pa-ya</a>) and commercial production systems. Filterable by engineering lane, ecosystem, scope tier, language, and test coverage.
+        </p>
+      </div>
+
+      <!-- Quick stats summary bar -->
+      <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 mt-8 pt-6 border-t border-(--border-subtle)">
+        <div class="p-3 rounded-lg bg-(--bg-canvas) border border-(--border-subtle)">
+          <div class="text-[11px] font-mono text-(--ink-secondary) uppercase">Total Repositories</div>
+          <div class="text-xl font-bold font-mono text-(--ink-primary) tabular">37</div>
+        </div>
+        <div class="p-3 rounded-lg bg-(--bg-canvas) border border-(--border-subtle)">
+          <div class="text-[11px] font-mono text-(--ink-secondary) uppercase">Web3 & On-Chain</div>
+          <div class="text-xl font-bold font-mono text-(--accent-signal) tabular">15</div>
+        </div>
+        <div class="p-3 rounded-lg bg-(--bg-canvas) border border-(--border-subtle)">
+          <div class="text-[11px] font-mono text-(--ink-secondary) uppercase">Web2 & Backends</div>
+          <div class="text-xl font-bold font-mono text-(--accent-systems) tabular">11</div>
+        </div>
+        <div class="p-3 rounded-lg bg-(--bg-canvas) border border-(--border-subtle)">
+          <div class="text-[11px] font-mono text-(--ink-secondary) uppercase">Systems & Low-Level</div>
+          <div class="text-xl font-bold font-mono text-(--accent-status) tabular">11</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="max-w-6xl mx-auto px-4 sm:px-6 py-10">
+    <!-- Interactive Preact Island with static fallback -->
+    <CatalogExplorer client:load initialProjects={catalog} />
+
+    <!-- Static No-JS Fallback for crawlers & accessibility -->
+    <noscript>
+      <div class="mt-12 space-y-8">
+        <h2 class="text-xl font-bold text-(--ink-primary)">All Projects (Static No-JS Directory)</h2>
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          {catalog.map((p) => (
+            <div class="p-4 rounded-lg border border-(--border-subtle) bg-(--bg-surface)">
+              <div class="text-xs font-mono text-(--accent-signal)">{p.primaryLane} // {p.scopeTier}</div>
+              <h3 class="text-base font-bold text-(--ink-primary)">{p.title}</h3>
+              <p class="text-xs text-(--ink-secondary) mt-1">{p.summary}</p>
+              <div class="mt-2 text-xs font-mono">
+                {p.primaryRepository && <a href={p.primaryRepository.url} class="underline">View GitHub Repo</a>}
+                {p.caseStudySlug && <a href={`/projects/${p.caseStudySlug}/`} class="ml-3 underline">Read Case Study</a>}
+              </div>
+            </div>
+          ))}
+        </div>
+      </div>
+    </noscript>
+  </div>
+</BaseLayout>
