@@ -10,9 +10,19 @@ interface Props {
   initialProjects: Project[];
 }
 
+const TOP_LANGUAGES = ['All', 'Rust', 'TypeScript', 'Python', 'Go', 'C++', 'Solidity', 'Swift'];
+const ACCOUNTS: { id: CatalogFilterCriteria['account']; label: string }[] = [
+  { id: 'all', label: 'All Origins' },
+  { id: 'pya-h', label: '@pya-h' },
+  { id: 'pydea-rs', label: '@pydea-rs' },
+  { id: 'pa-ya', label: '@pa-ya' },
+  { id: 'commercial', label: 'Commercial' },
+];
+
 export default function CatalogExplorer({ initialProjects }: Props) {
   const [criteria, setCriteria] = useState<CatalogFilterCriteria>(defaultFilterCriteria);
   const [viewMode, setViewMode] = useState<'grouped' | 'table'>('grouped');
+  const [inspectedProject, setInspectedProject] = useState<Project | null>(null);
 
   // Initialize from URL search params on mount
   useEffect(() => {
@@ -21,16 +31,20 @@ export default function CatalogExplorer({ initialProjects }: Props) {
       const eco = params.get('eco') as Ecosystem | null;
       const lane = params.get('lane') as MacroLane | null;
       const scope = params.get('scope') as ScopeTier | null;
+      const account = params.get('account') as CatalogFilterCriteria['account'] | null;
+      const lang = params.get('lang');
       const q = params.get('q');
       const sort = params.get('sort') as CatalogFilterCriteria['sort'] | null;
       const view = params.get('view');
 
-      if (eco || lane || scope || q || sort) {
+      if (eco || lane || scope || account || lang || q || sort) {
         setCriteria((prev) => ({
           ...prev,
           ecosystem: eco || prev.ecosystem,
           lane: lane || prev.lane,
           scopeTier: scope || prev.scopeTier,
+          account: account || prev.account,
+          language: lang || prev.language,
           query: q || prev.query,
           sort: sort || prev.sort,
         }));
@@ -42,23 +56,55 @@ export default function CatalogExplorer({ initialProjects }: Props) {
     } catch {}
   }, []);
 
+  // Close drawer on Escape
+  useEffect(() => {
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape' && inspectedProject) {
+        setInspectedProject(null);
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [inspectedProject]);
+
   // Sync to URL
+  const syncUrl = (next: CatalogFilterCriteria, nextView: 'grouped' | 'table') => {
+    try {
+      const params = new URLSearchParams();
+      if (next.query) params.set('q', next.query);
+      if (next.ecosystem !== 'all') params.set('eco', next.ecosystem);
+      if (next.lane !== 'all') params.set('lane', next.lane);
+      if (next.scopeTier !== 'all') params.set('scope', next.scopeTier);
+      if (next.account !== 'all') params.set('account', next.account);
+      if (next.language !== 'all') params.set('lang', next.language);
+      if (next.sort !== 'curated') params.set('sort', next.sort);
+      if (nextView !== 'grouped') params.set('view', nextView);
+
+      const newUrl = `${window.location.pathname}${params.toString() ? `?${params.toString()}` : ''}`;
+      window.history.replaceState(null, '', newUrl);
+    } catch {}
+  };
+
   const updateCriteria = (updater: (prev: CatalogFilterCriteria) => CatalogFilterCriteria) => {
     setCriteria((prev) => {
       const next = updater(prev);
-      try {
-        const params = new URLSearchParams();
-        if (next.query) params.set('q', next.query);
-        if (next.ecosystem !== 'all') params.set('eco', next.ecosystem);
-        if (next.lane !== 'all') params.set('lane', next.lane);
-        if (next.scopeTier !== 'all') params.set('scope', next.scopeTier);
-        if (next.sort !== 'curated') params.set('sort', next.sort);
-        if (viewMode !== 'grouped') params.set('view', viewMode);
-
-        const newUrl = `${window.location.pathname}${params.toString() ? `?${params.toString()}` : ''}`;
-        window.history.replaceState(null, '', newUrl);
-      } catch {}
+      syncUrl(next, viewMode);
       return next;
+    });
+  };
+
+  const changeViewMode = (mode: 'grouped' | 'table') => {
+    setViewMode(mode);
+    syncUrl(criteria, mode);
+  };
+
+  const toggleEvidence = (tag: string) => {
+    updateCriteria((prev) => {
+      const exists = prev.evidence.includes(tag);
+      return {
+        ...prev,
+        evidence: exists ? prev.evidence.filter((t) => t !== tag) : [...prev.evidence, tag],
+      };
     });
   };
 
@@ -90,11 +136,16 @@ export default function CatalogExplorer({ initialProjects }: Props) {
     return groups;
   }, [filteredProjects]);
 
+  const relatedForInspected = useMemo(() => {
+    if (!inspectedProject) return [];
+    return initialProjects
+      .filter((p) => p.id !== inspectedProject.id && p.primaryLane === inspectedProject.primaryLane)
+      .slice(0, 3);
+  }, [inspectedProject, initialProjects]);
+
   const resetFilters = () => {
     setCriteria(defaultFilterCriteria);
-    try {
-      window.history.replaceState(null, '', window.location.pathname);
-    } catch {}
+    syncUrl(defaultFilterCriteria, viewMode);
   };
 
   const laneLabels: Record<MacroLane, string> = {
@@ -103,12 +154,28 @@ export default function CatalogExplorer({ initialProjects }: Props) {
     systems: 'Systems & Developer Tools',
   };
 
+  const laneAccents: Record<MacroLane, string> = {
+    protocols: 'var(--accent-signal)',
+    backend: 'var(--accent-systems)',
+    systems: 'var(--accent-status)',
+  };
+
+  const hasActiveFilters =
+    Boolean(criteria.query) ||
+    criteria.ecosystem !== 'all' ||
+    criteria.lane !== 'all' ||
+    criteria.scopeTier !== 'all' ||
+    criteria.account !== 'all' ||
+    criteria.language !== 'all' ||
+    criteria.evidence.length > 0 ||
+    criteria.sort !== 'curated';
+
   return (
     <div class="space-y-6">
-      {/* Top Filter & Control Toolbar */}
-      <div class="p-4 sm:p-5 rounded-xl border border-(--border-subtle) bg-(--bg-surface) shadow-xs space-y-4">
-        {/* Row 1: Ecosystem Quick Tabs & View Switcher */}
-        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-(--border-subtle)">
+      {/* Modern Control Plane Toolbar */}
+      <div class="bento-card rounded-2xl p-4 sm:p-5 space-y-4">
+        {/* Row 1: Ecosystem Tabs & Directory/Matrix View Switcher */}
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3.5 border-b border-(--border-subtle)">
           <div class="flex flex-wrap items-center gap-1.5" role="tablist" aria-label="Ecosystem Filter">
             {[
               { id: 'all', label: `All (${ecoCounts.all})` },
@@ -124,10 +191,10 @@ export default function CatalogExplorer({ initialProjects }: Props) {
                   role="tab"
                   aria-selected={active}
                   onClick={() => updateCriteria((c) => ({ ...c, ecosystem: eco.id as any }))}
-                  class={`px-2.5 py-1 text-xs font-mono rounded cursor-pointer transition-colors ${
+                  class={`px-3 py-1.5 text-xs font-mono rounded-lg cursor-pointer transition-all ${
                     active
-                      ? 'bg-(--accent-signal) text-white font-semibold shadow-xs'
-                      : 'bg-(--bg-surface-muted) text-(--ink-secondary) hover:text-(--ink-primary) hover:bg-(--border-subtle)'
+                      ? 'bg-(--accent-signal-solid) text-white font-bold shadow-xs'
+                      : 'bg-(--bg-surface-muted) text-(--ink-secondary) hover:text-(--ink-primary)'
                   }`}
                 >
                   {eco.label}
@@ -137,163 +204,236 @@ export default function CatalogExplorer({ initialProjects }: Props) {
           </div>
 
           <div class="flex items-center gap-2 self-end sm:self-auto">
-            <span class="text-[11px] font-mono text-(--ink-secondary)">View:</span>
-            <div class="inline-flex rounded border border-(--border-subtle) p-0.5 bg-(--bg-surface-muted)">
+            <span class="text-[11px] font-mono text-(--ink-secondary)">Layout:</span>
+            <div class="inline-flex rounded-lg border border-(--border-subtle) p-0.5 bg-(--bg-surface-muted)">
               <button
                 type="button"
-                onClick={() => setViewMode('grouped')}
-                class={`px-2 py-0.5 text-xs font-mono rounded cursor-pointer transition-colors ${
+                onClick={() => changeViewMode('grouped')}
+                class={`px-2.5 py-1 text-xs font-mono rounded-md cursor-pointer transition-colors ${
                   viewMode === 'grouped'
                     ? 'bg-(--bg-surface) text-(--ink-primary) font-semibold shadow-xs'
                     : 'text-(--ink-secondary) hover:text-(--ink-primary)'
                 }`}
               >
-                Grouped
+                Bento Grid
               </button>
               <button
                 type="button"
-                onClick={() => setViewMode('table')}
-                class={`px-2 py-0.5 text-xs font-mono rounded cursor-pointer transition-colors ${
+                onClick={() => changeViewMode('table')}
+                class={`px-2.5 py-1 text-xs font-mono rounded-md cursor-pointer transition-colors ${
                   viewMode === 'table'
                     ? 'bg-(--bg-surface) text-(--ink-primary) font-semibold shadow-xs'
                     : 'text-(--ink-secondary) hover:text-(--ink-primary)'
                 }`}
               >
-                Table
+                Matrix Table
               </button>
             </div>
           </div>
         </div>
 
-        {/* Row 2: Search Input & Multi-Facet Selectors */}
+        {/* Row 2: Search Input & Facet Dropdowns */}
         <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
-          {/* Search Input */}
           <div class="lg:col-span-2 relative">
             <input
               type="text"
-              placeholder="Search by name, stack, math, or tag..."
+              placeholder="Search name, Rust, AMM, Solana, MySQL..."
               value={criteria.query}
               onInput={(e) =>
                 updateCriteria((c) => ({ ...c, query: (e.target as HTMLInputElement).value }))
               }
-              class="w-full px-3 py-1.5 text-xs rounded border border-(--border-subtle) bg-(--bg-canvas) text-(--ink-primary) placeholder-(--ink-secondary) focus:border-(--accent-signal) focus:outline-hidden"
+              class="w-full px-3.5 py-2 text-xs rounded-xl border border-(--border-subtle) bg-(--bg-canvas) text-(--ink-primary) placeholder-(--ink-secondary) focus:border-(--accent-signal) focus:outline-hidden"
             />
             {criteria.query && (
               <button
                 type="button"
                 onClick={() => updateCriteria((c) => ({ ...c, query: '' }))}
-                class="absolute right-2.5 top-1.5 text-xs text-(--ink-secondary) hover:text-(--ink-primary) cursor-pointer"
+                class="absolute right-3 top-2 text-xs text-(--ink-secondary) hover:text-(--ink-primary) cursor-pointer"
+                aria-label="Clear search query"
               >
                 &times;
               </button>
             )}
           </div>
 
-          {/* Lane Selector */}
           <div>
             <select
               value={criteria.lane}
+              aria-label="Filter by Engineering Lane"
               onChange={(e) =>
                 updateCriteria((c) => ({
                   ...c,
                   lane: (e.target as HTMLSelectElement).value as any,
                 }))
               }
-              class="w-full px-2.5 py-1.5 text-xs font-mono rounded border border-(--border-subtle) bg-(--bg-canvas) text-(--ink-primary) cursor-pointer"
+              class="w-full px-3 py-2 text-xs font-mono rounded-xl border border-(--border-subtle) bg-(--bg-canvas) text-(--ink-primary) cursor-pointer"
             >
               <option value="all">All Lanes</option>
               <option value="protocols">Protocols</option>
-              <option value="backend">Backend & Data</option>
-              <option value="systems">Systems & Tools</option>
+              <option value="backend">Backend &amp; Data</option>
+              <option value="systems">Systems &amp; Tools</option>
             </select>
           </div>
 
-          {/* Scope Tier Selector */}
           <div>
             <select
               value={criteria.scopeTier}
+              aria-label="Filter by Scope Tier"
               onChange={(e) =>
                 updateCriteria((c) => ({
                   ...c,
                   scopeTier: (e.target as HTMLSelectElement).value as any,
                 }))
               }
-              class="w-full px-2.5 py-1.5 text-xs font-mono rounded border border-(--border-subtle) bg-(--bg-canvas) text-(--ink-primary) cursor-pointer"
+              class="w-full px-3 py-2 text-xs font-mono rounded-xl border border-(--border-subtle) bg-(--bg-canvas) text-(--ink-primary) cursor-pointer"
             >
               <option value="all">All Scope Tiers</option>
               <option value="L4">L4 Full Protocol / Compiler</option>
-              <option value="L3">L3 Multi-Service / Product</option>
+              <option value="L3">L3 Multi-Service / App</option>
               <option value="L2">L2 Core Engine / Model</option>
               <option value="L1">L1 Research / Primitive</option>
             </select>
           </div>
 
-          {/* Sort Selector */}
           <div>
             <select
               value={criteria.sort}
+              aria-label="Sort Projects"
               onChange={(e) =>
                 updateCriteria((c) => ({
                   ...c,
                   sort: (e.target as HTMLSelectElement).value as any,
                 }))
               }
-              class="w-full px-2.5 py-1.5 text-xs font-mono rounded border border-(--border-subtle) bg-(--bg-canvas) text-(--ink-primary) cursor-pointer"
+              class="w-full px-3 py-2 text-xs font-mono rounded-xl border border-(--border-subtle) bg-(--bg-canvas) text-(--ink-primary) cursor-pointer"
             >
-              <option value="curated">Sort: Curated Ranking</option>
+              <option value="curated">Sort: Curated Priority</option>
               <option value="scope-desc">Sort: Scope (L4 &rarr; L1)</option>
-              <option value="year-desc">Sort: Year (Newest First)</option>
-              <option value="alpha-asc">Sort: A &rarr; Z Alphabetical</option>
+              <option value="year-desc">Sort: Year (Newest)</option>
+              <option value="alpha-asc">Sort: A &rarr; Z</option>
             </select>
           </div>
         </div>
 
-        {/* Row 3: Live Count & Active Filter Reset */}
-        <div class="flex items-center justify-between text-xs font-mono text-(--ink-secondary) pt-1">
-          <div aria-live="polite">
-            Showing <strong class="text-(--ink-primary)">{filteredProjects.length}</strong> of{' '}
-            <strong class="text-(--ink-primary)">{initialProjects.length}</strong> verified repositories
+        {/* Row 3: Quick Language, Account & Evidence Pill Bar */}
+        <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3 pt-1">
+          <div class="flex flex-wrap items-center gap-1.5">
+            <span class="text-[10px] font-mono uppercase text-(--ink-secondary) mr-1">Lang:</span>
+            {TOP_LANGUAGES.map((lang) => {
+              const active =
+                (lang === 'All' && criteria.language === 'all') ||
+                criteria.language.toLowerCase() === lang.toLowerCase();
+              return (
+                <button
+                  key={lang}
+                  type="button"
+                  onClick={() =>
+                    updateCriteria((c) => ({ ...c, language: lang === 'All' ? 'all' : lang }))
+                  }
+                  class={`px-2 py-0.5 text-[11px] font-mono rounded-md cursor-pointer transition-colors ${
+                    active
+                      ? 'bg-(--accent-systems-dim) text-(--accent-systems) font-bold border border-(--accent-systems)/40'
+                      : 'bg-(--bg-canvas) text-(--ink-secondary) hover:text-(--ink-primary) border border-(--border-subtle)'
+                  }`}
+                >
+                  {lang}
+                </button>
+              );
+            })}
           </div>
 
-          {(criteria.query ||
-            criteria.ecosystem !== 'all' ||
-            criteria.lane !== 'all' ||
-            criteria.scopeTier !== 'all' ||
-            criteria.sort !== 'curated') && (
-            <button
-              type="button"
-              onClick={resetFilters}
-              class="text-(--accent-signal) hover:underline cursor-pointer"
-            >
-              Reset All Filters
-            </button>
-          )}
+          <div class="flex flex-wrap items-center gap-1.5">
+            <span class="text-[10px] font-mono uppercase text-(--ink-secondary) mr-1">Account:</span>
+            {ACCOUNTS.map((acc) => {
+              const active = criteria.account === acc.id;
+              return (
+                <button
+                  key={acc.id}
+                  type="button"
+                  onClick={() => updateCriteria((c) => ({ ...c, account: acc.id }))}
+                  class={`px-2 py-0.5 text-[11px] font-mono rounded-md cursor-pointer transition-colors ${
+                    active
+                      ? 'bg-(--accent-violet-dim) text-(--accent-violet) font-bold border border-(--accent-violet)/40'
+                      : 'bg-(--bg-canvas) text-(--ink-secondary) hover:text-(--ink-primary) border border-(--border-subtle)'
+                  }`}
+                >
+                  {acc.label}
+                </button>
+              );
+            })}
+          </div>
+        </div>
+
+        {/* Row 4: Evidence Filter Chips & Live Telemetry Counter */}
+        <div class="flex flex-wrap items-center justify-between gap-3 pt-2 border-t border-(--border-subtle) text-xs font-mono">
+          <div class="flex flex-wrap items-center gap-2">
+            <span class="text-[10px] uppercase text-(--ink-secondary)">Proof:</span>
+            {[
+              { id: 'case-study', label: 'Case Study' },
+              { id: 'live-product', label: 'Live Product' },
+              { id: 'test-suite', label: 'Test Suite' },
+            ].map((ev) => {
+              const active = criteria.evidence.includes(ev.id);
+              return (
+                <button
+                  key={ev.id}
+                  type="button"
+                  onClick={() => toggleEvidence(ev.id)}
+                  class={`px-2 py-0.5 text-[11px] rounded-md cursor-pointer transition-colors border ${
+                    active
+                      ? 'bg-(--accent-signal-dim) text-(--accent-signal) border-(--accent-signal)/40 font-semibold'
+                      : 'bg-(--bg-canvas) text-(--ink-secondary) border-(--border-subtle) hover:text-(--ink-primary)'
+                  }`}
+                >
+                  {active ? '✓ ' : '+ '}
+                  {ev.label}
+                </button>
+              );
+            })}
+          </div>
+
+          <div class="flex items-center gap-3">
+            <div aria-live="polite" class="text-(--ink-secondary) text-[11px]">
+              Showing <strong class="text-(--ink-primary)">{filteredProjects.length}</strong> /{' '}
+              <strong class="text-(--ink-primary)">{initialProjects.length}</strong> systems
+            </div>
+
+            {hasActiveFilters && (
+              <button
+                type="button"
+                onClick={resetFilters}
+                class="text-[11px] text-(--accent-signal) hover:underline cursor-pointer font-semibold"
+              >
+                Reset
+              </button>
+            )}
+          </div>
         </div>
       </div>
 
       {/* Empty State */}
       {filteredProjects.length === 0 && (
-        <div class="p-12 text-center rounded-xl border border-(--border-subtle) bg-(--bg-surface)">
+        <div class="bento-card p-12 text-center rounded-2xl">
           <div class="font-mono text-xs text-(--accent-status) uppercase tracking-wider mb-2">
-            No Matching Repositories
+            Zero Matching Systems
           </div>
           <h3 class="text-base font-bold text-(--ink-primary) mb-2">
-            No projects matched your active filter criteria
+            No repositories matched this exact filter combination
           </h3>
           <p class="text-xs text-(--ink-secondary) max-w-md mx-auto mb-4">
-            Try resetting your search query, selecting "All Ecosystems", or expanding the scope tier.
+            Clear your search query or broaden the language / account / proof filters.
           </p>
           <button
             type="button"
             onClick={resetFilters}
-            class="px-3 py-1.5 rounded text-xs font-mono bg-(--accent-signal) text-white font-medium cursor-pointer"
+            class="px-4 py-2 rounded-xl text-xs font-mono bg-(--accent-signal-solid) text-white font-semibold cursor-pointer"
           >
-            Reset Filters
+            Reset All Filters
           </button>
         </div>
       )}
 
-      {/* View Mode 1: Grouped Directory */}
+      {/* View Mode 1: Bento Grouped Directory */}
       {viewMode === 'grouped' && filteredProjects.length > 0 && (
         <div class="space-y-12">
           {(['protocols', 'backend', 'systems'] as MacroLane[]).map((lane) => {
@@ -302,34 +442,42 @@ export default function CatalogExplorer({ initialProjects }: Props) {
 
             return (
               <section key={lane} class="space-y-4">
-                <div class="flex items-center justify-between pb-2 border-b border-(--border-subtle)">
-                  <div class="flex items-center gap-2">
-                    <span class="w-2 h-2 rounded-full bg-(--accent-signal)"></span>
-                    <h3 class="text-lg font-bold text-(--ink-primary) tracking-tight">
+                <div class="flex items-center justify-between pb-2.5 border-b border-(--border-subtle)">
+                  <div class="flex items-center gap-2.5">
+                    <span
+                      class="w-2.5 h-2.5 rounded-full"
+                      style={{ backgroundColor: laneAccents[lane] }}
+                    ></span>
+                    <h3 class="text-lg font-extrabold text-(--ink-primary) tracking-tight">
                       {laneLabels[lane]}
                     </h3>
-                    <span class="text-xs font-mono text-(--ink-secondary)">
-                      ({laneProjects.length})
+                    <span class="px-2 py-0.5 rounded-full text-[11px] font-mono bg-(--bg-surface-muted) text-(--ink-secondary) tabular">
+                      {laneProjects.length}
                     </span>
                   </div>
                   <a
                     href={`/focus/${lane}/`}
                     class="text-xs font-mono text-(--accent-signal) hover:underline"
                   >
-                    View {lane} lane &rarr;
+                    Open {lane} lens &rarr;
                   </a>
                 </div>
 
-                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
                   {laneProjects.map((p) => (
                     <div
                       key={p.id}
-                      class="p-4 rounded-xl border border-(--border-subtle) bg-(--bg-surface) hover:border-(--border-strong) transition-colors flex flex-col justify-between"
+                      class="bento-card bento-card-interactive rounded-2xl p-4 sm:p-5 flex flex-col justify-between relative overflow-hidden group"
                     >
+                      <div
+                        class="absolute top-0 inset-x-0 h-0.5 opacity-60 group-hover:opacity-100 transition-opacity"
+                        style={{ backgroundColor: laneAccents[p.primaryLane] }}
+                      ></div>
+
                       <div>
-                        <div class="flex items-center justify-between gap-2 mb-2">
-                          <div class="flex items-center gap-1.5">
-                            <span class="px-1.5 py-0.5 rounded text-[10px] font-mono text-(--ink-secondary) bg-(--bg-surface-muted) border border-(--border-subtle)">
+                        <div class="flex items-center justify-between gap-2 mb-2.5">
+                          <div class="flex items-center gap-1.5 flex-wrap">
+                            <span class="px-1.5 py-0.5 rounded text-[10px] font-mono font-bold text-(--ink-primary) bg-(--bg-surface-muted) border border-(--border-subtle)">
                               {p.scopeTier}
                             </span>
                             <span class="px-1.5 py-0.5 rounded text-[10px] font-mono text-(--accent-systems) bg-(--accent-systems-dim)">
@@ -337,17 +485,19 @@ export default function CatalogExplorer({ initialProjects }: Props) {
                             </span>
                             {p.hasTestSuite && (
                               <span class="px-1.5 py-0.5 rounded text-[10px] font-mono text-(--accent-signal) bg-(--accent-signal-dim)">
-                                {p.testCount ? `${p.testCount} tests` : 'tests'}
+                                {p.testCount ? `${p.testCount} tests` : 'tested'}
                               </span>
                             )}
                           </div>
-                          <span class="text-xs font-mono text-(--ink-secondary)">{p.year}</span>
+                          <span class="text-xs font-mono text-(--ink-secondary) tabular">
+                            {p.year}
+                          </span>
                         </div>
 
-                        <h4 class="text-sm font-bold text-(--ink-primary) tracking-tight">
+                        <h4 class="text-base font-bold text-(--ink-primary) tracking-tight group-hover:text-(--accent-signal) transition-colors">
                           {p.title}
                         </h4>
-                        <p class="text-xs font-medium text-(--accent-signal) mt-0.5 font-mono">
+                        <p class="text-[11px] font-medium text-(--accent-signal) mt-0.5 font-mono">
                           {p.tagline}
                         </p>
                         <p class="text-xs text-(--ink-secondary) mt-2 line-clamp-3 leading-relaxed">
@@ -356,48 +506,59 @@ export default function CatalogExplorer({ initialProjects }: Props) {
 
                         <div class="flex flex-wrap gap-1 mt-3">
                           {p.languages.map((l) => (
-                            <span
+                            <button
                               key={l}
-                              class="text-[10px] font-mono px-1.5 py-0.5 rounded bg-(--bg-canvas) text-(--ink-primary) border border-(--border-subtle)"
+                              type="button"
+                              onClick={() => updateCriteria((c) => ({ ...c, language: l }))}
+                              class="text-[10px] font-mono px-1.5 py-0.5 rounded bg-(--bg-canvas) text-(--ink-primary) border border-(--border-subtle) hover:border-(--accent-signal) cursor-pointer transition-colors"
+                              title={`Filter by ${l}`}
                             >
                               {l}
-                            </span>
+                            </button>
                           ))}
                         </div>
                       </div>
 
-                      <div class="pt-3 mt-3 border-t border-(--border-subtle) flex items-center justify-between text-xs font-mono">
-                        {p.caseStudySlug ? (
-                          <a
-                            href={`/projects/${p.caseStudySlug}/`}
-                            class="text-(--accent-signal) font-semibold hover:underline"
+                      <div class="pt-3 mt-4 border-t border-(--border-subtle) flex items-center justify-between gap-2 text-xs font-mono">
+                        <div class="flex items-center gap-2">
+                          <button
+                            type="button"
+                            onClick={() => setInspectedProject(p)}
+                            class="px-2.5 py-1 rounded-lg bg-(--bg-surface-muted) hover:bg-(--accent-signal-dim) text-(--ink-primary) hover:text-(--accent-signal) text-[11px] font-semibold cursor-pointer transition-colors"
                           >
-                            Case Study &rarr;
-                          </a>
-                        ) : p.liveUrl ? (
-                          <a
-                            href={p.liveUrl}
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            class="text-(--accent-systems) hover:underline"
-                          >
-                            Live Product ↗
-                          </a>
-                        ) : (
-                          <span class="text-[11px] text-(--ink-secondary)">Independent</span>
-                        )}
+                            Quick Inspect
+                          </button>
+
+                          {p.caseStudySlug && (
+                            <a
+                              href={`/projects/${p.caseStudySlug}/`}
+                              class="text-(--accent-signal) font-semibold hover:underline text-[11px]"
+                            >
+                              Case Study &rarr;
+                            </a>
+                          )}
+                        </div>
 
                         {p.primaryRepository ? (
                           <a
                             href={p.primaryRepository.url}
                             target="_blank"
                             rel="noopener noreferrer"
-                            class="text-(--ink-secondary) hover:text-(--ink-primary)"
+                            class="text-(--ink-secondary) hover:text-(--ink-primary) text-[11px]"
                           >
-                            Source ↗
+                            Repo ↗
+                          </a>
+                        ) : p.liveUrl ? (
+                          <a
+                            href={p.liveUrl}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            class="text-(--accent-systems) hover:underline text-[11px]"
+                          >
+                            Live ↗
                           </a>
                         ) : (
-                          <span class="text-[10px] text-(--accent-status)">NDA / Private</span>
+                          <span class="text-[10px] text-(--accent-status)">NDA</span>
                         )}
                       </div>
                     </div>
@@ -411,69 +572,92 @@ export default function CatalogExplorer({ initialProjects }: Props) {
 
       {/* View Mode 2: Compact Matrix / Table */}
       {viewMode === 'table' && filteredProjects.length > 0 && (
-        <div class="overflow-x-auto rounded-xl border border-(--border-subtle) bg-(--bg-surface)">
+        <div class="bento-card overflow-x-auto rounded-2xl">
           <table class="w-full text-left text-xs border-collapse">
             <thead>
               <tr class="border-b border-(--border-subtle) bg-(--bg-surface-muted) font-mono text-[11px] text-(--ink-secondary) uppercase tracking-wider">
-                <th class="py-2.5 px-3">Project / Repository</th>
-                <th class="py-2.5 px-3">Scope</th>
-                <th class="py-2.5 px-3">Ecosystem</th>
-                <th class="py-2.5 px-3">Account</th>
-                <th class="py-2.5 px-3">Languages & Stack</th>
-                <th class="py-2.5 px-3">Verification</th>
-                <th class="py-2.5 px-3">Links</th>
+                <th class="py-3 px-4">System / Repository</th>
+                <th class="py-3 px-3">Scope</th>
+                <th class="py-3 px-3">Ecosystem</th>
+                <th class="py-3 px-3">Account</th>
+                <th class="py-3 px-3">Languages</th>
+                <th class="py-3 px-3">Tests</th>
+                <th class="py-3 px-4 text-right">Inspect &amp; Links</th>
               </tr>
             </thead>
             <tbody class="divide-y divide-(--border-subtle)">
               {filteredProjects.map((p) => (
-                <tr key={p.id} class="hover:bg-(--bg-canvas) transition-colors">
-                  <td class="py-2.5 px-3">
-                    <div class="font-bold text-(--ink-primary)">{p.title}</div>
-                    <div class="text-[11px] text-(--ink-secondary) line-clamp-1">{p.tagline}</div>
+                <tr key={p.id} class="hover:bg-(--bg-canvas) transition-colors group">
+                  <td class="py-3 px-4">
+                    <button
+                      type="button"
+                      onClick={() => setInspectedProject(p)}
+                      class="text-left cursor-pointer"
+                    >
+                      <div class="font-bold text-(--ink-primary) group-hover:text-(--accent-signal) transition-colors">
+                        {p.title}
+                      </div>
+                      <div class="text-[11px] text-(--ink-secondary) line-clamp-1">
+                        {p.tagline}
+                      </div>
+                    </button>
                   </td>
-                  <td class="py-2.5 px-3 font-mono text-[11px]">
+                  <td class="py-3 px-3 font-mono text-[11px]">
                     <span class="px-1.5 py-0.5 rounded bg-(--bg-surface-muted) text-(--ink-primary) border border-(--border-subtle)">
                       {p.scopeTier}
                     </span>
                   </td>
-                  <td class="py-2.5 px-3 font-mono text-[11px] uppercase text-(--accent-signal)">
+                  <td class="py-3 px-3 font-mono text-[11px] uppercase text-(--accent-signal)">
                     {p.ecosystem}
                   </td>
-                  <td class="py-2.5 px-3 font-mono text-[11px] text-(--ink-secondary)">
+                  <td class="py-3 px-3 font-mono text-[11px] text-(--ink-secondary)">
                     {p.account}
                   </td>
-                  <td class="py-2.5 px-3">
+                  <td class="py-3 px-3">
                     <div class="flex flex-wrap gap-1">
                       {p.languages.map((l) => (
-                        <span key={l} class="text-[10px] font-mono px-1 py-0.2 rounded bg-(--bg-surface-muted)">
+                        <span
+                          key={l}
+                          class="text-[10px] font-mono px-1.5 py-0.5 rounded bg-(--bg-surface-muted) text-(--ink-primary)"
+                        >
                           {l}
                         </span>
                       ))}
                     </div>
                   </td>
-                  <td class="py-2.5 px-3 font-mono text-[11px]">
+                  <td class="py-3 px-3 font-mono text-[11px]">
                     {p.hasTestSuite ? (
-                      <span class="text-(--accent-systems)">
-                        {p.testCount ? `${p.testCount} tests` : 'Yes'}
+                      <span class="text-(--accent-systems) font-semibold">
+                        {p.testCount ? `${p.testCount}` : 'Yes'}
                       </span>
                     ) : (
                       <span class="text-(--ink-secondary)">&mdash;</span>
                     )}
                   </td>
-                  <td class="py-2.5 px-3 font-mono text-[11px] whitespace-nowrap">
-                    <div class="flex items-center gap-2">
+                  <td class="py-3 px-4 font-mono text-[11px] whitespace-nowrap text-right">
+                    <div class="inline-flex items-center gap-2">
+                      <button
+                        type="button"
+                        onClick={() => setInspectedProject(p)}
+                        class="px-2 py-0.5 rounded bg-(--bg-surface-muted) hover:text-(--accent-signal) cursor-pointer"
+                      >
+                        Dossier
+                      </button>
                       {p.caseStudySlug && (
-                        <a href={`/projects/${p.caseStudySlug}/`} class="text-(--accent-signal) hover:underline font-semibold">
-                          Case Study
-                        </a>
-                      )}
-                      {p.liveUrl && (
-                        <a href={p.liveUrl} target="_blank" rel="noopener noreferrer" class="text-(--accent-systems) hover:underline">
-                          Live ↗
+                        <a
+                          href={`/projects/${p.caseStudySlug}/`}
+                          class="text-(--accent-signal) hover:underline font-semibold"
+                        >
+                          Study &rarr;
                         </a>
                       )}
                       {p.primaryRepository && (
-                        <a href={p.primaryRepository.url} target="_blank" rel="noopener noreferrer" class="text-(--ink-secondary) hover:text-(--ink-primary)">
+                        <a
+                          href={p.primaryRepository.url}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          class="text-(--ink-secondary) hover:text-(--ink-primary)"
+                        >
                           Repo ↗
                         </a>
                       )}
@@ -483,6 +667,207 @@ export default function CatalogExplorer({ initialProjects }: Props) {
               ))}
             </tbody>
           </table>
+        </div>
+      )}
+
+      {/* Slide-Over Quick-Inspect Dossier Drawer */}
+      {inspectedProject && (
+        <div
+          class="fixed inset-0 z-50 flex justify-end bg-black/60 backdrop-blur-xs"
+          onClick={() => setInspectedProject(null)}
+          role="dialog"
+          aria-modal="true"
+          aria-label={`Project details for ${inspectedProject.title}`}
+        >
+          <div
+            class="w-full max-w-lg h-full bg-(--bg-surface) border-l border-(--border-strong) shadow-2xl overflow-y-auto p-6 flex flex-col justify-between"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div class="space-y-5">
+              {/* Top Bar */}
+              <div class="flex items-center justify-between pb-3 border-b border-(--border-subtle)">
+                <div class="flex items-center gap-2 text-xs font-mono">
+                  <span
+                    class="w-2.5 h-2.5 rounded-full"
+                    style={{ backgroundColor: laneAccents[inspectedProject.primaryLane] }}
+                  ></span>
+                  <span class="uppercase font-bold text-(--ink-secondary)">
+                    {inspectedProject.primaryLane} &bull; {inspectedProject.scopeTier} &bull;{' '}
+                    {inspectedProject.year}
+                  </span>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => setInspectedProject(null)}
+                  class="px-2 py-1 text-xs font-mono rounded-lg border border-(--border-subtle) text-(--ink-secondary) hover:text-(--ink-primary) cursor-pointer"
+                >
+                  ESC &times;
+                </button>
+              </div>
+
+              {/* Title & Summary */}
+              <div>
+                <h2 class="text-2xl font-extrabold text-(--ink-primary) tracking-tight">
+                  {inspectedProject.title}
+                </h2>
+                <p class="text-xs font-mono text-(--accent-signal) mt-1">
+                  {inspectedProject.tagline}
+                </p>
+                <p class="text-sm text-(--ink-secondary) leading-relaxed mt-3">
+                  {inspectedProject.summary}
+                </p>
+              </div>
+
+              {/* Metrics */}
+              {inspectedProject.metrics.length > 0 && (
+                <div class="grid grid-cols-2 gap-2.5">
+                  {inspectedProject.metrics.map((m) => (
+                    <div
+                      key={m.label}
+                      class="p-3 rounded-xl bg-(--bg-canvas) border border-(--border-subtle)"
+                    >
+                      <div class="text-[10px] font-mono uppercase text-(--ink-secondary)">
+                        {m.label}
+                      </div>
+                      <div class="text-base font-bold font-mono text-(--ink-primary) mt-0.5">
+                        {m.value}
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              )}
+
+              {/* Ownership & Provenance */}
+              <div class="p-4 rounded-xl bg-(--bg-canvas) border border-(--border-subtle) space-y-2 text-xs">
+                <div>
+                  <strong class="text-(--ink-primary) font-mono">Account / Origin:</strong>{' '}
+                  <span class="text-(--accent-systems) font-mono">{inspectedProject.account}</span>
+                </div>
+                <div>
+                  <strong class="text-(--ink-primary) font-mono">Ownership:</strong>{' '}
+                  <span class="text-(--ink-secondary)">{inspectedProject.ownership}</span>
+                </div>
+                <div>
+                  <strong class="text-(--ink-primary) font-mono">Team Context:</strong>{' '}
+                  <span class="text-(--ink-secondary)">{inspectedProject.teamContext}</span>
+                </div>
+                {inspectedProject.hasTestSuite && (
+                  <div>
+                    <strong class="text-(--ink-primary) font-mono">Verification:</strong>{' '}
+                    <span class="text-(--accent-systems) font-mono font-semibold">
+                      {inspectedProject.testCount
+                        ? `${inspectedProject.testCount}+ automated tests`
+                        : 'Verified automated test suite'}
+                    </span>
+                  </div>
+                )}
+              </div>
+
+              {/* Stack & Signal Layers */}
+              <div>
+                <div class="text-[11px] font-mono uppercase tracking-wider text-(--ink-secondary) mb-2">
+                  Languages &amp; Architecture Stack
+                </div>
+                <div class="flex flex-wrap gap-1.5">
+                  {inspectedProject.languages.map((l) => (
+                    <span
+                      key={l}
+                      class="px-2 py-0.5 rounded-md bg-(--accent-systems-dim) text-(--accent-systems) text-xs font-mono font-semibold"
+                    >
+                      {l}
+                    </span>
+                  ))}
+                  {inspectedProject.stack.map((s) => (
+                    <span
+                      key={s}
+                      class="px-2 py-0.5 rounded-md bg-(--bg-surface-muted) text-(--ink-secondary) text-xs font-mono border border-(--border-subtle)"
+                    >
+                      {s}
+                    </span>
+                  ))}
+                </div>
+              </div>
+
+              {/* Secondary Repositories */}
+              {inspectedProject.secondaryRepositories.length > 0 && (
+                <div>
+                  <div class="text-[11px] font-mono uppercase tracking-wider text-(--ink-secondary) mb-2">
+                    Linked Companion Repositories
+                  </div>
+                  <div class="space-y-1.5">
+                    {inspectedProject.secondaryRepositories.map((repo) => (
+                      <a
+                        key={repo.url}
+                        href={repo.url}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        class="p-2.5 rounded-lg border border-(--border-subtle) bg-(--bg-canvas) hover:border-(--accent-signal) flex items-center justify-between text-xs font-mono transition-colors"
+                      >
+                        <span class="text-(--ink-primary) font-semibold">{repo.name}</span>
+                        <span class="text-(--accent-signal)">GitHub ↗</span>
+                      </a>
+                    ))}
+                  </div>
+                </div>
+              )}
+
+              {/* Related Projects in Same Lane */}
+              {relatedForInspected.length > 0 && (
+                <div>
+                  <div class="text-[11px] font-mono uppercase tracking-wider text-(--ink-secondary) mb-2">
+                    Related in {laneLabels[inspectedProject.primaryLane]}
+                  </div>
+                  <div class="grid grid-cols-1 gap-1.5">
+                    {relatedForInspected.map((rel) => (
+                      <button
+                        key={rel.id}
+                        type="button"
+                        onClick={() => setInspectedProject(rel)}
+                        class="p-2 rounded-lg border border-(--border-subtle) bg-(--bg-canvas) hover:border-(--border-strong) text-left cursor-pointer transition-colors flex items-center justify-between"
+                      >
+                        <span class="text-xs font-semibold text-(--ink-primary)">{rel.title}</span>
+                        <span class="text-[10px] font-mono text-(--ink-secondary)">
+                          Inspect &rarr;
+                        </span>
+                      </button>
+                    ))}
+                  </div>
+                </div>
+              )}
+            </div>
+
+            {/* Bottom Actions */}
+            <div class="pt-5 mt-6 border-t border-(--border-subtle) flex flex-wrap items-center gap-2.5 text-xs font-mono">
+              {inspectedProject.caseStudySlug && (
+                <a
+                  href={`/projects/${inspectedProject.caseStudySlug}/`}
+                  class="flex-1 text-center px-4 py-2.5 rounded-xl bg-(--accent-signal-solid) text-white font-bold hover:opacity-95"
+                >
+                  Open Case Study &rarr;
+                </a>
+              )}
+              {inspectedProject.primaryRepository && (
+                <a
+                  href={inspectedProject.primaryRepository.url}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  class="flex-1 text-center px-4 py-2.5 rounded-xl border border-(--border-strong) bg-(--bg-canvas) text-(--ink-primary) hover:border-(--accent-signal)"
+                >
+                  Source on GitHub ↗
+                </a>
+              )}
+              {inspectedProject.liveUrl && (
+                <a
+                  href={inspectedProject.liveUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  class="flex-1 text-center px-4 py-2.5 rounded-xl border border-(--accent-systems)/40 bg-(--accent-systems-dim) text-(--accent-systems) font-semibold"
+                >
+                  Live App ↗
+                </a>
+              )}
+            </div>
+          </div>
         </div>
       )}
     </div>

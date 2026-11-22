@@ -2,60 +2,142 @@ import { useState } from 'preact/hooks';
 
 interface LayerInfo {
   id: 'program' | 'indexer' | 'api' | 'product';
-  name: string;
+  step: string;
+  shortTitle: string;
   role: string;
+  metricBadge: string;
+  accentColor: string;
   tech: string[];
   constraints: string;
-  shipped: { title: string; desc: string; slug?: string }[];
+  catalogHref: string;
+  shipped: { title: string; tag: string; desc: string; href: string; external?: boolean }[];
 }
 
 const LAYERS: LayerInfo[] = [
   {
     id: 'program',
-    name: '01 // Program',
-    role: 'On-Chain Protocol & Smart Contracts',
-    tech: ['Rust', 'Solana SVM', 'Anchor', 'Solidity / EVM', 'Fixed-Point Math'],
-    constraints: 'Deterministic compute-budget limits, atomic reentrancy guards, memory layout serialization, zero-copy deserialization.',
+    step: '01',
+    shortTitle: 'Program',
+    role: 'On-Chain Execution & Compilers',
+    metricBadge: 'Compute & Math Bound',
+    accentColor: 'var(--accent-signal)',
+    tech: ['Rust', 'Solana SVM', 'Anchor', 'Solidity', 'Fixed-Point Math'],
+    constraints: 'Deterministic compute-budget limits, zero-copy deserialization, atomic reentrancy guards, U64F64 fixed-point AMM rounding.',
+    catalogHref: '/focus/protocols/',
     shipped: [
-      { title: 'Pyron Protocol', desc: 'Isolated-margin lending on Solana ($2.4M peak TVL, Zenith audit)', slug: '/projects/pyron/' },
-      { title: 'DekantPM', desc: 'Continuous AMM prediction market across 256 dynamic bins (Top 80 Colosseum)', slug: '/projects/dekant-pm/' },
-      { title: 'dekantpm & bmmath', desc: 'Core LMSR & Bayesian belief distribution mathematical libraries', slug: '/projects/' },
+      {
+        title: 'Pyron Protocol',
+        tag: '$2.4M Peak TVL',
+        desc: 'Isolated-margin lending on Solana (SVM), Zenith security audited.',
+        href: '/projects/pyron/',
+      },
+      {
+        title: 'DekantPM',
+        tag: 'Top 80 / 2,857',
+        desc: '17-instruction continuous prediction market across 256 dynamic bins.',
+        href: '/projects/dekant-pm/',
+      },
+      {
+        title: 'Vela Language',
+        tag: '110+ Compiler Tests',
+        desc: 'Dependency-free Rust compiler emitting portable C11 & WASM.',
+        href: '/projects/vela/',
+      },
     ],
   },
   {
     id: 'indexer',
-    name: '02 // Indexer',
-    role: 'Historical Catchup & State Reconciliation',
-    tech: ['Rust', 'Tokio', 'SQLite / RocksDB', 'RPC Batch Replay', 'SSE Streaming'],
-    constraints: 'Handling chain forks, transaction backfilling, asynchronous deduplication, and low-latency state caches.',
+    step: '02',
+    shortTitle: 'Indexer',
+    role: 'Slot Replay & Event Ingestion',
+    metricBadge: '< 150ms State Sync',
+    accentColor: 'var(--accent-systems)',
+    tech: ['Rust', 'Tokio', 'SQLite WAL', 'Batch RPC Replay', 'SSE'],
+    constraints: 'Chain reorg recovery, historical slot catchup seamlessly merging into live WebSocket streams without dropped events.',
+    catalogHref: '/projects/program-chronicle/',
     shipped: [
-      { title: 'Program Chronicle', desc: 'Solana transaction replay indexer and real-time SSE stream pipeline', slug: '/projects/program-chronicle/' },
-      { title: 'DekantPM Indexer', desc: 'Reconstructing continuous market probability density from on-chain slot deltas', slug: '/projects/dekant-pm/' },
-      { title: 'OnlinePricerBot Scraper', desc: 'High-frequency gold and currency rate indexing with direct DB indexing', slug: '/projects/online-pricer-bot/' },
+      {
+        title: 'Program Chronicle',
+        tag: 'Catchup + SSE',
+        desc: 'Solana SVM slot replay indexer and real-time event broadcaster.',
+        href: '/projects/program-chronicle/',
+      },
+      {
+        title: 'DekantPM Indexer',
+        tag: '256-Bin Density',
+        desc: 'Reconstructs continuous market curves directly from slot deltas.',
+        href: '/projects/dekant-pm/',
+      },
+      {
+        title: 'OnlinePricer Scraper',
+        tag: '99.8% Uptime',
+        desc: 'Fault-tolerant ingestion daemon with outlier sanity checks.',
+        href: '/projects/online-pricer-bot/',
+      },
     ],
   },
   {
     id: 'api',
-    name: '03 // API & Service',
-    role: 'High-Concurrency Backends & Oracle Proxies',
-    tech: ['Go', 'Python (AsyncIO)', 'TypeScript (Node)', 'PostgreSQL', 'Redis'],
-    constraints: 'Sub-millisecond fanout latency, strict hierarchical RBAC, rate-limiting, and resilient database transaction pooling.',
+    step: '03',
+    shortTitle: 'API & Service',
+    role: 'Low-Latency Proxies & Backends',
+    metricBadge: '2.5M+ Monthly Req',
+    accentColor: 'var(--accent-violet)',
+    tech: ['Go', 'Python AsyncIO', 'TypeScript', 'PostgreSQL', 'MySQL', 'Redis'],
+    constraints: 'Sub-millisecond cache fanout, raw SQL indexing without ORM overhead, strict RBAC policy evaluation, and rate-limiting.',
+    catalogHref: '/focus/backend/',
     shipped: [
-      { title: 'PythPal', desc: 'Hermes price oracle cache proxy with sub-millisecond SSE broadcast', slug: '/projects/' },
-      { title: 'AccessMan', desc: 'Policy-based RBAC engine verified by 220+ automated tests', slug: '/projects/' },
-      { title: 'Coyab Exchange Backend', desc: 'Order routing, custodial ledger settlement, and liquidity balancing', slug: '/about/' },
+      {
+        title: 'AccessMan',
+        tag: '220+ Tests',
+        desc: 'Hierarchical RBAC & policy engine verified with strict test suite.',
+        href: '/projects/?q=AccessMan',
+      },
+      {
+        title: 'PythPal Oracle Proxy',
+        tag: 'Go REST + SSE',
+        desc: 'In-memory Hermes price feed cache with real-time fanout.',
+        href: '/projects/?q=PythPal',
+      },
+      {
+        title: 'OnlinePricerBot API',
+        tag: '< 2ms MySQL',
+        desc: 'Hand-tuned query engine powering 2.5M requests per month.',
+        href: '/projects/online-pricer-bot/',
+      },
     ],
   },
   {
     id: 'product',
-    name: '04 // Product & Client',
-    role: 'Responsive Web, Mobile & Developer Interfaces',
-    tech: ['Preact / React', 'Swift (iOS)', 'Tailwind CSS', 'WebSockets', 'Canvas2D / WebGL'],
-    constraints: 'Zero-flicker hydration, instant client-side state updates, accessible dual themes, and native mobile UI.',
+    step: '04',
+    shortTitle: 'Product',
+    role: 'Web, Mobile & Bot Interfaces',
+    metricBadge: '10,000+ Live Users',
+    accentColor: 'var(--accent-status)',
+    tech: ['Preact / React', 'Swift (iOS)', 'Tailwind v4', 'WebGL', 'Telegram API'],
+    constraints: 'Zero-flicker hydration, responsive client-side state updates, real-time WebSocket order books, accessible dual themes.',
+    catalogHref: '/projects/',
     shipped: [
-      { title: 'Omenium iOS Client', desc: 'Production decentralized trading app on Apple App Store', slug: 'https://apps.apple.com/ro/app/omenium/id6474731194' },
-      { title: 'OnlinePricerBot', desc: 'Telegram financial bot serving 10,000+ registered active users', slug: '/projects/online-pricer-bot/' },
-      { title: 'Vela Compiler & IDE', desc: 'Interactive compiler pipeline for systems programming language', slug: '/projects/vela/' },
+      {
+        title: 'Omenium iOS App',
+        tag: 'App Store Live',
+        desc: 'Native Swift trading client engineered at Coyab / CoinIran.',
+        href: 'https://apps.apple.com/ro/app/omenium/id6474731194',
+        external: true,
+      },
+      {
+        title: 'OnlinePricerBot UI',
+        tag: '10,000+ Users',
+        desc: 'High-concurrency Telegram bot for live currency and gold rates.',
+        href: '/projects/online-pricer-bot/',
+      },
+      {
+        title: 'Pyron Interface',
+        tag: '6,000+ Wallets',
+        desc: 'Production DeFi lending dashboard on Fogo/Solana.',
+        href: 'https://pyron.fi',
+        external: true,
+      },
     ],
   },
 ];
@@ -66,90 +148,186 @@ export default function SignalPathPreview() {
   const current = LAYERS.find((l) => l.id === activeLayer) || LAYERS[0];
 
   return (
-    <div class="rounded-xl border border-(--border-subtle) bg-(--bg-surface) p-4 sm:p-6 shadow-xs">
-      <div class="flex items-center justify-between pb-3 mb-4 border-b border-(--border-subtle)">
-        <div class="flex items-center gap-2">
-          <span class="inline-block w-2 h-2 rounded-full bg-(--accent-signal) animate-pulse"></span>
-          <span class="font-mono text-xs font-semibold uppercase tracking-wider text-(--ink-primary)">
-            End-to-End Signal Path Architecture
+    <div class="bento-card rounded-2xl p-4 sm:p-6 relative overflow-hidden">
+      {/* Subtle Top Deck Header */}
+      <div class="flex flex-wrap items-center justify-between gap-2 pb-4 mb-5 border-b border-(--border-subtle)">
+        <div class="flex items-center gap-2.5">
+          <span class="relative flex h-2.5 w-2.5">
+            <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-(--accent-systems) opacity-60"></span>
+            <span class="relative inline-flex rounded-full h-2.5 w-2.5 bg-(--accent-systems)"></span>
+          </span>
+          <span class="font-mono text-xs font-bold uppercase tracking-wider text-(--ink-primary)">
+            Interactive System Signal Path
+          </span>
+          <span class="hidden sm:inline-block px-2 py-0.5 rounded bg-(--bg-surface-muted) border border-(--border-subtle) text-[10px] font-mono text-(--ink-secondary)">
+            Program &rarr; Indexer &rarr; API &rarr; Product
           </span>
         </div>
-        <span class="text-[11px] font-mono text-(--ink-secondary) hidden sm:inline">
-          Click any stage to inspect shipped systems
-        </span>
+
+        <a
+          href={current.catalogHref}
+          class="text-[11px] font-mono text-(--accent-signal) hover:underline inline-flex items-center gap-1"
+        >
+          <span>Inspect {current.shortTitle} Systems</span>
+          <span>&rarr;</span>
+        </a>
       </div>
 
-      {/* Signal Flow Nodes */}
-      <div class="grid grid-cols-2 md:grid-cols-4 gap-2 mb-6" role="tablist" aria-label="Signal Path Stages">
-        {LAYERS.map((layer) => {
-          const isSelected = layer.id === activeLayer;
-          return (
-            <button
-              key={layer.id}
-              type="button"
-              role="tab"
-              aria-selected={isSelected}
-              onClick={() => setActiveLayer(layer.id)}
-              class={`p-3 rounded-lg text-left transition-all border cursor-pointer relative ${
-                isSelected
-                  ? 'bg-(--accent-signal-dim) border-(--accent-signal) shadow-xs'
-                  : 'bg-(--bg-surface-muted) border-(--border-subtle) hover:border-(--border-strong)'
-              }`}
-            >
-              <div class="text-[11px] font-mono font-semibold text-(--ink-secondary) mb-1">
-                {layer.name}
-              </div>
-              <div class="text-xs font-bold text-(--ink-primary) leading-snug">
-                {layer.role.split('&')[0]}
-              </div>
-            </button>
-          );
-        })}
+      {/* Connected Interactive Pipeline Nodes with Animated SVG Signal Traces */}
+      <div class="relative mb-6">
+        {/* Desktop SVG Signal Conduit Behind Nodes */}
+        <svg
+          class="hidden md:block absolute inset-x-0 top-1/2 -translate-y-1/2 w-full h-10 pointer-events-none z-0"
+          viewBox="0 0 1000 40"
+          preserveAspectRatio="none"
+          aria-hidden="true"
+        >
+          <defs>
+            <linearGradient id="signalGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+              <stop offset="0%" stop-color="var(--accent-signal)" />
+              <stop offset="35%" stop-color="var(--accent-systems)" />
+              <stop offset="70%" stop-color="var(--accent-violet)" />
+              <stop offset="100%" stop-color="var(--accent-status)" />
+            </linearGradient>
+          </defs>
+          {/* Base dim track */}
+          <line
+            x1="120"
+            y1="20"
+            x2="880"
+            y2="20"
+            stroke="var(--border-strong)"
+            stroke-width="2"
+          />
+          {/* Animated live telemetry flow */}
+          <line
+            x1="120"
+            y1="20"
+            x2="880"
+            y2="20"
+            stroke="url(#signalGrad)"
+            stroke-width="2.5"
+            class="animate-signal-flow"
+          />
+        </svg>
+
+        <div
+          class="grid grid-cols-2 md:grid-cols-4 gap-3 relative z-10"
+          role="tablist"
+          aria-label="Signal Path Pipeline Stages"
+        >
+          {LAYERS.map((layer) => {
+            const isSelected = layer.id === activeLayer;
+            return (
+              <button
+                key={layer.id}
+                type="button"
+                role="tab"
+                aria-selected={isSelected}
+                onClick={() => setActiveLayer(layer.id)}
+                class={`p-3.5 rounded-xl text-left transition-all border cursor-pointer relative overflow-hidden group ${
+                  isSelected
+                    ? 'bg-(--bg-surface) border-(--accent-signal) shadow-lg ring-1 ring-(--accent-signal)/30'
+                    : 'bg-(--bg-surface-muted) border-(--border-subtle) hover:border-(--border-strong) hover:bg-(--bg-surface)'
+                }`}
+              >
+                {/* Top step indicator & telemetry dot */}
+                <div class="flex items-center justify-between gap-2 mb-1.5">
+                  <span
+                    class="text-[10px] font-mono font-bold px-1.5 py-0.5 rounded"
+                    style={{
+                      backgroundColor: isSelected ? 'var(--accent-signal-dim)' : 'var(--bg-canvas)',
+                      color: isSelected ? layer.accentColor : 'var(--ink-secondary)',
+                    }}
+                  >
+                    STAGE {layer.step}
+                  </span>
+                  <span
+                    class={`w-2 h-2 rounded-full transition-transform ${
+                      isSelected ? 'scale-110' : 'opacity-40 group-hover:opacity-80'
+                    }`}
+                    style={{ backgroundColor: layer.accentColor }}
+                  ></span>
+                </div>
+
+                <div class="text-sm font-bold text-(--ink-primary) tracking-tight">
+                  {layer.shortTitle}
+                </div>
+                <div class="text-[11px] font-mono text-(--ink-secondary) mt-0.5 truncate">
+                  {layer.metricBadge}
+                </div>
+
+                {/* Subtle active progress underline */}
+                {isSelected && (
+                  <div
+                    class="absolute bottom-0 inset-x-0 h-0.5"
+                    style={{ backgroundColor: layer.accentColor }}
+                  ></div>
+                )}
+              </button>
+            );
+          })}
+        </div>
       </div>
 
-      {/* Active Layer Inspector Panel */}
-      <div class="rounded-lg bg-(--bg-canvas) border border-(--border-subtle) p-4">
-        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-3 mb-3 border-b border-(--border-subtle)">
-          <div>
-            <h4 class="text-sm font-bold text-(--ink-primary) font-mono">
-              {current.name} &mdash; <span class="text-(--accent-signal)">{current.role}</span>
-            </h4>
-            <p class="text-xs text-(--ink-secondary) mt-0.5">
-              <strong class="text-(--ink-primary)">Critical constraints:</strong> {current.constraints}
+      {/* Active Layer Inspector Surface */}
+      <div class="rounded-xl bg-(--bg-canvas) border border-(--border-subtle) p-4 sm:p-5">
+        <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3 pb-4 mb-4 border-b border-(--border-subtle)">
+          <div class="space-y-1 max-w-2xl">
+            <div class="flex flex-wrap items-center gap-2">
+              <span
+                class="text-xs font-mono font-bold uppercase"
+                style={{ color: current.accentColor }}
+              >
+                Layer {current.step} // {current.shortTitle}
+              </span>
+              <span class="text-xs text-(--ink-secondary)">&mdash;</span>
+              <h3 class="text-sm font-bold text-(--ink-primary)">{current.role}</h3>
+            </div>
+            <p class="text-xs text-(--ink-secondary) leading-relaxed">
+              <strong class="text-(--ink-primary)">Engineering Invariants:</strong> {current.constraints}
             </p>
           </div>
-          <div class="flex flex-wrap gap-1">
-            {current.tech.map((t) => (
-              <span key={t} class="text-[10px] font-mono px-2 py-0.5 rounded bg-(--bg-surface) text-(--ink-secondary) border border-(--border-subtle)">
-                {t}
-              </span>
-            ))}
-          </div>
-        </div>
 
-        <div>
-          <div class="text-[11px] font-mono uppercase tracking-wider text-(--ink-secondary) mb-2">
-            Verifiable Shipped Systems in This Layer:
-          </div>
-          <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
-            {current.shipped.map((item) => (
+          <div class="flex flex-wrap gap-1.5 lg:justify-end">
+            {current.tech.map((t) => (
               <a
-                key={item.title}
-                href={item.slug}
-                target={item.slug?.startsWith('http') ? '_blank' : undefined}
-                rel={item.slug?.startsWith('http') ? 'noopener noreferrer' : undefined}
-                class="p-2.5 rounded bg-(--bg-surface) border border-(--border-subtle) hover:border-(--accent-signal) transition-colors group block text-decoration-none"
+                key={t}
+                href={`/projects/?q=${encodeURIComponent(t.split(' ')[0])}`}
+                class="text-[10px] font-mono px-2 py-0.5 rounded-md bg-(--bg-surface) text-(--ink-secondary) hover:text-(--ink-primary) border border-(--border-subtle) hover:border-(--accent-signal) transition-colors"
+                title={`Filter catalog by ${t}`}
               >
-                <div class="text-xs font-semibold text-(--ink-primary) group-hover:text-(--accent-signal) flex items-center justify-between">
-                  <span>{item.title}</span>
-                  <span class="text-[10px] text-(--ink-secondary) group-hover:text-(--accent-signal)">↗</span>
-                </div>
-                <div class="text-[11px] text-(--ink-secondary) mt-1 line-clamp-2 leading-relaxed">
-                  {item.desc}
-                </div>
+                {t}
               </a>
             ))}
           </div>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
+          {current.shipped.map((item) => (
+            <a
+              key={item.title}
+              href={item.href}
+              target={item.external ? '_blank' : undefined}
+              rel={item.external ? 'noopener noreferrer' : undefined}
+              class="p-3.5 rounded-xl bg-(--bg-surface) border border-(--border-subtle) hover:border-(--accent-signal) transition-all group block text-decoration-none hover:-translate-y-0.5"
+            >
+              <div class="flex items-center justify-between gap-2 mb-1">
+                <span class="text-xs font-bold text-(--ink-primary) group-hover:text-(--accent-signal) transition-colors">
+                  {item.title}
+                </span>
+                <span class="text-[10px] font-mono px-1.5 py-0.5 rounded bg-(--bg-surface-muted) text-(--accent-systems) shrink-0">
+                  {item.tag}
+                </span>
+              </div>
+              <p class="text-[11px] text-(--ink-secondary) leading-relaxed line-clamp-2">
+                {item.desc}
+              </p>
+              <div class="mt-2 text-[10px] font-mono text-(--accent-signal) opacity-80 group-hover:opacity-100 flex items-center gap-1">
+                <span>{item.external ? 'Open live product ↗' : 'Inspect architecture →'}</span>
+              </div>
+            </a>
+          ))}
         </div>
       </div>
     </div>

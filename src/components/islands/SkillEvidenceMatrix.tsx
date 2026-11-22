@@ -9,24 +9,27 @@ interface Props {
 
 const DOMAINS: { id: string; label: string }[] = [
   { id: 'all', label: 'All Domains' },
-  { id: 'blockchain', label: 'Blockchain & Protocols' },
-  { id: 'backend', label: 'Backend & APIs' },
-  { id: 'systems', label: 'Systems & Compilers' },
+  { id: 'blockchain', label: 'Blockchain' },
+  { id: 'backend', label: 'Backend' },
+  { id: 'systems', label: 'Systems' },
   { id: 'data-infra', label: 'Data & Infra' },
-  { id: 'math-ml', label: 'AMM Math & Quant' },
-  { id: 'frontend', label: 'Frontend & Mobile' },
+  { id: 'math-ml', label: 'AMM Math' },
+  { id: 'frontend', label: 'Frontend & iOS' },
 ];
 
 export default function SkillEvidenceMatrix({ skills, projects, experiences }: Props) {
   const [activeDomain, setActiveDomain] = useState<string>('all');
-  const [selectedSkillId, setSelectedSkillId] = useState<string | null>(null);
+  const [activeExpId, setActiveExpId] = useState<string>('all');
+  const [selectedSkillId, setSelectedSkillId] = useState<string>(skills[0]?.id || '');
 
   const filteredSkills = skills.filter((s) => {
-    if (activeDomain === 'all') return true;
-    return s.domain === activeDomain;
+    const matchDomain = activeDomain === 'all' || s.domain === activeDomain;
+    const matchExp = activeExpId === 'all' || s.experienceIds.includes(activeExpId);
+    return matchDomain && matchExp;
   });
 
-  const selectedSkill = skills.find((s) => s.id === selectedSkillId);
+  const selectedSkill =
+    skills.find((s) => s.id === selectedSkillId) || filteredSkills[0] || skills[0];
   const verifyingProjects = selectedSkill
     ? projects.filter((p) => selectedSkill.projectIds.includes(p.id))
     : [];
@@ -38,47 +41,89 @@ export default function SkillEvidenceMatrix({ skills, projects, experiences }: P
     switch (level) {
       case 'production':
         return (
-          <span class="px-1.5 py-0.5 rounded text-[10px] font-mono font-semibold bg-(--accent-systems-dim) text-(--accent-systems)">
+          <span class="px-1.5 py-0.5 rounded text-[10px] font-mono font-semibold bg-(--accent-systems-dim) text-(--accent-systems) border border-(--accent-systems)/20">
             Production
           </span>
         );
       case 'substantial-build':
         return (
-          <span class="px-1.5 py-0.5 rounded text-[10px] font-mono font-semibold bg-(--accent-signal-dim) text-(--accent-signal)">
-            Substantial Build
+          <span class="px-1.5 py-0.5 rounded text-[10px] font-mono font-semibold bg-(--accent-signal-dim) text-(--accent-signal) border border-(--accent-signal)/20">
+            Substantial
           </span>
         );
       case 'working-knowledge':
         return (
-          <span class="px-1.5 py-0.5 rounded text-[10px] font-mono font-semibold bg-(--accent-status-dim) text-(--accent-status)">
-            Working Knowledge
+          <span class="px-1.5 py-0.5 rounded text-[10px] font-mono font-semibold bg-(--accent-status-dim) text-(--accent-status) border border-(--accent-status)/20">
+            Working
           </span>
         );
     }
   };
 
+  const searchTermForCatalog = selectedSkill
+    ? selectedSkill.name.split('(')[0].split('&')[0].trim().split(' ')[0]
+    : '';
+
   return (
-    <div class="rounded-xl border border-(--border-subtle) bg-(--bg-surface) p-5 sm:p-6 shadow-xs">
-      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 mb-4 border-b border-(--border-subtle)">
-        <div>
-          <h3 class="text-base font-bold text-(--ink-primary) tracking-tight">
-            Skill & Verifiable Evidence Graph
-          </h3>
-          <p class="text-xs text-(--ink-secondary) mt-0.5">
-            Click any skill to inspect the exact repositories and production systems proving it.
-          </p>
+    <div class="bento-card rounded-2xl p-5 sm:p-6">
+      {/* Header & Dual Filter Bar (Domain + Role Provenance) */}
+      <div class="flex flex-col gap-4 pb-5 mb-6 border-b border-(--border-subtle)">
+        <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-3">
+          <div>
+            <div class="text-[11px] font-mono uppercase tracking-wider text-(--accent-systems) font-semibold mb-1">
+              Interactive Proof Graph
+            </div>
+            <h3 class="text-xl sm:text-2xl font-bold text-(--ink-primary) tracking-tight">
+              Skills Mapped to Production Evidence
+            </h3>
+            <p class="text-xs text-(--ink-secondary) mt-1">
+              Filter by domain or workplace role, then select any capability to inspect proving codebases.
+            </p>
+          </div>
+
+          {/* Role Filter Pills */}
+          <div class="flex flex-wrap items-center gap-1.5" role="group" aria-label="Filter by Experience">
+            <span class="text-[10px] font-mono uppercase text-(--ink-secondary) mr-1">Role:</span>
+            <button
+              type="button"
+              onClick={() => setActiveExpId('all')}
+              class={`px-2 py-1 text-[11px] font-mono rounded-lg cursor-pointer transition-colors ${
+                activeExpId === 'all'
+                  ? 'bg-(--ink-primary) text-(--bg-canvas) font-bold'
+                  : 'bg-(--bg-surface-muted) text-(--ink-secondary) hover:text-(--ink-primary)'
+              }`}
+            >
+              All
+            </button>
+            {experiences.map((exp) => (
+              <button
+                key={exp.id}
+                type="button"
+                onClick={() => setActiveExpId(exp.id)}
+                class={`px-2 py-1 text-[11px] font-mono rounded-lg cursor-pointer transition-colors ${
+                  activeExpId === exp.id
+                    ? 'bg-(--accent-systems) text-(--bg-canvas) font-bold'
+                    : 'bg-(--bg-surface-muted) text-(--ink-secondary) hover:text-(--ink-primary)'
+                }`}
+              >
+                {exp.company.split('(')[0].trim()}
+              </button>
+            ))}
+          </div>
         </div>
 
         {/* Domain Filter Chips */}
-        <div class="flex flex-wrap gap-1.5">
+        <div class="flex flex-wrap gap-1.5" role="tablist" aria-label="Skill Domains">
           {DOMAINS.map((d) => (
             <button
               key={d.id}
               type="button"
+              role="tab"
+              aria-selected={activeDomain === d.id}
               onClick={() => setActiveDomain(d.id)}
-              class={`px-2 py-1 text-xs font-mono rounded cursor-pointer transition-colors ${
+              class={`px-2.5 py-1 text-xs font-mono rounded-lg cursor-pointer transition-colors ${
                 activeDomain === d.id
-                  ? 'bg-(--accent-signal) text-white font-semibold'
+                  ? 'bg-(--accent-signal-solid) text-white font-semibold shadow-xs'
                   : 'bg-(--bg-surface-muted) text-(--ink-secondary) hover:text-(--ink-primary) hover:bg-(--border-subtle)'
               }`}
             >
@@ -88,74 +133,99 @@ export default function SkillEvidenceMatrix({ skills, projects, experiences }: P
         </div>
       </div>
 
-      {/* Skills Grid */}
-      <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-2.5">
-        {filteredSkills.map((skill) => {
-          const isSelected = skill.id === selectedSkillId;
-          return (
-            <button
-              key={skill.id}
-              type="button"
-              onClick={() => setSelectedSkillId(isSelected ? null : skill.id)}
-              class={`p-3 rounded-lg text-left transition-all border cursor-pointer flex items-center justify-between gap-2 ${
-                isSelected
-                  ? 'bg-(--accent-signal-dim) border-(--accent-signal) shadow-xs'
-                  : 'bg-(--bg-canvas) border-(--border-subtle) hover:border-(--border-strong)'
-              }`}
-            >
-              <div>
-                <div class="text-xs font-semibold text-(--ink-primary)">
-                  {skill.name}
+      {/* Split Interactive Workbench: Skills List (7 cols) + Live Proof Drawer (5 cols) */}
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+        <div class="lg:col-span-7 grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+          {filteredSkills.map((skill) => {
+            const isSelected = selectedSkill?.id === skill.id;
+            return (
+              <button
+                key={skill.id}
+                type="button"
+                onClick={() => setSelectedSkillId(skill.id)}
+                class={`p-3 rounded-xl text-left transition-all border cursor-pointer flex items-center justify-between gap-2 ${
+                  isSelected
+                    ? 'bg-(--accent-signal-dim) border-(--accent-signal) shadow-sm ring-1 ring-(--accent-signal)/30'
+                    : 'bg-(--bg-canvas) border-(--border-subtle) hover:border-(--border-strong)'
+                }`}
+              >
+                <div class="min-w-0">
+                  <div class="text-xs font-bold text-(--ink-primary) truncate">
+                    {skill.name}
+                  </div>
+                  <div class="text-[10px] font-mono text-(--ink-secondary) mt-0.5 tabular">
+                    {skill.projectIds.length} proving systems
+                  </div>
                 </div>
-                <div class="text-[10px] font-mono text-(--ink-secondary) mt-0.5">
-                  {skill.projectIds.length} verifying projects
-                </div>
-              </div>
-              <div>{getEvidenceBadge(skill.evidenceLevel)}</div>
-            </button>
-          );
-        })}
-      </div>
+                <div class="shrink-0">{getEvidenceBadge(skill.evidenceLevel)}</div>
+              </button>
+            );
+          })}
+          {filteredSkills.length === 0 && (
+            <div class="sm:col-span-2 p-6 text-center text-xs font-mono text-(--ink-secondary) rounded-xl border border-(--border-subtle) bg-(--bg-canvas)">
+              No skills match this domain + role combination.
+            </div>
+          )}
+        </div>
 
-      {/* Expanded Evidence Inspector Drawer */}
-      {selectedSkill && (
-        <div class="mt-6 p-4 rounded-lg bg-(--bg-canvas) border border-(--accent-signal) animate-fade-in">
-          <div class="flex items-center justify-between pb-2 mb-3 border-b border-(--border-subtle)">
-            <div class="flex items-center gap-2">
-              <span class="text-xs font-mono font-bold uppercase text-(--accent-signal)">
-                Evidence Proof for:
-              </span>
-              <strong class="text-sm font-bold text-(--ink-primary)">{selectedSkill.name}</strong>
+        {/* Sticky Live Evidence Inspector Panel */}
+        {selectedSkill && (
+          <div class="lg:col-span-5 rounded-xl bg-(--bg-canvas) border border-(--accent-signal)/50 p-4 sm:p-5 lg:sticky lg:top-20 space-y-4">
+            <div class="flex items-start justify-between gap-2 pb-3 border-b border-(--border-subtle)">
+              <div>
+                <div class="text-[10px] font-mono uppercase tracking-wider text-(--accent-signal) font-bold">
+                  Active Evidence Trace
+                </div>
+                <h4 class="text-base font-extrabold text-(--ink-primary) mt-0.5">
+                  {selectedSkill.name}
+                </h4>
+              </div>
               {getEvidenceBadge(selectedSkill.evidenceLevel)}
             </div>
-            <button
-              type="button"
-              onClick={() => setSelectedSkillId(null)}
-              class="text-xs font-mono text-(--ink-secondary) hover:text-(--ink-primary) cursor-pointer"
-            >
-              &times; Close
-            </button>
-          </div>
 
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 text-xs">
+            {/* Experience Context */}
             <div>
-              <span class="text-[11px] font-mono text-(--ink-secondary) uppercase tracking-wider block mb-2">
-                Verifying Projects & Source Code:
-              </span>
-              <div class="space-y-1.5">
+              <div class="text-[10px] font-mono text-(--ink-secondary) uppercase tracking-wider mb-1.5">
+                Applied in Roles:
+              </div>
+              <div class="flex flex-wrap gap-1.5">
+                {verifyingExperiences.length > 0 ? (
+                  verifyingExperiences.map((e) => (
+                    <a
+                      key={e.id}
+                      href="/about/"
+                      class="px-2.5 py-1 rounded-lg bg-(--bg-surface) border border-(--border-subtle) hover:border-(--accent-systems) text-[11px] font-mono text-(--ink-primary) transition-colors"
+                    >
+                      {e.company} <span class="text-(--ink-secondary)">({e.period})</span>
+                    </a>
+                  ))
+                ) : (
+                  <span class="text-[11px] text-(--ink-secondary) italic">
+                    Independent open-source systems builds
+                  </span>
+                )}
+              </div>
+            </div>
+
+            {/* Verifying Projects */}
+            <div>
+              <div class="text-[10px] font-mono text-(--ink-secondary) uppercase tracking-wider mb-2">
+                Verifying Systems &amp; Source ({verifyingProjects.length}):
+              </div>
+              <div class="space-y-2 max-h-60 overflow-y-auto pr-1">
                 {verifyingProjects.map((p) => (
                   <div
                     key={p.id}
-                    class="p-2 rounded bg-(--bg-surface) border border-(--border-subtle) flex items-center justify-between gap-2"
+                    class="p-2.5 rounded-lg bg-(--bg-surface) border border-(--border-subtle) flex items-center justify-between gap-2 hover:border-(--border-strong) transition-colors"
                   >
-                    <div>
-                      <div class="font-semibold text-(--ink-primary)">{p.title}</div>
-                      <div class="text-[11px] text-(--ink-secondary)">{p.tagline}</div>
+                    <div class="min-w-0">
+                      <div class="text-xs font-bold text-(--ink-primary) truncate">{p.title}</div>
+                      <div class="text-[11px] text-(--ink-secondary) truncate">{p.tagline}</div>
                     </div>
                     {p.caseStudySlug ? (
                       <a
                         href={`/projects/${p.caseStudySlug}/`}
-                        class="text-[11px] font-mono text-(--accent-signal) hover:underline whitespace-nowrap"
+                        class="text-[11px] font-mono text-(--accent-signal) font-semibold hover:underline shrink-0"
                       >
                         Case Study &rarr;
                       </a>
@@ -164,45 +234,31 @@ export default function SkillEvidenceMatrix({ skills, projects, experiences }: P
                         href={p.primaryRepository.url}
                         target="_blank"
                         rel="noopener noreferrer"
-                        class="text-[11px] font-mono text-(--ink-secondary) hover:underline whitespace-nowrap"
+                        class="text-[11px] font-mono text-(--ink-secondary) hover:text-(--ink-primary) shrink-0"
                       >
-                        GitHub ↗
+                        Repo ↗
                       </a>
-                    ) : null}
+                    ) : (
+                      <span class="text-[10px] font-mono text-(--accent-status) shrink-0">NDA</span>
+                    )}
                   </div>
                 ))}
               </div>
             </div>
 
-            <div>
-              <span class="text-[11px] font-mono text-(--ink-secondary) uppercase tracking-wider block mb-2">
-                Verified Experience Context:
-              </span>
-              <div class="space-y-1.5">
-                {verifyingExperiences.length > 0 ? (
-                  verifyingExperiences.map((e) => (
-                    <div
-                      key={e.id}
-                      class="p-2 rounded bg-(--bg-surface) border border-(--border-subtle)"
-                    >
-                      <div class="font-semibold text-(--ink-primary)">
-                        {e.role} &mdash; {e.company}
-                      </div>
-                      <div class="text-[11px] text-(--ink-secondary) font-mono">
-                        {e.period} ({e.employmentType})
-                      </div>
-                    </div>
-                  ))
-                ) : (
-                  <div class="text-[11px] text-(--ink-secondary) italic">
-                    Demonstrated across independent and open-source system builds.
-                  </div>
-                )}
-              </div>
+            {/* Deep link into Catalog */}
+            <div class="pt-2 border-t border-(--border-subtle)">
+              <a
+                href={`/projects/?q=${encodeURIComponent(searchTermForCatalog)}`}
+                class="w-full inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-lg text-xs font-mono font-semibold bg-(--bg-surface-muted) hover:bg-(--accent-signal-dim) text-(--ink-primary) hover:text-(--accent-signal) border border-(--border-subtle) transition-colors"
+              >
+                <span>Filter Catalog by "{searchTermForCatalog}"</span>
+                <span>&rarr;</span>
+              </a>
             </div>
           </div>
-        </div>
-      )}
+        )}
+      </div>
     </div>
   );
 }

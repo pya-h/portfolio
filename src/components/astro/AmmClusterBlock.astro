@@ -1,7 +1,8 @@
 ---
 const clusterRepos = [
   {
-    category: '1. On-Chain Solana Protocol',
+    category: '01 // On-Chain Solana Protocol',
+    accent: 'var(--accent-signal)',
     repos: [
       {
         name: 'pya-h/dekant-pm',
@@ -13,7 +14,8 @@ const clusterRepos = [
     ],
   },
   {
-    category: '2. Mathematical Foundations (Rust)',
+    category: '02 // Mathematical Foundations (Rust)',
+    accent: 'var(--accent-systems)',
     repos: [
       {
         name: 'pydea-rs/dekantpm',
@@ -32,7 +34,8 @@ const clusterRepos = [
     ],
   },
   {
-    category: '3. Comparative Simulations & Numerical Verification (Python)',
+    category: '03 // Comparative Simulations & Numerical Verification (Python)',
+    accent: 'var(--accent-violet)',
     repos: [
       {
         name: 'pya-h/SubBinContinuesSimulation',
@@ -65,7 +68,8 @@ const clusterRepos = [
     ],
   },
   {
-    category: '4. Autonomous Liquidity & Agent Stress Testing',
+    category: '04 // Autonomous Liquidity & Agent Stress Testing',
+    accent: 'var(--accent-status)',
     repos: [
       {
         name: 'pya-h/dekant-trader-bots',
@@ -79,21 +83,26 @@ const clusterRepos = [
 ];
 ---
 
-<div class="my-8 p-6 rounded-xl border border-(--accent-signal)/30 bg-(--bg-canvas) shadow-xs">
-  <div class="flex items-center gap-2 pb-3 mb-4 border-b border-(--border-subtle)">
-    <span class="w-2.5 h-2.5 rounded-full bg-(--accent-signal)"></span>
-    <h3 class="text-base font-bold text-(--ink-primary) font-mono">
-      The 8-Repo Continuous Prediction Market & AMM Research Lineage
-    </h3>
+<div class="my-8 bento-card rounded-2xl p-5 sm:p-6 relative overflow-hidden">
+  <div class="flex items-center justify-between gap-2 pb-3 mb-4 border-b border-(--border-subtle)">
+    <div class="flex items-center gap-2.5">
+      <span class="w-2.5 h-2.5 rounded-full bg-(--accent-signal) animate-pulse-subtle"></span>
+      <h3 class="text-base font-bold text-(--ink-primary) font-mono m-0">
+        8-Repo Continuous Prediction Market &amp; AMM Cluster
+      </h3>
+    </div>
+    <span class="text-[10px] font-mono px-2 py-0.5 rounded bg-(--accent-signal-dim) text-(--accent-signal) font-bold">
+      Research Lineage
+    </span>
   </div>
   <p class="text-xs text-(--ink-secondary) leading-relaxed mb-6">
-    DekantPM was not developed as an isolated hackathon prototype; it is the culmination of an 8-repository mathematical research and simulation cluster spanning protocol design, Bayesian updating, numerical simulations, and autonomous trading agents.
+    DekantPM evolved from a coordinated 8-repository quantitative research lineage spanning theoretical math proofs, Python Monte Carlo verifications, Rust numerical libraries, and Solana smart contracts:
   </p>
 
   <div class="space-y-6">
     {clusterRepos.map((group) => (
-      <div>
-        <h4 class="text-xs font-mono font-bold uppercase tracking-wider text-(--accent-signal) mb-2.5">
+      <div class="relative pl-4 border-l-2" style={`border-color: ${group.accent};`}>
+        <h4 class="text-xs font-mono font-bold uppercase tracking-wider mb-3 m-0" style={`color: ${group.accent};`}>
           {group.category}
         </h4>
         <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
@@ -102,18 +111,18 @@ const clusterRepos = [
               href={r.url}
               target="_blank"
               rel="noopener noreferrer"
-              class="p-3.5 rounded-lg border border-(--border-subtle) bg-(--bg-surface) hover:border-(--accent-signal) transition-colors group block text-decoration-none"
+              class="p-3.5 rounded-xl border border-(--border-subtle) bg-(--bg-canvas) hover:border-(--accent-signal) transition-all group block !no-underline hover:-translate-y-0.5"
             >
-              <div class="flex items-center justify-between text-xs font-bold text-(--ink-primary) group-hover:text-(--accent-signal)">
+              <div class="flex items-center justify-between gap-2 text-xs font-bold text-(--ink-primary) group-hover:text-(--accent-signal)">
                 <span>{r.title}</span>
-                <span class="text-[10px] font-mono px-1.5 py-0.5 rounded bg-(--bg-surface-muted) text-(--ink-secondary)">
+                <span class="text-[10px] font-mono px-1.5 py-0.5 rounded bg-(--bg-surface-muted) text-(--ink-secondary) shrink-0">
                   {r.role}
                 </span>
               </div>
               <div class="text-[11px] font-mono text-(--accent-systems) mt-0.5">
                 {r.name} ↗
               </div>
-              <p class="text-xs text-(--ink-secondary) mt-1.5 leading-relaxed">
+              <p class="text-xs text-(--ink-secondary) mt-1.5 leading-relaxed mb-0">
                 {r.desc}
               </p>
             </a>

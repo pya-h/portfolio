@@ -20,6 +20,7 @@ technologies:
   - "SQLite"
 publishedDate: "2024-09-01"
 ---
+import ArchitectureFigure from '../../components/astro/ArchitectureFigure.astro';
 
 <h2 id="glance">1. At a glance</h2>
 
@@ -42,34 +43,7 @@ Program Chronicle was built to provide an efficient, single-binary indexer that 
 
 <h2 id="system-shape">4. System Shape & Architecture</h2>
 
-```text
-       Solana RPC Cluster
-        |              |
-        | WebSocket    | Batch RPC
-        | (Live Slots) | (Catch-up Replay)
-        v              v
-+-------------------------------+
-|       Program Chronicle       |
-|                               |
-|  +-------------------------+  |
-|  | Slot Sequencing Buffer  |  |
-|  +-------------------------+  |
-|               |               |
-|               v               |
-|  +-------------------------+  |
-|  | Deserializer & Parser   |  |
-|  +-------------------------+  |
-|        |             |        |
-|        v             v        |
-|  +-----------+ +-----------+  |
-|  | Local DB  | | SSE Hub   |  |
-|  | (SQLite)  | | Broadcast |  |
-|  +-----------+ +-----------+  |
-+-------------------------------+
-        |              |
-        v              v
-   REST API       Client DApps / WebSockets
-```
+<ArchitectureFigure diagram="program-chronicle" caption="Program Chronicle pipeline combining historical batch RPC replay and live WebSocket slots into SQLite WAL + sub-second SSE fanout." />
 
 <h2 id="decisions">5. Technical Decisions & Tradeoffs</h2>
 

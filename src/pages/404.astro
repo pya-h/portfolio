@@ -2,31 +2,33 @@
 import BaseLayout from '../layouts/BaseLayout.astro';
 ---
 
-<BaseLayout title="404 — Page Not Found" description="The requested route does not exist in this static portfolio.">
-  <div class="max-w-2xl mx-auto px-4 py-24 text-center">
-    <div class="inline-flex items-center justify-center w-12 h-12 rounded-full bg-(--accent-status-dim) text-(--accent-status) font-mono font-bold text-sm mb-6">
-      404
-    </div>
-    <h1 class="text-2xl font-bold tracking-tight text-(--ink-primary) mb-3 font-mono">
-      Signal Terminated // Route Not Found
-    </h1>
-    <p class="text-sm text-(--ink-secondary) mb-8 max-w-md mx-auto">
-      The requested route does not exist in this static build. You can navigate back to the overview or browse the verified project catalog.
-    </p>
+<BaseLayout title="404 — Route Not Found" description="The requested route does not exist in this static portfolio.">
+  <div class="max-w-xl mx-auto px-4 py-24 text-center">
+    <div class="bento-card rounded-3xl p-8 sm:p-12">
+      <div class="inline-flex items-center justify-center w-14 h-14 rounded-2xl bg-(--accent-status-dim) text-(--accent-status) border border-(--accent-status)/30 font-mono font-extrabold text-base mb-6">
+        404
+      </div>
+      <h1 class="text-2xl sm:text-3xl font-extrabold tracking-tight text-(--ink-primary) mb-3 font-mono">
+        Signal Terminated // Route Not Found
+      </h1>
+      <p class="text-xs sm:text-sm text-(--ink-secondary) mb-8 max-w-md mx-auto leading-relaxed">
+        The requested route does not exist in this static build. Jump back to the Overview, browse the 37-repository Catalog, or press <kbd class="px-1.5 py-0.5 rounded bg-(--bg-surface-muted) border border-(--border-subtle) text-[11px]">⌘K</kbd> to navigate directly.
+      </p>
 
-    <div class="flex flex-wrap items-center justify-center gap-3">
-      <a
-        href="/"
-        class="inline-flex items-center gap-2 px-4 py-2 rounded text-xs font-medium bg-(--accent-signal) text-white hover:opacity-95 transition-opacity"
-      >
-        <span>Return to Overview</span>
-      </a>
-      <a
-        href="/projects/"
-        class="inline-flex items-center gap-2 px-4 py-2 rounded text-xs font-medium border border-(--border-strong) bg-(--bg-surface) text-(--ink-primary) hover:bg-(--bg-surface-muted) transition-colors"
-      >
-        <span>Explore Project Catalog</span>
-      </a>
+      <div class="flex flex-wrap items-center justify-center gap-3">
+        <a
+          href="/"
+          class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs font-mono font-bold bg-(--accent-signal-solid) text-white hover:opacity-95 transition-opacity"
+        >
+          <span>Return to Overview</span>
+        </a>
+        <a
+          href="/projects/"
+          class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs font-mono font-semibold border border-(--border-strong) bg-(--bg-canvas) text-(--ink-primary) hover:border-(--accent-signal) transition-colors"
+        >
+          <span>Explore Catalog (37)</span>
+        </a>
+      </div>
     </div>
   </div>
 </BaseLayout>

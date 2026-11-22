@@ -20,6 +20,7 @@ technologies:
   - "Docker"
 publishedDate: "2021-08-01"
 ---
+import ArchitectureFigure from '../../components/astro/ArchitectureFigure.astro';
 
 <h2 id="glance">1. At a glance</h2>
 
@@ -39,34 +40,7 @@ The technical challenge was building a system capable of handling thousands of c
 
 <h2 id="system-shape">4. System Shape & Architecture</h2>
 
-```text
-       External Financial Sources (APIs, Scrapers, Feeds)
-                            |
-                            v
-+-------------------------------------------------------+
-|                 Price Ingestion Daemon                |
-|  (Asynchronous validation, outlier filtering, caching) |
-+-------------------------------------------------------+
-                            |
-           Updates (Sub-second In-Memory Cache)
-                            v
-+-------------------------------------------------------+
-|                 MySQL Storage Engine                  |
-|  - Historical Rate Tables (Indexed by Timestamp & Ticker)|
-|  - User Subscription & Alert Trigger Registries       |
-+-------------------------------------------------------+
-                            ^
-                            |  Fast Connection Pool
-                            v
-+-------------------------------------------------------+
-|             Telegram Bot Application Core             |
-|   (AsyncIO Dispatcher, Worker Pools, Rate Limiting)   |
-+-------------------------------------------------------+
-                            |
-                 Telegram Bot API Webhooks
-                            v
-                   10,000+ Active Users
-```
+<ArchitectureFigure diagram="online-pricer-bot" caption="Solo-operated ingestion, hot memory cache, compound-indexed MySQL persistence, and Telegram AsyncIO dispatcher serving 10,000+ users." />
 
 <h2 id="decisions">5. Technical Decisions & Tradeoffs</h2>
 

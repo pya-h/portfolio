@@ -22,6 +22,7 @@ technologies:
 publishedDate: "2024-11-01"
 ---
 import AmmClusterBlock from '../../components/astro/AmmClusterBlock.astro';
+import ArchitectureFigure from '../../components/astro/ArchitectureFigure.astro';
 
 <h2 id="glance">1. At a glance</h2>
 
@@ -48,29 +49,7 @@ Within a co-founded 4-person hackathon team:
 
 <h2 id="system-shape">4. System Shape & Architecture</h2>
 
-```text
-+-------------------------------------------------------------+
-|                      Client Interface                       |
-|   Interactive Probability Density Visualizer (Next.js / UI) |
-+-------------------------------------------------------------+
-                               |
-               Atomic Multi-Bin Instruction Calls
-                               v
-+-------------------------------------------------------------+
-|                  Dekant Solana SVM Program                  |
-|                                                             |
-|  +--------------------+             +--------------------+  |
-|  |  Market Factory    |             |  Continuous AMM    |  |
-|  |  (Bounds & Resolution)           |  (Cost Function)   |  |
-|  +--------------------+             +--------------------+  |
-|            |                                  |             |
-|            v                                  v             |
-|  +--------------------+             +--------------------+  |
-|  | 256-Bin State Tree |<----------->| Settlement Engine  |  |
-|  | (Dynamic Shares)   |             | (Oracle Resolution)|  |
-|  +--------------------+             +--------------------+  |
-+-------------------------------------------------------------+
-```
+<ArchitectureFigure diagram="dekant-pm" caption="Research-to-SVM architecture: quantitative simulations and trading bots validating the 256-bin continuous AMM on Solana." />
 
 ### The 8-Repo Research Cluster
 Dekant was built upon an extensive foundation of mathematical research, numerical simulation, and autonomous agent benchmarking:

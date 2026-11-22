@@ -8,97 +8,142 @@ import SkillEvidenceMatrix from '../components/islands/SkillEvidenceMatrix';
 import { getFeaturedProjects, skills, allProjects, experiences, focusLanes } from '../data/registry';
 
 const featuredProjects = getFeaturedProjects();
+const topFlagships = featuredProjects.slice(0, 2); // Pyron, DekantPM (wider Bento tiles)
+const secondaryFlagships = featuredProjects.slice(2); // Vela, OnlinePricerBot, AccessMan
 ---
 
 <BaseLayout
   title="Pedram Makanparast (PaYa) — Systems, Protocols & Backend Engineer"
   description="Independent developer portfolio of Pedram Makanparast (PaYa). High-throughput blockchain protocols (SVM/EVM), AMM math, compiler systems in Rust, and resilient backend services."
 >
-  <!-- 1. Hero & Signal Path -->
+  <!-- 1. Asymmetric Bento Hero, Role Spotlight & Live Animated Signal Path -->
   <Hero />
 
-  <!-- 2. Verified Proof Strip -->
+  <!-- 2. Clickable Proof Telemetry Strip -->
   <ProofStrip />
 
-  <!-- 3. Featured Flagship Projects -->
-  <section class="py-12 sm:py-16 border-b border-(--border-subtle)" aria-label="Featured Projects">
+  <!-- 3. Asymmetric Bento Flagship Showcase -->
+  <section class="py-14 sm:py-18 border-b border-(--border-subtle)" aria-label="Featured Systems Bento Showcase">
     <div class="max-w-6xl mx-auto px-4 sm:px-6">
-      <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-8">
+      <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-8 reveal-item">
         <div>
-          <div class="text-[11px] font-mono uppercase tracking-wider text-(--accent-signal) font-semibold mb-1">
-            Flagship Engineering
+          <div class="text-[11px] font-mono uppercase tracking-wider text-(--accent-signal) font-bold mb-1">
+            Flagship Engineering Showcase
           </div>
-          <h2 class="text-2xl sm:text-3xl font-bold text-(--ink-primary) tracking-tight">
-            Featured Systems & Protocols
+          <h2 class="text-2xl sm:text-3xl font-extrabold text-(--ink-primary) tracking-tight">
+            Featured Protocols, Compilers &amp; Production Backends
           </h2>
-          <p class="text-xs sm:text-sm text-(--ink-secondary) mt-1 max-w-xl">
-            Selected high-impact protocols, compilers, and production backends. Each project includes verifiable architecture notes, metrics, and test coverage.
+          <p class="text-xs sm:text-sm text-(--ink-secondary) mt-1 max-w-2xl">
+            Every system below includes interactive Overview, Clickable Stack Tags (filtering the Catalog), and Ownership/Verification proof.
           </p>
         </div>
 
         <a
           href="/projects/"
-          class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded border border-(--border-strong) bg-(--bg-surface) text-xs font-mono font-medium text-(--ink-primary) hover:bg-(--bg-surface-muted) transition-colors self-start sm:self-auto"
+          class="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl border border-(--border-strong) bg-(--bg-surface) text-xs font-mono font-semibold text-(--ink-primary) hover:border-(--accent-signal) transition-colors self-start sm:self-auto shrink-0"
         >
-          <span>View All 37 Projects in Catalog</span>
+          <span>Full 37-Repo Catalog</span>
           <span>&rarr;</span>
         </a>
       </div>
 
-      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-        {featuredProjects.map((project) => (
-          <ProjectCard project={project} />
+      <!-- 12-Col Bento Grid -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 reveal-item">
+        {topFlagships.map((project) => (
+          <ProjectCard project={project} featuredWide={true} />
         ))}
+        {secondaryFlagships.map((project) => (
+          <ProjectCard project={project} featuredWide={false} />
+        ))}
+      </div>
+
+      <!-- Connected Portal Tile to Catalog & 8-Repo AMM Research Cluster -->
+      <div class="mt-6 bento-card rounded-2xl p-5 sm:p-6 flex flex-col md:flex-row items-start md:items-center justify-between gap-4 bg-gradient-to-r from-(--bg-surface) via-(--bg-surface) to-(--accent-signal-dim)/40 reveal-item">
+        <div class="space-y-1">
+          <div class="flex items-center gap-2 text-[11px] font-mono uppercase tracking-wider text-(--accent-systems) font-bold">
+            <span>Multi-Account Code Provenance</span>
+            <span>&bull;</span>
+            <span>pya-h / pydea-rs / pa-ya</span>
+          </div>
+          <h3 class="text-base sm:text-lg font-bold text-(--ink-primary)">
+            Explore 37 Curated Repositories &amp; the 8-Repo Continuous AMM Research Cluster
+          </h3>
+          <p class="text-xs text-(--ink-secondary)">
+            Filter across Web3, Web2 Backends, and Systems/Compilers; switch between Grouped Directory and Matrix Table views; or inspect any repo inline.
+          </p>
+        </div>
+        <div class="flex flex-wrap gap-2.5 shrink-0">
+          <a
+            href="/projects/dekant-pm/#system-shape"
+            class="px-3.5 py-2 rounded-xl text-xs font-mono font-semibold border border-(--border-strong) bg-(--bg-canvas) text-(--ink-primary) hover:border-(--accent-signal) transition-colors"
+          >
+            8-Repo AMM Cluster &rarr;
+          </a>
+          <a
+            href="/projects/"
+            class="px-4 py-2 rounded-xl text-xs font-mono font-bold bg-(--accent-signal-solid) text-white hover:opacity-95 transition-opacity"
+          >
+            Open Catalog Explorer &rarr;
+          </a>
+        </div>
       </div>
     </div>
   </section>
 
-  <!-- 4. Focus Lanes Overview -->
-  <section class="py-12 sm:py-16 border-b border-(--border-subtle) bg-(--bg-surface)" aria-label="Engineering Focus Lanes">
+  <!-- 4. Connected Role Lenses -->
+  <section class="py-14 sm:py-18 border-b border-(--border-subtle) bg-(--bg-surface)/60" aria-label="Specialized Engineering Lanes">
     <div class="max-w-6xl mx-auto px-4 sm:px-6">
-      <div class="text-center max-w-2xl mx-auto mb-10">
-        <div class="text-[11px] font-mono uppercase tracking-wider text-(--accent-systems) font-semibold mb-1">
-          Specialized Engineering Disciplines
+      <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-8 reveal-item">
+        <div>
+          <div class="text-[11px] font-mono uppercase tracking-wider text-(--accent-systems) font-bold mb-1">
+            Role-Targeted Lenses
+          </div>
+          <h2 class="text-2xl sm:text-3xl font-extrabold text-(--ink-primary) tracking-tight">
+            Three Core Engineering Disciplines
+          </h2>
+          <p class="text-xs sm:text-sm text-(--ink-secondary) mt-1 max-w-xl">
+            Curated deep-dives tailoring project order, proof metrics, and architecture stories per target engineering track.
+          </p>
         </div>
-        <h2 class="text-2xl sm:text-3xl font-bold text-(--ink-primary) tracking-tight">
-          Three Primary Engineering Lanes
-        </h2>
-        <p class="text-xs sm:text-sm text-(--ink-secondary) mt-2">
-          Explore specialized deep-dives, relevant repositories, and architectural narratives grouped by engineering focus.
-        </p>
       </div>
 
-      <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
-        {focusLanes.map((lane) => (
-          <div class="p-6 rounded-xl border border-(--border-subtle) bg-(--bg-canvas) hover:border-(--border-strong) transition-colors flex flex-col justify-between">
-            <div>
-              <div class="text-xs font-mono font-semibold uppercase text-(--accent-signal) mb-1">
-                Lane // {lane.slug}
-              </div>
-              <h3 class="text-lg font-bold text-(--ink-primary) tracking-tight mb-2">
-                {lane.title}
-              </h3>
-              <p class="text-xs text-(--ink-secondary) leading-relaxed mb-4">
-                {lane.openingSummary}
-              </p>
-            </div>
-
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-5 reveal-item">
+        {focusLanes.map((lane, idx) => {
+          const accents = ['var(--accent-signal)', 'var(--accent-systems)', 'var(--accent-status)'];
+          const accent = accents[idx % accents.length];
+          return (
             <a
               href={`/focus/${lane.slug}/`}
-              class="inline-flex items-center gap-1 text-xs font-mono font-semibold text-(--accent-signal) hover:underline mt-2"
+              class="bento-card bento-card-interactive p-6 rounded-2xl flex flex-col justify-between text-decoration-none group relative overflow-hidden"
             >
-              <span>Explore {lane.title} Deep Dive</span>
-              <span>&rarr;</span>
+              <div class="absolute top-0 inset-x-0 h-0.5" style={`background-color: ${accent};`}></div>
+              <div>
+                <div class="flex items-center justify-between text-xs font-mono font-bold uppercase mb-2" style={`color: ${accent};`}>
+                  <span>Lane 0{idx + 1} // {lane.slug}</span>
+                  <span class="group-hover:translate-x-1 transition-transform">&rarr;</span>
+                </div>
+                <h3 class="text-lg font-extrabold text-(--ink-primary) tracking-tight mb-2 group-hover:text-(--accent-signal) transition-colors">
+                  {lane.title}
+                </h3>
+                <p class="text-xs text-(--ink-secondary) leading-relaxed mb-5">
+                  {lane.openingSummary}
+                </p>
+              </div>
+
+              <div class="pt-3 border-t border-(--border-subtle) flex items-center justify-between text-[11px] font-mono text-(--ink-primary)">
+                <span>{lane.featuredProjectIds.length + lane.recommendedProjectIds.length} curated systems</span>
+                <span style={`color: ${accent};`}>Enter Lens &rarr;</span>
+              </div>
             </a>
-          </div>
-        ))}
+          );
+        })}
       </div>
     </div>
   </section>
 
-  <!-- 5. Skill & Verifiable Evidence Graph -->
-  <section class="py-12 sm:py-16 border-b border-(--border-subtle)" aria-label="Skills & Verifiable Evidence">
-    <div class="max-w-6xl mx-auto px-4 sm:px-6">
+  <!-- 5. Unified Skills + Role Evidence Workbench -->
+  <section class="py-14 sm:py-18 border-b border-(--border-subtle)" aria-label="Skills & Verifiable Evidence Workbench">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 reveal-item">
       <SkillEvidenceMatrix
         client:visible
         skills={skills}
@@ -108,20 +153,20 @@ const featuredProjects = getFeaturedProjects();
     </div>
   </section>
 
-  <!-- 6. Compact Experience Timeline -->
-  <section class="py-12 sm:py-16 border-b border-(--border-subtle) bg-(--bg-surface)" aria-label="Work Experience">
-    <div class="max-w-4xl mx-auto px-4 sm:px-6">
-      <div class="flex items-center justify-between mb-8 pb-3 border-b border-(--border-subtle)">
+  <!-- 6. Linked Career Experience Timeline -->
+  <section class="py-14 sm:py-18 border-b border-(--border-subtle) bg-(--bg-surface)/60" aria-label="Work Experience & Shipped Systems">
+    <div class="max-w-5xl mx-auto px-4 sm:px-6 reveal-item">
+      <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-8 pb-4 border-b border-(--border-subtle)">
         <div>
-          <div class="text-[11px] font-mono uppercase tracking-wider text-(--accent-status) font-semibold mb-1">
-            Career Progression
+          <div class="text-[11px] font-mono uppercase tracking-wider text-(--accent-status) font-bold mb-1">
+            Career &amp; Ownership
           </div>
-          <h2 class="text-2xl font-bold text-(--ink-primary) tracking-tight">
-            Work Experience & Team Ownership
+          <h2 class="text-2xl sm:text-3xl font-extrabold text-(--ink-primary) tracking-tight">
+            Production History &amp; Linked Deliverables
           </h2>
         </div>
-        <a href="/about/" class="text-xs font-mono text-(--accent-signal) hover:underline">
-          Read full career narrative &rarr;
+        <a href="/about/" class="text-xs font-mono font-semibold text-(--accent-signal) hover:underline">
+          Control Systems Story &amp; Full Timeline &rarr;
         </a>
       </div>
 
@@ -129,44 +174,46 @@ const featuredProjects = getFeaturedProjects();
     </div>
   </section>
 
-  <!-- 7. Direct Contact / Recruiter Summary Close -->
-  <section class="py-16 bg-(--bg-canvas)" aria-label="Contact and Availability">
-    <div class="max-w-3xl mx-auto px-4 sm:px-6 text-center">
-      <span class="inline-block w-8 h-8 rounded-full bg-(--accent-signal-dim) text-(--accent-signal) font-mono font-bold text-sm leading-8 mb-4">
-        &sect;
-      </span>
-      <h2 class="text-2xl sm:text-3xl font-extrabold text-(--ink-primary) tracking-tight mb-3">
-        Let’s Build High-Throughput Systems Together
-      </h2>
-      <p class="text-sm text-(--ink-secondary) leading-relaxed mb-6 max-w-xl mx-auto">
-        I am currently available for remote full-time protocol engineering, senior backend roles, and high-concurrency systems design contracts. Open to relocation for high-impact teams.
-      </p>
+  <!-- 7. High-Craft Contact Portal -->
+  <section class="py-16 sm:py-20 hero-ambient" aria-label="Contact and Availability">
+    <div class="max-w-4xl mx-auto px-4 sm:px-6 reveal-item">
+      <div class="bento-card rounded-3xl p-8 sm:p-12 text-center relative overflow-hidden">
+        <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-(--accent-systems-dim) text-(--accent-systems) font-mono text-xs font-semibold mb-4 border border-(--accent-systems)/20">
+          <span class="w-1.5 h-1.5 rounded-full bg-(--accent-systems) animate-pulse-subtle"></span>
+          <span>Ready to Ship High-Impact Systems</span>
+        </div>
 
-      <div class="flex flex-wrap items-center justify-center gap-3">
-        <a
-          href="mailto:pedram.mpaya@gmail.com"
-          class="inline-flex items-center gap-2 px-5 py-2.5 rounded-lg text-xs font-semibold bg-(--accent-signal) text-white shadow-xs hover:opacity-95 transition-opacity"
-        >
-          <span>Get in Touch: pedram.mpaya@gmail.com</span>
-        </a>
-        <a
-          href="https://www.linkedin.com/in/pedram-makanparast/"
-          target="_blank"
-          rel="noopener noreferrer"
-          class="inline-flex items-center gap-2 px-4 py-2.5 rounded-lg text-xs font-semibold border border-(--border-strong) bg-(--bg-surface) text-(--ink-primary) hover:bg-(--bg-surface-muted) transition-colors"
-        >
-          <span>LinkedIn</span>
-          <span class="text-[10px]">↗</span>
-        </a>
-        <a
-          href="https://github.com/pya-h"
-          target="_blank"
-          rel="noopener noreferrer"
-          class="inline-flex items-center gap-2 px-4 py-2.5 rounded-lg text-xs font-semibold border border-(--border-strong) bg-(--bg-surface) text-(--ink-primary) hover:bg-(--bg-surface-muted) transition-colors"
-        >
-          <span>GitHub (@pya-h)</span>
-          <span class="text-[10px]">↗</span>
-        </a>
+        <h2 class="text-2xl sm:text-4xl font-extrabold text-(--ink-primary) tracking-tight mb-3">
+          Let&rsquo;s Build Deterministic, Fast Software.
+        </h2>
+        <p class="text-sm text-(--ink-secondary) leading-relaxed mb-8 max-w-xl mx-auto">
+          Available for remote full-time protocol engineering, senior backend roles, and distributed systems architecture contracts worldwide.
+        </p>
+
+        <div class="flex flex-wrap items-center justify-center gap-3">
+          <a
+            href="mailto:pedram.mpaya@gmail.com"
+            class="inline-flex items-center gap-2 px-5 py-3 rounded-xl text-xs font-mono font-bold bg-(--accent-signal-solid) text-white shadow-lg shadow-(--accent-signal-glow) hover:opacity-95 transition-all hover:-translate-y-0.5"
+          >
+            <span>Email: pedram.mpaya@gmail.com</span>
+          </a>
+          <a
+            href="https://www.linkedin.com/in/pedram-makanparast/"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="inline-flex items-center gap-2 px-4 py-3 rounded-xl text-xs font-mono font-semibold border border-(--border-strong) bg-(--bg-canvas) text-(--ink-primary) hover:border-(--accent-signal) transition-colors"
+          >
+            <span>LinkedIn ↗</span>
+          </a>
+          <a
+            href="https://github.com/pya-h"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="inline-flex items-center gap-2 px-4 py-3 rounded-xl text-xs font-mono font-semibold border border-(--border-strong) bg-(--bg-canvas) text-(--ink-primary) hover:border-(--accent-signal) transition-colors"
+          >
+            <span>GitHub (@pya-h) ↗</span>
+          </a>
+        </div>
       </div>
     </div>
   </section>

@@ -25,65 +25,52 @@ export default function ProjectCardTabs({
 
   return (
     <div class="mt-4">
-      {/* Micro-Tabs Header */}
-      <div class="flex items-center gap-1 border-b border-(--border-subtle) pb-1.5 mb-3" role="tablist">
-        <button
-          type="button"
-          role="tab"
-          aria-selected={tab === 'summary'}
-          onClick={() => setTab('summary')}
-          class={`px-2 py-0.5 text-[11px] font-mono font-medium rounded cursor-pointer transition-colors ${
-            tab === 'summary'
-              ? 'bg-(--accent-signal-dim) text-(--accent-signal) font-semibold'
-              : 'text-(--ink-secondary) hover:text-(--ink-primary)'
-          }`}
-        >
-          Summary
-        </button>
-        <button
-          type="button"
-          role="tab"
-          aria-selected={tab === 'architecture'}
-          onClick={() => setTab('architecture')}
-          class={`px-2 py-0.5 text-[11px] font-mono font-medium rounded cursor-pointer transition-colors ${
-            tab === 'architecture'
-              ? 'bg-(--accent-signal-dim) text-(--accent-signal) font-semibold'
-              : 'text-(--ink-secondary) hover:text-(--ink-primary)'
-          }`}
-        >
-          Architecture
-        </button>
-        <button
-          type="button"
-          role="tab"
-          aria-selected={tab === 'ownership'}
-          onClick={() => setTab('ownership')}
-          class={`px-2 py-0.5 text-[11px] font-mono font-medium rounded cursor-pointer transition-colors ${
-            tab === 'ownership'
-              ? 'bg-(--accent-signal-dim) text-(--accent-signal) font-semibold'
-              : 'text-(--ink-secondary) hover:text-(--ink-primary)'
-          }`}
-        >
-          Ownership & Proof
-        </button>
+      {/* Segmented Pill Tabs */}
+      <div
+        class="inline-flex items-center gap-1 p-1 rounded-lg bg-(--bg-surface-muted) border border-(--border-subtle) mb-3"
+        role="tablist"
+      >
+        {[
+          { id: 'summary', label: 'Overview' },
+          { id: 'architecture', label: 'Stack' },
+          { id: 'ownership', label: 'Ownership & Proof' },
+        ].map((item) => {
+          const isActive = tab === item.id;
+          return (
+            <button
+              key={item.id}
+              type="button"
+              role="tab"
+              aria-selected={isActive}
+              onClick={() => setTab(item.id as any)}
+              class={`px-2.5 py-1 text-[11px] font-mono rounded-md cursor-pointer transition-all ${
+                isActive
+                  ? 'bg-(--bg-surface) text-(--ink-primary) font-semibold shadow-xs'
+                  : 'text-(--ink-secondary) hover:text-(--ink-primary)'
+              }`}
+            >
+              {item.label}
+            </button>
+          );
+        })}
       </div>
 
       {/* Tab Content */}
-      <div class="min-h-[75px] text-xs">
+      <div class="min-h-[82px] text-xs">
         {tab === 'summary' && (
           <div class="space-y-3">
             <p class="text-(--ink-secondary) leading-relaxed">
               {summary}
             </p>
             {metrics.length > 0 && (
-              <div class="flex flex-wrap gap-2 pt-1">
+              <div class="flex flex-wrap gap-1.5 pt-1">
                 {metrics.map((m) => (
                   <span
                     key={m.label}
-                    class="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-(--bg-surface-muted) text-(--ink-primary) border border-(--border-subtle) font-mono text-[11px]"
+                    class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-md bg-(--bg-canvas) text-(--ink-primary) border border-(--border-subtle) font-mono text-[11px]"
                   >
                     <span class="text-(--ink-secondary)">{m.label}:</span>
-                    <strong class="text-(--accent-signal)">{m.value}</strong>
+                    <strong class="text-(--accent-signal) tabular">{m.value}</strong>
                   </span>
                 ))}
               </div>
@@ -93,39 +80,45 @@ export default function ProjectCardTabs({
 
         {tab === 'architecture' && (
           <div class="space-y-2">
-            <div>
-              <span class="text-[11px] font-mono text-(--ink-secondary) uppercase tracking-wider block mb-1">
-                Core Stack & Languages:
-              </span>
-              <div class="flex flex-wrap gap-1.5">
-                {languages.map((l) => (
-                  <span key={l} class="px-2 py-0.5 rounded bg-(--accent-systems-dim) text-(--accent-systems) font-mono text-[11px] font-semibold">
-                    {l}
-                  </span>
-                ))}
-                {stack.map((s) => (
-                  <span key={s} class="px-2 py-0.5 rounded bg-(--bg-surface-muted) text-(--ink-secondary) font-mono text-[11px] border border-(--border-subtle)">
-                    {s}
-                  </span>
-                ))}
-              </div>
+            <span class="text-[10px] font-mono text-(--ink-secondary) uppercase tracking-wider block">
+              Click any tag to filter Catalog:
+            </span>
+            <div class="flex flex-wrap gap-1.5">
+              {languages.map((l) => (
+                <a
+                  key={l}
+                  href={`/projects/?q=${encodeURIComponent(l)}`}
+                  class="px-2 py-0.5 rounded-md bg-(--accent-systems-dim) text-(--accent-systems) hover:ring-1 hover:ring-(--accent-systems) font-mono text-[11px] font-semibold transition-all"
+                >
+                  {l}
+                </a>
+              ))}
+              {stack.map((s) => (
+                <a
+                  key={s}
+                  href={`/projects/?q=${encodeURIComponent(s.split(' ')[0])}`}
+                  class="px-2 py-0.5 rounded-md bg-(--bg-canvas) text-(--ink-secondary) hover:text-(--ink-primary) font-mono text-[11px] border border-(--border-subtle) hover:border-(--accent-signal) transition-colors"
+                >
+                  {s}
+                </a>
+              ))}
             </div>
           </div>
         )}
 
         {tab === 'ownership' && (
-          <div class="space-y-1.5 text-xs text-(--ink-secondary)">
+          <div class="space-y-1.5 text-xs text-(--ink-secondary) bg-(--bg-canvas) p-3 rounded-lg border border-(--border-subtle)">
             <p>
               <strong class="text-(--ink-primary)">Role:</strong> {ownership}
             </p>
             <p>
-              <strong class="text-(--ink-primary)">Team:</strong> {teamContext}
+              <strong class="text-(--ink-primary)">Team Context:</strong> {teamContext}
             </p>
             {hasTestSuite && (
               <p>
-                <strong class="text-(--ink-primary)">Automated Verification:</strong>{' '}
-                <span class="text-(--accent-systems) font-semibold">
-                  {testCount ? `${testCount}+ tests verified` : 'Automated test suite'}
+                <strong class="text-(--ink-primary)">Verification:</strong>{' '}
+                <span class="text-(--accent-systems) font-mono font-semibold">
+                  {testCount ? `${testCount}+ automated tests` : 'Verified test suite'}
                 </span>
               </p>
             )}

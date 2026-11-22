@@ -4,38 +4,56 @@ import ProjectCardTabs from '../islands/ProjectCardTabs';
 
 interface Props {
   project: Project;
+  featuredWide?: boolean;
 }
 
-const { project } = Astro.props;
+const { project, featuredWide = false } = Astro.props;
 
 const scopeLabels: Record<string, string> = {
-  L4: 'L4 Full Protocol / Compiler',
-  L3: 'L3 Multi-Service / Product',
-  L2: 'L2 Core Engine / Model',
-  L1: 'L1 Research / Primitive',
+  L4: 'L4 Protocol / Compiler',
+  L3: 'L3 Multi-Service',
+  L2: 'L2 Core Engine',
+  L1: 'L1 Research',
 };
 
-const laneColors: Record<string, string> = {
-  protocols: 'text-(--accent-signal) bg-(--accent-signal-dim) border-(--accent-signal)/30',
-  backend: 'text-(--accent-systems) bg-(--accent-systems-dim) border-(--accent-systems)/30',
-  systems: 'text-(--accent-status) bg-(--accent-status-dim) border-(--accent-status)/30',
+const laneStyles: Record<string, { badge: string; bar: string }> = {
+  protocols: {
+    badge: 'text-(--accent-signal) bg-(--accent-signal-dim) border-(--accent-signal)/30',
+    bar: 'var(--accent-signal)',
+  },
+  backend: {
+    badge: 'text-(--accent-systems) bg-(--accent-systems-dim) border-(--accent-systems)/30',
+    bar: 'var(--accent-systems)',
+  },
+  systems: {
+    badge: 'text-(--accent-status) bg-(--accent-status-dim) border-(--accent-status)/30',
+    bar: 'var(--accent-status)',
+  },
 };
+
+const style = laneStyles[project.primaryLane] || laneStyles.protocols;
 ---
 
-<article class="p-5 rounded-xl border border-(--border-subtle) bg-(--bg-surface) hover:border-(--border-strong) transition-all shadow-xs flex flex-col justify-between">
+<article class={`bento-card bento-card-interactive rounded-2xl p-5 sm:p-6 flex flex-col justify-between relative overflow-hidden ${featuredWide ? 'lg:col-span-6' : 'lg:col-span-4'}`}>
+  <!-- Top subtle colored accent rule -->
+  <div class="absolute top-0 inset-x-0 h-0.5 opacity-80" style={`background-color: ${style.bar};`}></div>
+
   <div>
-    <!-- Top Metadata Badges -->
-    <div class="flex items-center justify-between gap-2 mb-3">
+    <!-- Metadata Badges -->
+    <div class="flex items-center justify-between gap-2 mb-3.5">
       <div class="flex items-center gap-1.5 flex-wrap">
-        <span class={`px-2 py-0.5 rounded text-[10px] font-mono font-semibold uppercase border ${laneColors[project.primaryLane]}`}>
+        <a
+          href={`/focus/${project.primaryLane}/`}
+          class={`px-2 py-0.5 rounded-md text-[10px] font-mono font-bold uppercase border hover:opacity-80 transition-opacity ${style.badge}`}
+        >
           {project.primaryLane}
-        </span>
-        <span class="px-2 py-0.5 rounded text-[10px] font-mono text-(--ink-secondary) bg-(--bg-surface-muted) border border-(--border-subtle)">
+        </a>
+        <span class="px-2 py-0.5 rounded-md text-[10px] font-mono text-(--ink-secondary) bg-(--bg-surface-muted) border border-(--border-subtle)">
           {scopeLabels[project.scopeTier] || project.scopeTier}
         </span>
         {project.sourceVisibility === 'private-nda' && (
-          <span class="px-2 py-0.5 rounded text-[10px] font-mono text-(--accent-status) bg-(--accent-status-dim) border border-(--accent-status)/30">
-            Private NDA
+          <span class="px-2 py-0.5 rounded-md text-[10px] font-mono text-(--accent-status) bg-(--accent-status-dim) border border-(--accent-status)/30">
+            NDA Boundary
           </span>
         )}
       </div>
@@ -46,12 +64,22 @@ const laneColors: Record<string, string> = {
     </div>
 
     <!-- Title & Tagline -->
-    <h3 class="text-base sm:text-lg font-bold text-(--ink-primary) tracking-tight group-hover:text-(--accent-signal) transition-colors">
-      {project.title}
-    </h3>
-    <p class="text-xs font-medium text-(--accent-signal) mt-0.5 font-mono">
-      {project.tagline}
-    </p>
+    <div class="flex items-start justify-between gap-3">
+      <div>
+        <h3 class="text-lg sm:text-xl font-extrabold text-(--ink-primary) tracking-tight">
+          {project.caseStudySlug ? (
+            <a href={`/projects/${project.caseStudySlug}/`} class="hover:text-(--accent-signal) transition-colors">
+              {project.title}
+            </a>
+          ) : (
+            project.title
+          )}
+        </h3>
+        <p class="text-xs font-medium text-(--accent-signal) mt-1 font-mono">
+          {project.tagline}
+        </p>
+      </div>
+    </div>
 
     <!-- Micro-tabs -->
     <ProjectCardTabs
@@ -68,18 +96,23 @@ const laneColors: Record<string, string> = {
   </div>
 
   <!-- Footer Actions -->
-  <div class="pt-4 mt-4 border-t border-(--border-subtle) flex items-center justify-between gap-2 text-xs font-mono">
+  <div class="pt-4 mt-5 border-t border-(--border-subtle) flex flex-wrap items-center justify-between gap-2 text-xs font-mono">
     <div class="flex items-center gap-2">
       {project.caseStudySlug ? (
         <a
           href={`/projects/${project.caseStudySlug}/`}
-          class="inline-flex items-center gap-1 px-3 py-1.5 rounded bg-(--accent-signal) text-white font-semibold hover:opacity-95 transition-opacity"
+          class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-(--accent-signal-solid) text-white font-semibold hover:opacity-95 transition-opacity"
         >
           <span>Case Study</span>
           <span>&rarr;</span>
         </a>
       ) : (
-        <span class="text-[11px] text-(--ink-secondary)">Independent Project</span>
+        <a
+          href={`/projects/?q=${encodeURIComponent(project.title)}`}
+          class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-(--bg-surface-muted) text-(--ink-primary) hover:border-(--accent-signal) border border-(--border-subtle) transition-colors"
+        >
+          <span>Inspect in Catalog &rarr;</span>
+        </a>
       )}
 
       {project.liveUrl && (
@@ -87,7 +120,7 @@ const laneColors: Record<string, string> = {
           href={project.liveUrl}
           target="_blank"
           rel="noopener noreferrer"
-          class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded border border-(--border-subtle) hover:border-(--border-strong) text-(--ink-primary) transition-colors"
+          class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg border border-(--border-subtle) hover:border-(--accent-systems) text-(--accent-systems) transition-colors"
         >
           <span>Live</span>
           <span class="text-[10px]">↗</span>
@@ -107,7 +140,7 @@ const laneColors: Record<string, string> = {
         <span class="text-[10px]">↗</span>
       </a>
     ) : (
-      <span class="text-[11px] text-(--ink-secondary)">Source Private</span>
+      <span class="text-[10px] text-(--ink-secondary)">NDA Summary</span>
     )}
   </div>
 </article>
