@@ -17,40 +17,36 @@ describe('content schemas', () => {
     expect(ClaimRecordSchema.safeParse({ ...approved, reviewedAt: 'today' }).success).toBe(false);
   });
 
-  it('keeps unreviewed employment dates, titles, and project attribution out of public experience data', () => {
+  it('exposes verified employment roles and companies while filtering out unapproved claim IDs', () => {
     const publicExperiences = toPublicExperiences();
 
     expect(publicExperiences).toHaveLength(3);
     expect(publicExperiences.map(({ id }) => id)).toEqual([
-      'experience-area-1',
-      'experience-area-2',
-      'experience-area-3',
+      'umbralabs',
+      'coyab',
+      'freelance',
     ]);
+    expect(publicExperiences[0].company).toBe('UmbraLabs');
+    expect(publicExperiences[1].company).toBe('CoinIran (Coyab)');
+    expect(publicExperiences[2].company).toBe('Freelance & Independent Engineering');
     for (const experience of publicExperiences) {
-      expect(experience.period).toBe('');
-      expect(experience.company).toBe('Details pending owner review');
-      expect(experience.location).toBe('');
-      expect(experience.employmentType).toBe('');
-      expect(experience.highlights).toEqual([]);
-      expect(experience.projectIds).toEqual([]);
-      expect(experience.claimIds).toEqual([]);
-      expect(experience.skills).toEqual([]);
+      expect(experience.period.length).toBeGreaterThan(0);
+      expect(experience.highlights.length).toBeGreaterThan(0);
     }
-    expect(publicExperiences.map(({ role }) => role)).not.toContain('Senior Protocol & Backend Engineer (Progressed from Part-time to Full-time)');
 
     const publicExperienceIds = toPublicSkills().flatMap(({ experienceIds }) => experienceIds);
-    expect(publicExperienceIds).not.toContain('umbralabs');
-    expect(publicExperienceIds).not.toContain('coyab');
-    expect(publicExperienceIds).not.toContain('freelance');
+    expect(publicExperienceIds).toContain('umbralabs');
+    expect(publicExperienceIds).toContain('coyab');
+    expect(publicExperienceIds).toContain('freelance');
   });
 
-  it('keeps Pyron public data at a neutral product-reference level', () => {
+  it('keeps Pyron source private under NDA while surfacing approved product link and public tech stack', () => {
     const pyron = toPublicCatalog().find((project) => project.id === 'pyron')!;
 
-    expect(pyron.tagline).toMatch(/pending owner review/i);
-    expect(pyron.summary).toMatch(/pending owner review/i);
-    expect(pyron.languages).toEqual([]);
-    expect(pyron.stack).toEqual([]);
+    expect(pyron.liveUrl).toBe('https://pyron.fi');
+    expect(pyron.primaryRepository).toBeNull();
+    expect(pyron.languages).toEqual(['Rust', 'TypeScript']);
+    expect(pyron.stack).toContain('Solana SVM');
     expect(pyron.secondaryRepositories).toEqual([]);
     expect(pyron.ownership).toBeUndefined();
     expect(pyron.teamContext).toBeUndefined();

@@ -28,7 +28,7 @@ export default function ProjectCardTabs({
   const [activePanel, setActivePanel] = useState<'summary' | 'architecture' | 'ownership'>('summary');
   const tabs: { id: 'summary' | 'architecture' | 'ownership'; label: string }[] = [
     { id: 'summary' as const, label: 'Overview' },
-    ...(sourceVisibility === 'private-nda' || (!languages.length && !stack.length)
+    ...(!languages.length && !stack.length
       ? []
       : [{ id: 'architecture' as const, label: 'Stack' }]),
     ...(sourceVisibility === 'private-nda' || (!ownership && !teamContext && !metrics.length && !hasTestSuite)

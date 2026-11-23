@@ -21,9 +21,13 @@ const catalogCount = toPublicCatalog().length;
           </span>
         </div>
         <p class="text-xs leading-relaxed max-w-md text-(--ink-secondary)">
-          Systems, Protocols & Backend Engineer. Solana SVM & EVM smart contracts,
-          continuous AMM mathematics, Rust compiler pipelines, and backend services.
+          Systems, Protocols &amp; Backend Engineer. Solana SVM &amp; EVM smart contracts,
+          continuous AMM math, Rust compilers, applied ML, and resilient APIs.
         </p>
+        <div class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-(--accent-systems-dim) text-(--accent-systems) border border-(--accent-systems)/20 font-mono text-[10px] font-semibold">
+          <span class="w-1.5 h-1.5 rounded-full bg-(--accent-systems) animate-pulse-subtle"></span>
+          <span>Open to new engineering opportunities</span>
+        </div>
       </div>
 
       <!-- Col 2: Routes -->
@@ -34,7 +38,7 @@ const catalogCount = toPublicCatalog().length;
         <ul class="space-y-2 text-xs">
           <li><a href={withBase('/')} class="hover:text-(--accent-signal) transition-colors">Overview</a></li>
           <li><a href={withBase('/projects/')} class="hover:text-(--accent-signal) transition-colors">Catalog ({catalogCount})</a></li>
-          <li><a href={withBase('/about/')} class="hover:text-(--accent-signal) transition-colors">Career & About</a></li>
+          <li><a href={withBase('/about/')} class="hover:text-(--accent-signal) transition-colors">Career &amp; About</a></li>
         </ul>
       </div>
 
@@ -44,16 +48,17 @@ const catalogCount = toPublicCatalog().length;
           Focus Lenses
         </h3>
         <ul class="space-y-2 text-xs">
-          <li><a href={withBase('/focus/protocols/')} class="hover:text-(--accent-signal) transition-colors">Protocols & AMMs</a></li>
-          <li><a href={withBase('/focus/backend/')} class="hover:text-(--accent-systems) transition-colors">Backend & Data</a></li>
-          <li><a href={withBase('/focus/systems/')} class="hover:text-(--accent-status) transition-colors">Systems & Compilers</a></li>
+          <li><a href={withBase('/focus/protocols/')} class="hover:text-(--accent-signal) transition-colors">Protocols &amp; AMMs</a></li>
+          <li><a href={withBase('/focus/backend/')} class="hover:text-(--accent-systems) transition-colors">Backend &amp; Data</a></li>
+          <li><a href={withBase('/focus/systems/')} class="hover:text-(--accent-status) transition-colors">Systems &amp; Compilers</a></li>
+          <li><a href={withBase('/focus/ml/')} class="hover:text-(--accent-violet) transition-colors">Applied ML &amp; Data</a></li>
         </ul>
       </div>
 
       <!-- Col 4: Verified Profiles -->
       <div class="md:col-span-3">
         <h3 class="font-mono text-[11px] font-bold uppercase tracking-wider text-(--ink-primary) mb-3">
-          Network & Source
+          Network &amp; Source
         </h3>
         <ul class="space-y-2 font-mono text-[11px]">
           <li>
@@ -69,7 +74,13 @@ const catalogCount = toPublicCatalog().length;
             </a>
           </li>
           <li>
-            <a href="https://www.linkedin.com/in/pedram-makanparast/" target="_blank" rel="noopener noreferrer" class="hover:text-(--ink-primary) transition-colors inline-flex items-center gap-1.5">
+            <a href="https://codeberg.org/pya-h" target="_blank" rel="noopener noreferrer" class="hover:text-(--ink-primary) transition-colors inline-flex items-center gap-1.5">
+              <span>codeberg.org/pya-h</span>
+              <span class="text-[10px]">↗</span>
+            </a>
+          </li>
+          <li>
+            <a href="https://www.linkedin.com/in/pedram-makanparast-5638a9349" target="_blank" rel="noopener noreferrer" class="hover:text-(--ink-primary) transition-colors inline-flex items-center gap-1.5">
               <span>linkedin/pedram-makanparast</span>
               <span class="text-[10px]">↗</span>
             </a>

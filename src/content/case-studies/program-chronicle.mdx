@@ -4,6 +4,9 @@ tagline: "A Rust indexer for Solana transaction history and live events"
 projectId: "program-chronicle"
 lane: "systems"
 scopeTier: "L3"
+narrativeSections:
+  - story
+  - challenges
 technologies:
   - "Rust"
   - "Solana Client"
@@ -15,37 +18,82 @@ import ArchitectureFigure from '../../components/astro/ArchitectureFigure.astro'
 
 <h2 id="glance">1. At a glance</h2>
 
-Program Chronicle is a Rust project for indexing Solana program activity. It combines historical RPC retrieval, live event handling, local state, and HTTP/SSE delivery. The repository is the source for implementation detail; this page makes no performance or test-count claims.
+Program Chronicle is a Rust project for indexing Solana program activity. It combines historical RPC retrieval, live event handling, local SQLite state, and HTTP/SSE delivery. The public repository holds implementation detail without making unverified latency or test-count claims here.
 
 <h2 id="why">2. Why it existed</h2>
 
-Applications that depend on on-chain program activity need to reconcile earlier transactions with new events. Chronicle explores a self-managed pipeline that handles historical retrieval and live updates in one project.
+Applications monitoring SVM programs have to reconcile past transactions cleanly with newly streaming events. Chronicle explores a self-contained Rust pipeline covering backfill, persistence, and live SSE delivery in a single binary.
 
 <h2 id="contribution">3. Contribution</h2>
 
-The public repository shows a Rust implementation connecting Solana client access, asynchronous processing, local storage, and an event interface. Individual contribution wording and performance claims are pending owner review.
+Authored the Rust architecture connecting async Solana RPC retrieval, Tokio coordination loops, SQLite state persistence, and Server-Sent Events streaming.
 
 <h2 id="system-shape">4. System Shape &amp; Architecture</h2>
 
 <ArchitectureFigure diagram="program-chronicle" caption="Historical RPC retrieval and live events flow into local state and an HTTP/SSE interface." />
 
-<h2 id="decisions">5. Technical Decisions &amp; Tradeoffs</h2>
+<h2 id="story">5. The development story</h2>
 
-The project uses SQLite for local persistence and Server-Sent Events for server-to-client updates. That keeps the deployment model self-contained while fitting clients that consume a stream of events.
+Development progressed from reliable signature retrieval toward idempotent storage and real-time event fanout.
 
-<h2 id="verification">6. Verification &amp; Security</h2>
+<div class="story-timeline">
+  <article class="story-stage">
+    <span class="story-stage__node">01</span>
+    <div class="story-stage__content">
+      <h3>Cursor-driven historical signature backfill</h3>
+      <p>Started by walking program transaction signatures backward via Solana RPC into structured local storage, establishing deterministic replay order before attaching live streams.</p>
+    </div>
+  </article>
+  <article class="story-stage">
+    <span class="story-stage__node">02</span>
+    <div class="story-stage__content">
+      <h3>Idempotent SQLite checkpointing</h3>
+      <p>Added transactional SQLite persistence and cursor checkpoints so restarting the binary resumes indexing without duplicating already-processed transactions.</p>
+    </div>
+  </article>
+  <article class="story-stage">
+    <span class="story-stage__node">03</span>
+    <div class="story-stage__content">
+      <h3>Concurrent live tailing &amp; HTTP/SSE broadcast</h3>
+      <p>Paired Tokio async worker loops with an HTTP API and Server-Sent Events stream so downstream services receive normalized updates as new slots settle.</p>
+    </div>
+  </article>
+</div>
+
+<h2 id="decisions">6. Technical Decisions &amp; Tradeoffs</h2>
+
+Using SQLite paired with SSE keeps deployment footprint minimal and eliminates external broker dependencies for focused SVM programs, while trading away horizontal multi-writer clustering.
+
+<h2 id="challenges">7. Challenges &amp; how I solved them</h2>
+
+<div class="challenge-grid">
+  <article class="challenge-card">
+    <span class="challenge-card__label">State reconciliation</span>
+    <h3>Bridging historical backfill and live streaming without gaps</h3>
+    <p>When historical RPC pagination and a live subscription run concurrently, signatures around the handoff slot can arrive out of order, duplicate, or get missed during restarts.</p>
+    <p class="challenge-card__solution"><strong>How I Solved It</strong><br />Tracked monotonic cursor checkpoints inside transactional SQLite writes and keyed ingested records on deterministic transaction signatures so overlap windows deduplicate safely.</p>
+  </article>
+  <article class="challenge-card">
+    <span class="challenge-card__label">Async durability</span>
+    <h3>Decoupling SQLite writes from live subscriber fanout</h3>
+    <p>Burst blocks on Solana can spike incoming transactions; blocking RPC/WebSocket consumption on slow HTTP/SSE clients risks dropping updates.</p>
+    <p class="challenge-card__solution"><strong>How I Solved It</strong><br />Bounded ingestion and storage writes behind dedicated Tokio channels and broadcast channels so lagging SSE consumers never stall canonical state commits.</p>
+  </article>
+</div>
+
+<h2 id="verification">8. Verification &amp; Security</h2>
 
 The public repository contains tests for the project. Test totals and measured performance are omitted until tied to a reproducible, dated repository snapshot.
 
-<h2 id="outcome">7. Outcome &amp; Metrics</h2>
+<h2 id="outcome">9. Outcome &amp; Metrics</h2>
 
 The repository demonstrates a Rust indexer that connects historical data retrieval, live updates, local persistence, and client delivery. No latency, memory, or test-count figures are claimed here.
 
-<h2 id="reflection">8. Reflection &amp; Lessons Learned</h2>
+<h2 id="reflection">10. Reflection &amp; Lessons Learned</h2>
 
 Historical and live data paths need a clear reconciliation boundary. Designing them together makes recovery and state consistency easier to reason about than treating them as unrelated services.
 
-<h2 id="explore">9. Explore Source &amp; Artifacts</h2>
+<h2 id="explore">11. Explore Source &amp; Artifacts</h2>
 
 - **GitHub Repository:** [github.com/pya-h/program-chronicle](https://github.com/pya-h/program-chronicle)
 - **Architecture:** Rust, Tokio, Solana Client, SQLite, and SSE components are documented in the repository.

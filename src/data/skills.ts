@@ -42,6 +42,14 @@ export const skills: SkillRecord[] = [
     projectIds: ['dekant-pm', 'dekantpm', 'bmmath', 'lmsr-vs-bmm-sim', 'lmsr-vs-l2norm-dekant'],
     experienceIds: ['umbralabs'],
   },
+  {
+    id: 'applied-ml',
+    name: 'Applied ML, Computer Vision & Statistical Modeling',
+    domain: 'math-ml',
+    evidenceLevel: 'substantial-build',
+    projectIds: ['catmeifucan', 'whats-my-speed', 'diabetes-prediction', 'wordalyzer', 'ai-clinic'],
+    experienceIds: ['freelance'],
+  },
 
   // Backend & Data Systems
   {
@@ -57,7 +65,7 @@ export const skills: SkillRecord[] = [
     name: 'Python (AsyncIO, Django, FastAPI)',
     domain: 'backend',
     evidenceLevel: 'production',
-    projectIds: ['online-pricer-bot', 'ai-clinic', 'telebot-kitchen', 'sub-bin-continues-simulation'],
+    projectIds: ['online-pricer-bot', 'ai-clinic', 'telebot-kitchen', 'sub-bin-continues-simulation', 'catmeifucan', 'whats-my-speed'],
     experienceIds: ['freelance', 'coyab'],
   },
   {

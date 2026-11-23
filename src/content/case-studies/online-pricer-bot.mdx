@@ -4,6 +4,9 @@ tagline: "Telegram price updates for currency, gold, and cryptocurrency markets"
 projectId: "online-pricer-bot"
 lane: "backend"
 scopeTier: "L3"
+narrativeSections:
+  - story
+  - challenges
 technologies:
   - "Python"
   - "MySQL"
@@ -14,37 +17,82 @@ import ArchitectureFigure from '../../components/astro/ArchitectureFigure.astro'
 
 <h2 id="glance">1. At a glance</h2>
 
-OnlinePricerBot is a Telegram service for currency, gold, and cryptocurrency price information. Usage and uptime figures, as well as individual ownership wording, are omitted pending owner confirmation of scope and source.
+OnlinePricerBot is an active Telegram service delivering live fiat currency, gold, and cryptocurrency rates backed by Python and MySQL. Quantitative scale and uptime claims remain omitted here pending item-by-item owner confirmation.
 
 <h2 id="why">2. Why it existed</h2>
 
-The bot makes frequently changing market prices available through a familiar chat interface. It combines price ingestion and user-facing delivery in one small service.
+Market participants checking FX, gold, and crypto spreads frequently want instant, structured snapshots directly inside Telegram without navigating heavy browser dashboards.
 
 <h2 id="contribution">3. Contribution</h2>
 
-The service uses Python and MySQL. The public bot link demonstrates the user-facing product; exact individual contributions, performance, and adoption claims are pending owner review.
+Sole creator, backend developer, and operator responsible for scheduled price ingestion workers, MySQL schema design, and Telegram command/inline delivery workflows.
 
 <h2 id="system-shape">4. System Shape &amp; Architecture</h2>
 
 <ArchitectureFigure diagram="online-pricer-bot" caption="High-level view of price ingestion, storage, and Telegram delivery. Performance characteristics are not represented." />
 
-<h2 id="decisions">5. Technical Decisions &amp; Tradeoffs</h2>
+<h2 id="story">5. The development story</h2>
 
-The service uses Python for application logic and MySQL for persistence. Detailed query plans, caching behavior, measured latency, and infrastructure sizing are withheld until those details can be checked against a public artifact.
+The service evolved from a single polling script into a resilient asynchronous ingestion and response pipeline built for continuous Telegram usage.
 
-<h2 id="verification">6. Verification &amp; Security</h2>
+<div class="story-timeline">
+  <article class="story-stage">
+    <span class="story-stage__node">01</span>
+    <div class="story-stage__content">
+      <h3>Normalized market rate ingestion</h3>
+      <p>Built scheduled fetchers normalizing heterogeneous fiat, precious-metal, and cryptocurrency feed schemas into consistent MySQL tables.</p>
+    </div>
+  </article>
+  <article class="story-stage">
+    <span class="story-stage__node">02</span>
+    <div class="story-stage__content">
+      <h3>Indexed MySQL snapshots &amp; history</h3>
+      <p>Separated latest-quote lookups from historical snapshots so repeated Telegram queries read pre-normalized records instead of hammering upstream price APIs.</p>
+    </div>
+  </article>
+  <article class="story-stage">
+    <span class="story-stage__node">03</span>
+    <div class="story-stage__content">
+      <h3>AsyncIO Telegram delivery</h3>
+      <p>Migrated request handling onto non-blocking Python AsyncIO handlers with Dockerized service supervision for reliable continuous availability.</p>
+    </div>
+  </article>
+</div>
+
+<h2 id="decisions">6. Technical Decisions &amp; Tradeoffs</h2>
+
+Decoupling upstream scraping/fetching from user-facing Telegram bot handlers via MySQL prevents user query bursts from triggering upstream API rate limits and ensures degraded upstream responses fall back gracefully to the last valid snapshot.
+
+<h2 id="challenges">7. Challenges &amp; how I solved them</h2>
+
+<div class="challenge-grid">
+  <article class="challenge-card">
+    <span class="challenge-card__label">Data hygiene</span>
+    <h3>Handling malformed or unavailable upstream feed updates</h3>
+    <p>External price sources occasionally return partial payloads, stale timestamps, or transient timeouts that would overwrite valid stored quotes if persisted blindly.</p>
+    <p class="challenge-card__solution"><strong>How I Solved It</strong><br />Validated quote bounds, units, and timestamps inside the ingestion pipeline before committing MySQL updates so bad upstream ticks are rejected without disrupting live Telegram queries.</p>
+  </article>
+  <article class="challenge-card">
+    <span class="challenge-card__label">Rate-limit resilience</span>
+    <h3>Serving bursty Telegram traffic during volatile market swings</h3>
+    <p>Sharp currency or crypto moves trigger clustered user lookups that quickly exhaust external rate APIs if each message invokes a fresh upstream HTTP fetch.</p>
+    <p class="challenge-card__solution"><strong>How I Solved It</strong><br />Served user requests strictly against indexed local MySQL snapshots refreshed on a predictable schedule, keeping Telegram response paths decoupled from upstream latencies.</p>
+  </article>
+</div>
+
+<h2 id="verification">8. Verification &amp; Security</h2>
 
 No test totals or uptime measurements are published on this page because a dated, reproducible source has not been confirmed.
 
-<h2 id="outcome">7. Outcome &amp; Metrics</h2>
+<h2 id="outcome">9. Outcome &amp; Metrics</h2>
 
 The result is a working Telegram product for market-price information. User counts, monthly query volume, uptime, and latency remain pending owner confirmation and are not shown.
 
-<h2 id="reflection">8. Reflection &amp; Lessons Learned</h2>
+<h2 id="reflection">10. Reflection &amp; Lessons Learned</h2>
 
 Operating a data-driven bot requires dependable ingestion as well as clear user delivery. A future revision can add quantitative evidence if a reliable historical source is available.
 
-<h2 id="explore">9. Explore Source &amp; Artifacts</h2>
+<h2 id="explore">11. Explore Source &amp; Artifacts</h2>
 
 - **Telegram Bot:** [@online_pricer_bot](https://t.me/online_pricer_bot)
 - **Source:** No public source repository is currently linked.

@@ -72,12 +72,25 @@ const cards = new Map<string, { title: string; subtitle: string; eyebrow: string
   ['not-found.svg', { title: 'Route not found', subtitle: 'Return to the portfolio overview or browse the project catalog', eyebrow: '404 · signal interrupted', accent: '#80500f' }],
 ]);
 
+function laneAccent(laneId?: string): string {
+  switch (laneId) {
+    case 'protocols':
+      return '#3558d4';
+    case 'backend':
+      return '#13776b';
+    case 'ml':
+      return '#6d28d9';
+    default:
+      return '#80500f';
+  }
+}
+
 for (const lane of focusLanes) {
   cards.set(`focus-${lane.slug}.svg`, {
     title: lane.title,
     subtitle: lane.headline,
     eyebrow: 'Engineering focus',
-    accent: lane.id === 'protocols' ? '#3558d4' : lane.id === 'backend' ? '#13776b' : '#80500f',
+    accent: laneAccent(lane.id),
   });
 }
 
@@ -86,7 +99,7 @@ for (const project of toPublicCatalog().filter((record) => record.caseStudySlug 
     title: project.title,
     subtitle: project.tagline,
     eyebrow: project.sourceVisibility === 'private-nda' ? 'Public product' : 'Project case study',
-    accent: project.primaryLane === 'protocols' ? '#3558d4' : project.primaryLane === 'backend' ? '#13776b' : '#80500f',
+    accent: laneAccent(project.primaryLane),
   });
 }
 

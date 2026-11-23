@@ -25,18 +25,7 @@ interface Props {
 
 const { lane } = Astro.props;
 
-const publicExperienceIds: Record<string, string> = {
-  umbralabs: 'experience-area-1',
-  coyab: 'experience-area-2',
-  freelance: 'experience-area-3',
-};
-const publicLane = {
-  ...lane,
-  experienceHighlightIds: lane.experienceHighlightIds
-    .map((id) => publicExperienceIds[id])
-    .filter((id): id is string => Boolean(id)),
-};
-const resolvedLane = resolveFocusLane(publicLane, toPublicCatalog(), toPublicClaims(), toPublicExperiences());
+const resolvedLane = resolveFocusLane(lane, toPublicCatalog(), toPublicClaims(), toPublicExperiences());
 const { featuredProjects, recommendedProjects, featuredClaims: laneClaims, highlightedExperiences: laneExperiences } = resolvedLane;
 
 const totalLaneProjects = getProjectsByLane(lane.id);
@@ -53,6 +42,10 @@ const laneThemes: Record<string, { badge: string; accent: string }> = {
   systems: {
     badge: 'bg-(--accent-status-dim) text-(--accent-status) border-(--accent-status)/30',
     accent: 'var(--accent-status)',
+  },
+  ml: {
+    badge: 'bg-(--accent-violet-dim) text-(--accent-violet) border-(--accent-violet)/30',
+    accent: 'var(--accent-violet)',
   },
 };
 

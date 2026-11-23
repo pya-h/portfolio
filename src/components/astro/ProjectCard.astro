@@ -22,6 +22,7 @@ const laneAccents: Record<string, string> = {
   protocols: 'var(--accent-signal)',
   backend: 'var(--accent-systems)',
   systems: 'var(--accent-status)',
+  ml: 'var(--accent-violet)',
 };
 
 const accent = project.primaryLane ? laneAccents[project.primaryLane] : 'var(--accent-status)';
@@ -35,11 +36,7 @@ const isNdaSummary = project.sourceVisibility === 'private-nda';
   <div>
     <div class="flex items-start justify-between gap-3 mb-5">
       <div class="flex flex-wrap items-center gap-1.5">
-        {isNdaSummary || !project.primaryLane ? (
-          <span class="px-2 py-1 rounded-full text-[10px] font-mono font-bold text-(--accent-status) bg-(--accent-status-dim) border border-(--accent-status)/30">
-            Disclosure details pending
-          </span>
-        ) : (
+        {project.primaryLane ? (
           <>
             <a href={withBase(`/focus/${project.primaryLane}/`)} class="px-2 py-1 rounded-full text-[10px] font-mono font-bold uppercase text-(--ink-primary) bg-(--bg-canvas) border border-(--border-subtle) hover:border-(--project-accent)">
               {project.primaryLane}
@@ -48,6 +45,11 @@ const isNdaSummary = project.sourceVisibility === 'private-nda';
               {project.scopeTier ? scopeLabels[project.scopeTier] || project.scopeTier : 'Scope pending'}
             </span>
           </>
+        ) : null}
+        {isNdaSummary && (
+          <span class="px-2 py-1 rounded-full text-[10px] font-mono font-bold text-(--accent-status) bg-(--accent-status-dim) border border-(--accent-status)/30">
+            Source Private (NDA)
+          </span>
         )}
       </div>
       <span class="project-card__index" aria-hidden="true">{String(staggerIndex + 1).padStart(2, '0')}</span>
@@ -81,7 +83,7 @@ const isNdaSummary = project.sourceVisibility === 'private-nda';
   <div class="project-card__footer">
     {project.caseStudySlug && (
       <a href={withBase(`/projects/${project.caseStudySlug}/`)} class="project-card__link project-card__link--primary">
-        {isNdaSummary ? 'Disclosure note' : 'Read case study'} <span aria-hidden="true">→</span>
+        {isNdaSummary ? 'Product architecture' : 'Read case study'} <span aria-hidden="true">→</span>
       </a>
     )}
     {!project.caseStudySlug && (

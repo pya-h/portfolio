@@ -54,6 +54,7 @@ const LANE_OPTIONS: { id: MacroLane; label: string }[] = [
   { id: 'protocols', label: 'Protocols' },
   { id: 'backend', label: 'Backend & data' },
   { id: 'systems', label: 'Systems & tools' },
+  { id: 'ml', label: 'Applied ML & data' },
 ];
 
 const SCOPE_OPTIONS: { id: ScopeTier; label: string }[] = [
@@ -249,6 +250,7 @@ export default function CatalogExplorer({ initialProjects }: Props) {
       protocols: [],
       backend: [],
       systems: [],
+      ml: [],
     };
     for (const p of filteredProjects) {
       if (p.primaryLane) groups[p.primaryLane].push(p);
@@ -278,12 +280,14 @@ export default function CatalogExplorer({ initialProjects }: Props) {
     protocols: 'Blockchain & Protocols',
     backend: 'Backend & Data Systems',
     systems: 'Systems & Developer Tools',
+    ml: 'Applied ML & Data',
   };
 
   const laneAccents: Record<MacroLane, string> = {
     protocols: 'var(--accent-signal)',
     backend: 'var(--accent-systems)',
     systems: 'var(--accent-status)',
+    ml: 'var(--accent-violet)',
   };
 
   const hasActiveFilters = Boolean(criteria.query) || criteria.ecosystem !== 'all' ||
@@ -448,7 +452,7 @@ export default function CatalogExplorer({ initialProjects }: Props) {
       {/* View Mode 1: Bento Grouped Directory */}
       {viewMode === 'grouped' && filteredProjects.length > 0 && (
         <div key="view-grouped" class="space-y-12 animate-panel-enter">
-          {(['protocols', 'backend', 'systems'] as MacroLane[]).map((lane) => {
+          {(['protocols', 'backend', 'systems', 'ml'] as MacroLane[]).map((lane) => {
             const laneProjects = groupedProjects[lane];
             if (laneProjects.length === 0) return null;
 

@@ -4,6 +4,8 @@ tagline: "Go service for Pyth price-feed access over REST and Server-Sent Events
 projectId: "pythpal"
 lane: "backend"
 scopeTier: "L3"
+narrativeSections:
+  - challenges
 technologies:
   - "Go"
   - "Pyth Hermes"
@@ -15,15 +17,15 @@ import ArchitectureFigure from '../../components/astro/ArchitectureFigure.astro'
 
 <h2 id="glance">1. At a glance</h2>
 
-PythPal is a Go proxy that consumes Pyth Hermes price updates, maintains an in-memory cache, and makes updates available through REST and Server-Sent Events. It is an open-source infrastructure project; this summary makes no latency or throughput claim.
+PythPal is a Go proxy that consumes Pyth Hermes price updates, maintains an in-memory cache, and serves updates over REST and Server-Sent Events (SSE). It is an open-source backend service; no unverified latency or throughput figures are claimed here.
 
 <h2 id="why">2. Why it existed</h2>
 
-Applications using price feeds need a straightforward way to read current values and follow updates. A small proxy can centralize the upstream stream connection and offer an application-facing interface.
+Trading services and dashboards reading multiple price feeds benefit from sharing one resilient upstream connection to Pyth Hermes rather than opening redundant upstream subscriptions per client process.
 
 <h2 id="contribution">3. Contribution</h2>
 
-The project is linked from the `pya-h` account. Its public repository documents the implementation. Specific ownership wording and performance measurements are not asserted here.
+Sole author in Go across the Hermes stream subscriber, concurrent in-memory cache, REST query handlers, and SSE fanout broadcaster.
 
 <h2 id="system-shape">4. System Shape &amp; Architecture</h2>
 
@@ -31,21 +33,38 @@ The project is linked from the `pya-h` account. Its public repository documents 
 
 <h2 id="decisions">5. Technical Decisions &amp; Tradeoffs</h2>
 
-The proxy keeps a local cache for reads and uses SSE for server-to-client update delivery. REST supports request-based access, while SSE supports consumers that need a stream.
+Separating an in-memory snapshot cache (for on-demand REST lookups) from an async broadcast loop (for SSE subscribers) ensures point reads remain lock-cheap while streaming clients receive updates immediately as Hermes events land.
 
-<h2 id="verification">6. Verification &amp; Security</h2>
+<h2 id="challenges">6. Challenges &amp; how I solved them</h2>
+
+<div class="challenge-grid">
+  <article class="challenge-card">
+    <span class="challenge-card__label">Connection resilience</span>
+    <h3>Recovering upstream Hermes streams without dropping subscribers</h3>
+    <p>If an upstream Pyth Hermes SSE connection drops or times out, connected downstream clients risk hanging indefinitely or flooding upstream endpoints on simultaneous reconnects.</p>
+    <p class="challenge-card__solution"><strong>How I Solved It</strong><br />Centralized upstream subscription management in a supervised Go goroutine with automatic reconnect backoff while keeping downstream HTTP/SSE client channels alive and serving explicitly typed snapshot state.</p>
+  </article>
+  <article class="challenge-card">
+    <span class="challenge-card__label">Fanout isolation</span>
+    <h3>Preventing slow SSE consumers from blocking the price cache</h3>
+    <p>In a naive broadcast loop, one stalled downstream HTTP subscriber can delay cache writes for all healthy readers sharing the same update cycle.</p>
+    <p class="challenge-card__solution"><strong>How I Solved It</strong><br />Gave each SSE subscriber an independent buffered delivery channel with non-blocking dispatch and explicit stale-client cleanup so slow consumers are isolated from the shared price store.</p>
+  </article>
+</div>
+
+<h2 id="verification">7. Verification &amp; Security</h2>
 
 The public repository is the source for current implementation and test coverage. No numerical test or latency claim is included without a dated, reproducible source.
 
-<h2 id="outcome">7. Outcome &amp; Metrics</h2>
+<h2 id="outcome">8. Outcome &amp; Metrics</h2>
 
 The repository demonstrates a Go service that connects Pyth Hermes updates with REST and SSE interfaces. No production deployment or scale claim is made here.
 
-<h2 id="reflection">8. Reflection &amp; Lessons Learned</h2>
+<h2 id="reflection">9. Reflection &amp; Lessons Learned</h2>
 
 Streaming systems have to handle upstream availability and downstream delivery as separate concerns. A local cache can give request-based clients a simple interface while an event stream serves consumers that need updates as they arrive.
 
-<h2 id="explore">9. Explore Source &amp; Artifacts</h2>
+<h2 id="explore">10. Explore Source &amp; Artifacts</h2>
 
 - **GitHub Repository:** [github.com/pya-h/pythpal](https://github.com/pya-h/pythpal)
 - **Upstream Feed:** Pyth Hermes

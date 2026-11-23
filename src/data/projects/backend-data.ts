@@ -125,7 +125,7 @@ export const backendProjects: Project[] = [
     summary:
       'Backend system for medical appointment scheduling, automated diagnostic triage, and patient medical record exchange.',
     primaryLane: 'backend',
-    secondaryLanes: [],
+    secondaryLanes: ['ml'],
     ecosystem: 'web2',
     devAreas: ['backend-data', 'applied-ml-data'],
     stage: 'open-source',

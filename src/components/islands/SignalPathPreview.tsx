@@ -114,6 +114,13 @@ const LAYERS: LayerInfo[] = [
     catalogHref: '/projects/',
     shipped: [
       {
+        title: 'Pyron Protocol',
+        tag: 'pyron.fi (Fogo)',
+        desc: 'Production SVM lending client & interface built at UmbraLabs (source private under NDA).',
+        href: 'https://pyron.fi',
+        external: true,
+      },
+      {
         title: 'Omenium iOS App',
         tag: 'App Store Live',
         desc: 'Native Swift trading client with a public App Store listing.',
@@ -125,13 +132,6 @@ const LAYERS: LayerInfo[] = [
         tag: 'Telegram product',
         desc: 'Price information for currencies, gold, and cryptocurrency.',
         href: '/projects/online-pricer-bot/',
-      },
-      {
-        title: 'Omenium iOS App',
-        tag: 'Public App Store listing',
-        desc: 'Native trading client with a public App Store listing.',
-        href: 'https://apps.apple.com/ro/app/omenium/id6474731194',
-        external: true,
       },
     ],
   },

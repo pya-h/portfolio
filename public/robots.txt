@@ -1,4 +1,0 @@
-User-agent: *
-Allow: /
-
-Sitemap: https://pydea-rs.github.io/portfolio/sitemap-index.xml

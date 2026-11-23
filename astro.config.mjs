@@ -4,9 +4,14 @@ import mdx from '@astrojs/mdx';
 import sitemap from '@astrojs/sitemap';
 import tailwindcss from '@tailwindcss/vite';
 
+const siteUrl = process.env.SITE_URL || 'https://pydea-rs.github.io';
+const rawBase = process.env.BASE_PATH ?? '/portfolio';
+const normalizedBase =
+  rawBase === '/' ? '/' : `/${rawBase.replace(/^\/+|\/+$/g, '')}`;
+
 export default defineConfig({
-  site: 'https://pydea-rs.github.io',
-  base: '/portfolio',
+  site: siteUrl,
+  base: normalizedBase,
   trailingSlash: 'always',
   integrations: [
     preact(),

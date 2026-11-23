@@ -1,6 +1,8 @@
 ---
 import ThemeToggle from '../islands/ThemeToggle';
+import CommandPalette, { type CommandItem } from '../islands/CommandPalette';
 import { withBase } from '../../utils/paths';
+import { focusLanes, toPublicCatalog, toPublicSkills } from '../../data/registry';
 
 interface Props {
   currentPath?: string;
@@ -23,6 +25,37 @@ const focusLinks = [
   { href: '/focus/protocols/', label: 'Protocols & AMMs', accent: 'var(--accent-signal)' },
   { href: '/focus/backend/', label: 'Backend & Data', accent: 'var(--accent-systems)' },
   { href: '/focus/systems/', label: 'Systems & Compilers', accent: 'var(--accent-status)' },
+  { href: '/focus/ml/', label: 'Applied ML & Data', accent: 'var(--accent-violet)' },
+];
+
+const commandItems: CommandItem[] = [
+  { id: 'page-overview', title: 'Portfolio Overview', subtitle: 'Engineering signal path, flagships, skills & career', category: 'Page', href: withBase('/'), keywords: 'home overview summary peya' },
+  { id: 'page-catalog', title: 'Project Catalog Explorer', subtitle: 'Filter & inspect all public projects across accounts', category: 'Page', href: withBase('/projects/'), keywords: 'catalog repos projects search filter' },
+  { id: 'page-about', title: 'Career & Engineering Background', subtitle: 'UmbraLabs, CoinIran (Coyab), IUST Control Systems, links', category: 'Page', href: withBase('/about/'), keywords: 'about experience timeline career iust umbralabs coyab' },
+  ...focusLanes.map((lane) => ({
+    id: `lane-${lane.id}`,
+    title: lane.title,
+    subtitle: lane.headline,
+    category: 'Focus Lane' as const,
+    href: withBase(`/focus/${lane.slug}/`),
+    keywords: `${lane.slug} ${lane.openingSummary}`,
+  })),
+  ...toPublicCatalog().map((project) => ({
+    id: `proj-${project.id}`,
+    title: project.title,
+    subtitle: project.tagline,
+    category: project.caseStudySlug ? ('Case Study' as const) : ('Repository' as const),
+    href: withBase(project.caseStudySlug ? `/projects/${project.caseStudySlug}/` : `/projects/?q=${encodeURIComponent(project.title)}`),
+    keywords: `${project.languages.join(' ')} ${project.stack.join(' ')} ${project.primaryLane ?? ''} ${project.account ?? ''}`,
+  })),
+  ...toPublicSkills().map((skill) => ({
+    id: `skill-${skill.id}`,
+    title: skill.name,
+    subtitle: `Domain: ${skill.domain} · Evidence: ${skill.evidenceLevel}`,
+    category: 'Skill' as const,
+    href: withBase(`/projects/?q=${encodeURIComponent(skill.name.split('(')[0].split('&')[0].trim().split(' ')[0])}`),
+    keywords: `${skill.domain} ${skill.evidenceLevel} ${skill.projectIds.join(' ')}`,
+  })),
 ];
 
 const isActive = (path: string) => {
@@ -78,6 +111,7 @@ const isActive = (path: string) => {
     </nav>
 
     <div class="flex items-center gap-2 shrink-0">
+      <CommandPalette client:load items={commandItems} />
       <a href={withBase('/#contact')} class="hidden sm:inline-flex atlas-action atlas-action--primary min-h-9 px-3 py-1.5 text-[10px]">
         Let&rsquo;s talk <span aria-hidden="true">↗</span>
       </a>

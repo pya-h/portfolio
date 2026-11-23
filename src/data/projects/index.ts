@@ -4,6 +4,7 @@ import { ammResearchProjects } from './amm-research';
 import { backendProjects } from './backend-data';
 import { systemsProjects } from './systems-tools';
 import { fullstackProjects } from './fullstack-native';
+import { mlProjects } from './ml-data';
 
 const rawProjects: Project[] = [
   ...blockchainProjects,
@@ -11,6 +12,7 @@ const rawProjects: Project[] = [
   ...backendProjects,
   ...systemsProjects,
   ...fullstackProjects,
+  ...mlProjects,
 ];
 
 // Validate all projects at build time

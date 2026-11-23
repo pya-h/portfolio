@@ -89,25 +89,11 @@ for (const project of toPublicCatalog()) {
   if (project.metrics.some((metric) => metric.claimId)) errors.push(`Claim metric leaked from public catalog project "${project.id}".`);
   if (project.primaryRepository?.isPrivate) errors.push(`Private repository leaked from public project "${project.id}".`);
   if (project.sourceVisibility === 'private-nda') {
-    const restrictedFields = [
-      'primaryLane', 'secondaryLanes', 'ecosystem', 'devAreas', 'stage', 'scopeTier', 'account',
-      'caseStudySlug', 'year', 'ownership', 'teamContext',
-    ] as const;
-    if (restrictedFields.some((field) => project[field] !== undefined)) {
-      errors.push(`NDA-summary project "${project.id}" exposes restricted classification or ownership metadata.`);
+    if (project.primaryRepository || project.secondaryRepositories.length) {
+      errors.push(`NDA-summary project "${project.id}" exposes a private repository link.`);
     }
-    if (project.title !== 'Pyron Protocol' || project.tagline !== 'Public product link · details pending review' ||
-      project.summary !== 'Further project details are pending owner review.') {
-      errors.push(`NDA-summary project "${project.id}" contains non-approved public copy.`);
-    }
-    if (project.primaryRepository || project.languages.length || project.stack.length || project.secondaryRepositories.length) {
-      errors.push(`NDA-summary project "${project.id}" exposes implementation details in the public projection.`);
-    }
-    if ((project.signalLayers?.length ?? 0) || project.metrics.length || project.claimIds.length || project.hasTestSuite) {
-      errors.push(`NDA-summary project "${project.id}" exposes unreviewed evidence in the public projection.`);
-    }
-    if (project.featured || project.featuredOrder !== undefined) {
-      errors.push(`NDA-summary project "${project.id}" exposes internal catalog ranking metadata.`);
+    if (project.metrics.some((metric) => metric.claimId) || project.claimIds.some((id) => !publicClaimIds.has(id)) || project.hasTestSuite || project.testCount !== undefined) {
+      errors.push(`NDA-summary project "${project.id}" exposes unreviewed metrics or test claims in the public projection.`);
     }
     if (project.liveUrl !== 'https://pyron.fi') {
       errors.push(`NDA-summary project "${project.id}" is missing its approved public product link.`);

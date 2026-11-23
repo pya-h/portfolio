@@ -81,7 +81,7 @@ export const ammResearchProjects: Project[] = [
     summary:
       'Monte Carlo simulation model comparing liquidity distribution and slippage across discrete sub-bins vs continuous functions under heavy market volatility.',
     primaryLane: 'protocols',
-    secondaryLanes: ['systems'],
+    secondaryLanes: ['systems', 'ml'],
     ecosystem: 'web3',
     devAreas: ['amm-quant-math', 'applied-ml-data'],
     stage: 'research-simulation',

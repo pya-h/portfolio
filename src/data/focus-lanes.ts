@@ -61,4 +61,22 @@ export const focusLanes: FocusLane[] = [
     },
     enabled: true,
   },
+  {
+    id: 'ml',
+    slug: 'ml',
+    title: 'Applied ML & Data',
+    headline: 'Computer Vision, Statistical Modeling & Telemetry Dashboards',
+    openingSummary:
+      'Applied machine learning, computer vision tracking pipelines, clinical statistical modeling, and interactive Python data analytics.',
+    featuredProjectIds: ['catmeifucan', 'whats-my-speed', 'diabetes-prediction'],
+    recommendedProjectIds: ['wordalyzer', 'curious-bob', 'ai-clinic', 'sub-bin-continues-simulation'],
+    featuredClaimIds: [],
+    experienceHighlightIds: ['freelance'],
+    seo: {
+      title: 'Applied ML & Data Systems — Pedram Makanparast',
+      description:
+        'Computer vision with ResNet50 and YOLO, statistical modeling in scikit-learn, and Python data analytics by Pedram Makanparast.',
+    },
+    enabled: true,
+  },
 ].map((l) => FocusLaneSchema.parse(l));

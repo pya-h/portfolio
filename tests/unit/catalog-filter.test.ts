@@ -26,7 +26,7 @@ describe('Catalog Filter & Normalization', () => {
       query: 'Solana',
     });
     expect(results.length).toBeGreaterThan(0);
-    expect(results.some((p) => p.id === 'pyron')).toBe(false);
+    expect(results.some((p) => p.id === 'pyron')).toBe(true);
     expect(results.some((p) => p.id === 'dekant-pm')).toBe(true);
 
     const protocolResults = filterProjects(allProjects, {
@@ -34,6 +34,13 @@ describe('Catalog Filter & Normalization', () => {
       query: 'protocol',
     });
     expect(protocolResults.some((p) => p.id === 'pyron')).toBe(true);
+
+    const mlResults = filterProjects(allProjects, {
+      ...defaultFilterCriteria,
+      lane: ['ml'],
+    });
+    expect(mlResults.some((p) => p.id === 'catmeifucan')).toBe(true);
+    expect(mlResults.some((p) => p.id === 'whats-my-speed')).toBe(true);
   });
 
   it('filters projects by ecosystem', () => {
@@ -59,7 +66,7 @@ describe('Catalog Filter & Normalization', () => {
     });
     expect(
       protocolProjects.every(
-        (p) => p.primaryLane === 'protocols' || p.secondaryLanes.includes('protocols')
+        (p) => p.primaryLane === 'protocols' || (p.secondaryLanes?.includes('protocols') ?? false)
       )
     ).toBe(true);
   });
@@ -93,7 +100,7 @@ describe('Catalog Filter & Normalization', () => {
     const tiers = sorted.map((p) => p.scopeTier);
     const weightMap: Record<string, number> = { L4: 4, L3: 3, L2: 2, L1: 1 };
     for (let i = 0; i < tiers.length - 1; i++) {
-      expect(weightMap[tiers[i]]).toBeGreaterThanOrEqual(weightMap[tiers[i + 1]]);
+      expect(weightMap[tiers[i] ?? ''] ?? 0).toBeGreaterThanOrEqual(weightMap[tiers[i + 1] ?? ''] ?? 0);
     }
   });
 
@@ -173,8 +180,9 @@ describe('Registry Projections & Privacy Safeguards', () => {
     expect(pyron?.ownership).toBeUndefined();
     expect(pyron?.teamContext).toBeUndefined();
     expect(pyron?.hasTestSuite).toBe(false);
-    expect(pyron?.languages).toEqual([]);
-    expect(pyron?.stack).toEqual([]);
+    expect(pyron?.primaryRepository).toBeNull();
+    expect(pyron?.languages).toEqual(['Rust', 'TypeScript']);
+    expect(pyron?.stack).toContain('Solana SVM');
     expect(pyron?.secondaryRepositories).toEqual([]);
     expect(pyron?.signalLayers).toEqual(['product']);
     expect(pyron?.evidenceTags).not.toContain('audit');

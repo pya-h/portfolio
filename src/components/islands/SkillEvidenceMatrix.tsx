@@ -15,7 +15,7 @@ const DOMAINS: { id: string; label: string }[] = [
   { id: 'backend', label: 'Backend' },
   { id: 'systems', label: 'Systems' },
   { id: 'data-infra', label: 'Data & Infra' },
-  { id: 'math-ml', label: 'AMM Math' },
+  { id: 'math-ml', label: 'Math & Applied ML' },
   { id: 'frontend', label: 'Frontend & iOS' },
 ];
 

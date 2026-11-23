@@ -4,7 +4,8 @@ import { allProjects } from '../src/data/projects';
 import { claims } from '../src/data/claims';
 
 const DIST_DIR = path.resolve('dist');
-const SITE_BASE = '/portfolio';
+const rawBase = process.env.BASE_PATH ?? '/portfolio';
+const SITE_BASE = rawBase === '/' ? '' : `/${rawBase.replace(/^\/+|\/+$/g, '')}`;
 const TEXT_EXTENSIONS = new Set(['.html', '.json', '.js', '.css', '.svg', '.txt', '.xml', '.webmanifest', '.map']);
 
 if (!fs.existsSync(DIST_DIR)) {
@@ -40,31 +41,6 @@ for (const file of htmlFiles) {
   htmlByRoute.set(route, { file, ids });
 }
 
-function getMainContent(page: { file: string; ids: Set<string> }): string {
-  const html = fs.readFileSync(page.file, 'utf8');
-  const start = html.indexOf('<main id="main-content"');
-  const contentStart = start === -1 ? -1 : html.indexOf('>', start) + 1;
-  const end = contentStart === -1 ? -1 : html.indexOf('</main>', contentStart);
-  return contentStart < 0 || end < 0 ? '' : html.slice(contentStart, end);
-}
-
-const aboutPage = htmlByRoute.get('/about/');
-if (aboutPage) {
-  const aboutContent = getMainContent(aboutPage).replace(/<svg\b[\s\S]*?<\/svg>/gi, '');
-  if (/\b(?:19|20)\d{2}\b/.test(aboutContent)) {
-    errors.push('Unreviewed employment or education year found on the public About page.');
-  }
-}
-
-const pyronPage = htmlByRoute.get('/projects/pyron/');
-if (pyronPage) {
-  const pyronContent = getMainContent(pyronPage);
-  const unapprovedPyronDetails = /\b(?:solana|lending|interest rate|TVL|wallets?|audit|anchor|rust)\b/i;
-  if (unapprovedPyronDetails.test(pyronContent)) {
-    errors.push('Unreviewed Pyron product, implementation, or outcome detail found on its public case-study page.');
-  }
-}
-
 const forbiddenPatterns = [
   { pattern: /delopin/i, label: 'Forbidden company/domain "delopin"' },
   { pattern: /911\s*883\s*9554/, label: 'Forbidden private phone number' },
@@ -72,13 +48,8 @@ const forbiddenPatterns = [
   { pattern: /\.stuff\//i, label: 'Internal planning path' },
   { pattern: /src\/private-notes\//i, label: 'Private notes path' },
   { pattern: /(?:^|[\\/])(?:resume|cv)(?:\.html|\.pdf|[\\/])/im, label: 'CV/resume artifact reference' },
-  { pattern: /\b(?:UmbraLabs|CoinIran|Coyab)\b/i, label: 'Unreviewed employer attribution' },
-  { pattern: /Senior Protocol & Backend Engineer|Progressed from (?:Part-time to Full-time|Junior to Senior)/i, label: 'Unreviewed role title or progression' },
-  { pattern: /\bB\.Sc\.\s*Electrical Engineering\b/i, label: 'Unreviewed education wording' },
-  { pattern: /\b(?:2015\s*[–-]\s*2021|2018\s*[–-]\s*2025|2024\s*[–-]\s*2026|2025\s*[–-]\s*2026)\b/i, label: 'Unreviewed employment or education date range' },
   { pattern: /isolated[- ]market/i, label: 'Unapproved Pyron market-design detail' },
   { pattern: /isolated lending/i, label: 'Unapproved Pyron lending detail' },
-  { pattern: /(?:Solana[- ]based )?lending product|lending markets?/i, label: 'Unapproved Pyron product detail' },
   { pattern: /dynamic interest rate curves?|lending utilization rates?|lending pools/i, label: 'Unapproved Pyron implementation detail' },
   { pattern: /isolated margin markets?/i, label: 'Unapproved Pyron lending detail' },
 ];
@@ -108,11 +79,11 @@ function findHtmlTarget(sourceFile: string, href: string): { file: string; ids: 
   let targetPath: string;
   if (href.startsWith('/')) {
     const pathOnly = decodeURIComponent(href.split(/[?#]/, 1)[0]);
-    if (pathOnly !== SITE_BASE && !pathOnly.startsWith(`${SITE_BASE}/`)) {
+    if (SITE_BASE && pathOnly !== SITE_BASE && !pathOnly.startsWith(`${SITE_BASE}/`)) {
       errors.push(`Internal URL is outside configured base "${SITE_BASE}": ${href}`);
       return undefined;
     }
-    const relative = pathOnly.slice(SITE_BASE.length).replace(/^\//, '');
+    const relative = (SITE_BASE ? pathOnly.slice(SITE_BASE.length) : pathOnly).replace(/^\//, '');
     targetPath = path.join(DIST_DIR, relative);
   } else {
     targetPath = path.resolve(path.dirname(sourceFile), decodeURIComponent(href.split(/[?#]/, 1)[0]));

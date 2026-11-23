@@ -1004,12 +1004,21 @@ body::before {
   box-shadow: 0 20px 48px -38px var(--lane-accent, var(--accent-signal));
 }
 
-.lane-card:nth-child(2) {
+.lane-card:nth-child(2),
+.lane-card:nth-child(4) {
   margin-top: 1.5rem;
 }
 
 .lane-card:nth-child(3) {
-  margin-top: 3rem;
+  margin-top: 0.75rem;
+}
+
+@media (max-width: 1279px) {
+  .lane-card:nth-child(2),
+  .lane-card:nth-child(3),
+  .lane-card:nth-child(4) {
+    margin-top: 0;
+  }
 }
 
 .skill-workbench {
@@ -1490,9 +1499,29 @@ body::before {
   box-shadow: 0 0 0 3px var(--accent-signal-dim);
 }
 
+@media (min-width: 1280px) {
+  .scroll-nav-rail {
+    display: block;
+    left: auto;
+    right: 0.85rem;
+    transform: translateY(-50%);
+  }
+
+  .scroll-nav-rail .rail-link {
+    flex-direction: row-reverse;
+  }
+}
+
 @media (min-width: 1536px) {
   .scroll-nav-rail {
     display: block;
+    right: auto;
+    left: max(1rem, calc((100vw - 80rem) / 2));
+    transform: translate(calc(-100% - 1rem), -50%);
+  }
+
+  .scroll-nav-rail .rail-link {
+    flex-direction: row;
   }
 }
 
@@ -1546,13 +1575,6 @@ body::before {
 @keyframes atlas-scroll-in {
   from { opacity: 0.45; transform: translateY(1rem); }
   to { opacity: 1; transform: translateY(0); }
-}
-
-.js-enabled .reveal-item {
-  opacity: 1;
-  transform: none;
-  filter: none;
-  transition: none;
 }
 
 @supports (animation-timeline: view()) {

@@ -108,15 +108,15 @@ const homeSections = [
       <div class="atlas-section__heading">
         <div class="atlas-section__number">04 / LENSES</div>
         <div>
-          <span class="atlas-kicker" style="color: var(--accent-systems)">Three connected disciplines</span>
+          <span class="atlas-kicker" style="color: var(--accent-systems)">Four connected disciplines</span>
           <h2 class="atlas-section__title mt-3">Choose the engineering lens that fits.</h2>
           <p class="atlas-section__intro">Each path reshapes the project order and evidence around a different role focus.</p>
         </div>
       </div>
 
-      <div class="grid grid-cols-1 md:grid-cols-3 gap-5">
+      <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-5">
         {focusLanes.map((lane, idx) => {
-          const accents = ['var(--accent-signal)', 'var(--accent-systems)', 'var(--accent-status)'];
+          const accents = ['var(--accent-signal)', 'var(--accent-systems)', 'var(--accent-status)', 'var(--accent-violet)'];
           const accent = accents[idx % accents.length];
           return (
             <a
@@ -195,14 +195,14 @@ const homeSections = [
         <div class="contact-panel__index" aria-hidden="true">07</div>
         <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-(--accent-systems-dim) text-(--accent-systems) font-mono text-xs font-semibold mb-4 border border-(--accent-systems)/20">
           <span class="w-1.5 h-1.5 rounded-full bg-(--accent-systems) animate-pulse-subtle"></span>
-          <span>Contact &amp; Engineering Roles</span>
+          <span>Open to new engineering opportunities</span>
         </div>
 
         <h2 class="text-2xl sm:text-4xl font-extrabold text-(--ink-primary) tracking-tight mb-3">
           Let&rsquo;s Build Clear, Dependable Systems.
         </h2>
         <p class="text-sm text-(--ink-secondary) leading-relaxed mb-8 max-w-xl mx-auto">
-          Contact me about protocol engineering, backend systems, or compiler work.
+          Contact me about protocol engineering, backend systems, compiler work, or applied ML roles (remote or relocation).
         </p>
 
         <div class="flex flex-wrap items-center justify-center gap-3">
@@ -214,7 +214,7 @@ const homeSections = [
           </a>
           <CopyEmailButton client:visible />
           <a
-            href="https://www.linkedin.com/in/pedram-makanparast/"
+            href="https://www.linkedin.com/in/pedram-makanparast-5638a9349"
             target="_blank"
             rel="noopener noreferrer"
             class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs font-mono font-semibold border border-(--border-strong) bg-(--bg-canvas) text-(--ink-primary) hover:border-(--accent-signal) transition-colors"
@@ -244,6 +244,14 @@ const homeSections = [
             class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs font-mono font-semibold border border-(--border-strong) bg-(--bg-canvas) text-(--ink-primary) hover:border-(--accent-signal) transition-colors"
           >
             <span>GitHub (@pa-ya) ↗</span>
+          </a>
+          <a
+            href="https://codeberg.org/pya-h"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs font-mono font-semibold border border-(--border-strong) bg-(--bg-canvas) text-(--ink-primary) hover:border-(--accent-signal) transition-colors"
+          >
+            <span>Codeberg ↗</span>
           </a>
         </div>
       </div>

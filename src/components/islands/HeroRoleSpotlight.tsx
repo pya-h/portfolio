@@ -1,7 +1,7 @@
 import { useState } from 'preact/hooks';
 import { withBase } from '../../utils/paths';
 
-type LensId = 'protocols' | 'backend' | 'systems';
+type LensId = 'protocols' | 'backend' | 'systems' | 'ml';
 
 interface LensSpec {
   id: LensId;
@@ -62,6 +62,21 @@ const LENSES: LensSpec[] = [
     flagshipHref: '/projects/vela/',
     laneHref: '/focus/systems/',
   },
+  {
+    id: 'ml',
+    label: 'Applied ML',
+    accent: 'var(--accent-violet)',
+    title: 'Vision, Statistical Models & Analytics',
+    pitch: 'ResNet50 breed classification, YOLOv4-tiny + KCF tracking, clinical regression, and Dash analytics.',
+    highlights: [
+      { label: 'Computer vision', value: 'ResNet50 · YOLO' },
+      { label: 'Data & stats', value: 'scikit-learn · Dash' },
+    ],
+    stack: ['Python', 'Keras', 'OpenCV', 'scikit-learn', 'Dash'],
+    flagshipTitle: 'Explore ML Catalog',
+    flagshipHref: '/projects/?lane=ml',
+    laneHref: '/focus/ml/',
+  },
 ];
 
 export default function HeroRoleSpotlight() {
@@ -82,7 +97,7 @@ export default function HeroRoleSpotlight() {
         </div>
 
         {/* Lens Switcher Tabs */}
-        <div class="grid grid-cols-3 gap-1 p-1 rounded-xl bg-(--bg-surface-muted) border border-(--border-subtle) mb-4" role="group" aria-label="Choose an engineering focus">
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-1 p-1 rounded-xl bg-(--bg-surface-muted) border border-(--border-subtle) mb-4" role="group" aria-label="Choose an engineering focus">
           {LENSES.map((lens) => {
             const isSel = lens.id === selected;
             return (

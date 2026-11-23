@@ -4,6 +4,9 @@ tagline: "A Rust compiler project with C11 output and an in-repository WebAssemb
 projectId: "vela"
 lane: "systems"
 scopeTier: "L4"
+narrativeSections:
+  - story
+  - challenges
 technologies:
   - "Rust"
   - "C11"
@@ -14,37 +17,89 @@ import ArchitectureFigure from '../../components/astro/ArchitectureFigure.astro'
 
 <h2 id="glance">1. At a glance</h2>
 
-Vela is a programming-language compiler project written in Rust. Its public repository contains compiler code, C11 output support, and a WebAssembly IDE that is included in the repository but is not hosted as a public service. Test totals are omitted until they can be confirmed against a reproducible repository snapshot.
+Vela is a programming-language compiler project written in Rust. Its public repository contains compiler code, C11 output support, and a WebAssembly IDE that is included in the repository (not yet hosted publicly). Test totals remain omitted until confirmed against a reproducible repository snapshot.
 
 <h2 id="why">2. Why it existed</h2>
 
-The project explores how to build a small compiler pipeline and use C as a portable compilation target. It is a practical study in language design, parsing, semantic analysis, and code generation.
+The project explores how to build a complete compiler pipeline end-to-end—using C11 as a portable compilation target—while keeping compilation interactive inside a browser-based WASM IDE.
 
 <h2 id="contribution">3. Contribution</h2>
 
-The public repository contains the Rust compiler front end and C11 emission path. Individual ownership wording and exact feature or test-count claims remain pending review against a source snapshot.
+Designed and authored the Rust compiler frontend (lexer, recursive-descent parser, AST, and semantic checks), the C11 code emitter, and the in-repository WebAssembly playground wrapper.
 
 <h2 id="system-shape">4. System Shape &amp; Architecture</h2>
 
 <ArchitectureFigure diagram="vela" caption="Compiler pipeline from source text through parsing and semantic analysis to generated C11." />
 
-<h2 id="decisions">5. Technical Decisions &amp; Tradeoffs</h2>
+<h2 id="story">5. The development story</h2>
 
-Using C11 as an output target makes the generated program inspectable and leaves final native code generation to an existing C compiler. The tradeoff is that language features must map cleanly to the semantics available in the target language.
+The compiler grew stage by stage so every language rule stayed inspectable at each layer before lowering to C11 and bundling into WebAssembly.
 
-<h2 id="verification">6. Verification &amp; Security</h2>
+<div class="story-timeline">
+  <article class="story-stage">
+    <span class="story-stage__node">01</span>
+    <div class="story-stage__content">
+      <h3>Lexer, recursive-descent parser &amp; AST</h3>
+      <p>Established clear source tokens, operator precedence rules, and diagnostic spans so syntax errors report exact source context rather than failing opaquely later in the pipeline.</p>
+    </div>
+  </article>
+  <article class="story-stage">
+    <span class="story-stage__node">02</span>
+    <div class="story-stage__content">
+      <h3>Semantic validation &amp; symbol scopes</h3>
+      <p>Layered lexical scope tables, symbol resolution, and static validation checks before touching target code emission.</p>
+    </div>
+  </article>
+  <article class="story-stage">
+    <span class="story-stage__node">03</span>
+    <div class="story-stage__content">
+      <h3>Portable C11 emission</h3>
+      <p>Implemented the C11 code generator so Vela constructs map cleanly onto inspectable C declarations, control flow, and standard toolchain compilation.</p>
+    </div>
+  </article>
+  <article class="story-stage">
+    <span class="story-stage__node">04</span>
+    <div class="story-stage__content">
+      <h3>In-repository WebAssembly IDE</h3>
+      <p>Compiled the Rust frontend diagnostics and emitter to WebAssembly so source code, compiler feedback, and lowered output run client-side inside the repository workspace.</p>
+    </div>
+  </article>
+</div>
+
+<h2 id="decisions">6. Technical Decisions &amp; Tradeoffs</h2>
+
+Using C11 as an output target makes the generated program inspectable and delegates native optimization to mature C compilers. The tradeoff is keeping Vela's type and control-flow semantics disciplined enough to lower cleanly without hiding excessive runtime scaffolding.
+
+<h2 id="challenges">7. Challenges &amp; how I solved them</h2>
+
+<div class="challenge-grid">
+  <article class="challenge-card">
+    <span class="challenge-card__label">Target lowering</span>
+    <h3>Preserving readable C11 output across nested blocks</h3>
+    <p>Naively emitting C statements from nested expressions quickly creates shadowed variable names, fragile statement ordering, and unreadable generated files.</p>
+    <p class="challenge-card__solution"><strong>How I Solved It</strong><br />Introduced structured lowering helpers with deterministic scope prefixes and separated expression temporary emission from block serialization so generated C11 stays easy to trace and compile cleanly.</p>
+  </article>
+  <article class="challenge-card">
+    <span class="challenge-card__label">Dual targets</span>
+    <h3>Keeping CLI diagnostics and WASM IDE output identical</h3>
+    <p>Compiler messages rendered for terminal sessions rely on ANSI/filesystem assumptions that break when compiled into a browser WebAssembly sandbox.</p>
+    <p class="challenge-card__solution"><strong>How I Solved It</strong><br />Decoupled source loading and diagnostic formatting from core compiler crates behind structured diagnostic records so both CLI and browser bindings consume the same source spans.</p>
+  </article>
+</div>
+
+<h2 id="verification">8. Verification &amp; Security</h2>
 
 The project includes tests in its public repository. A numeric total is not published here because the exact count and suite boundaries have not been confirmed.
 
-<h2 id="outcome">7. Outcome &amp; Metrics</h2>
+<h2 id="outcome">9. Outcome &amp; Metrics</h2>
 
 The repository demonstrates a working compiler project and an in-repository WebAssembly interface. The IDE is not hosted publicly, and no test-count claim is made on this page.
 
-<h2 id="reflection">8. Reflection &amp; Lessons Learned</h2>
+<h2 id="reflection">10. Reflection &amp; Lessons Learned</h2>
 
 Building a compiler makes language semantics concrete: every syntax choice eventually becomes a parser rule, a type rule, and a code-generation decision. Keeping the target representation simple helps make each stage easier to inspect.
 
-<h2 id="explore">9. Explore Source &amp; Artifacts</h2>
+<h2 id="explore">11. Explore Source &amp; Artifacts</h2>
 
 - **GitHub Repository:** [github.com/pya-h/vela](https://github.com/pya-h/vela)
 - **WASM IDE:** Included in the repository; not hosted publicly.

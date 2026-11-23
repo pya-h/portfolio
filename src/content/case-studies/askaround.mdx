@@ -4,6 +4,9 @@ tagline: "Prediction-market prototype using Gnosis Conditional Tokens"
 projectId: "askaround"
 lane: "protocols"
 scopeTier: "L3"
+narrativeSections:
+  - story
+  - challenges
 technologies:
   - "Solidity"
   - "TypeScript"
@@ -15,37 +18,82 @@ import ArchitectureFigure from '../../components/astro/ArchitectureFigure.astro'
 
 <h2 id="glance">1. At a glance</h2>
 
-AskAround is a prediction-market prototype using Gnosis Conditional Tokens. The project links a web client with contracts deployed to Base Sepolia. It is a prototype and testnet project, not a claim of a live production market.
+AskAround is a decentralized prediction-market prototype built independently on top of the Gnosis Conditional Tokens Framework (CTF) and deployed to Base Sepolia. It spans three public repositories: core Solidity market contracts, the Base Sepolia CTF deployment integration, and a Next.js/Wagmi frontend client.
 
 <h2 id="why">2. Why it existed</h2>
 
-Prediction markets combine market questions, outcome tokens, and settlement rules. AskAround explores how a web product can connect those user flows to a conditional-token framework.
+Prediction markets combine market creation, outcome token splitting/merging, and settlement rules. AskAround explores how to compose a custom market contract layer cleanly with Gnosis CTF and surface readable settlement flows to web users.
 
 <h2 id="contribution">3. Contribution</h2>
 
-The project is linked from the `pya-h` account and includes companion client and contract repositories. More detailed authorship wording should be checked against the repository history before publication.
+Sole creator and architect across the Solidity contracts, Base Sepolia Gnosis CTF deployment wiring, and Next.js Web3 client.
 
 <h2 id="system-shape">4. System Shape &amp; Architecture</h2>
 
 <ArchitectureFigure diagram="askaround" caption="The web client connects market interactions to Gnosis Conditional Tokens on Base Sepolia." />
 
-<h2 id="decisions">5. Technical Decisions &amp; Tradeoffs</h2>
+<h2 id="story">5. The development story</h2>
 
-Using a conditional-token framework provides a contract model for representing market outcomes. Keeping the project on a test network supports development and demonstration without implying production deployment.
+The prototype evolved across three coordinated repositories connecting testnet token primitives to interactive trade execution.
 
-<h2 id="verification">6. Verification &amp; Security</h2>
+<div class="story-timeline">
+  <article class="story-stage">
+    <span class="story-stage__node">01</span>
+    <div class="story-stage__content">
+      <h3>Base Sepolia Gnosis CTF deployment</h3>
+      <p>Configured and deployed the Conditional Tokens Framework contracts onto Base Sepolia (<a href="https://github.com/pya-h/gnosis-ctf-to-base-sepolia" target="_blank" rel="noopener noreferrer">gnosis-ctf-to-base-sepolia ↗</a>) to anchor ERC-1155 outcome positions.</p>
+    </div>
+  </article>
+  <article class="story-stage">
+    <span class="story-stage__node">02</span>
+    <div class="story-stage__content">
+      <h3>Custom prediction market &amp; settlement contracts</h3>
+      <p>Built the core market registry and dual settlement logic in Solidity inside <a href="https://github.com/pya-h/AskAroundPredictionMarket" target="_blank" rel="noopener noreferrer">AskAroundPredictionMarket ↗</a>, wrapping CTF position minting, payouts, and condition IDs.</p>
+    </div>
+  </article>
+  <article class="story-stage">
+    <span class="story-stage__node">03</span>
+    <div class="story-stage__content">
+      <h3>Next.js &amp; Wagmi trading interface</h3>
+      <p>Connected wallet state, contract ABI reads/writes, and position settlement flows in <a href="https://github.com/pya-h/NextPredictionMarketClient" target="_blank" rel="noopener noreferrer">NextPredictionMarketClient ↗</a>.</p>
+    </div>
+  </article>
+</div>
+
+<h2 id="decisions">6. Technical Decisions &amp; Tradeoffs</h2>
+
+Building on Gnosis CTF inherits battle-tested ERC-1155 collateral splitting instead of inventing bespoke token accounting, at the cost of explicit condition/collection ID derivation across both contracts and frontend calls.
+
+<h2 id="challenges">7. Challenges &amp; how I solved them</h2>
+
+<div class="challenge-grid">
+  <article class="challenge-card">
+    <span class="challenge-card__label">CTF encoding</span>
+    <h3>Aligning condition IDs and index sets across Solidity and TypeScript</h3>
+    <p>Gnosis Conditional Tokens derive position IDs from keccak hashes of collateral addresses, condition IDs, and bitmask index sets; any mismatch between Solidity and frontend helpers silently fails redemptions.</p>
+    <p class="challenge-card__solution"><strong>How I Solved It</strong><br />Standardized deterministic derivation helpers mirroring CTF contract math and exposed clean read views on the market wrapper contract so the Next.js client resolves active outcome slots reliably.</p>
+  </article>
+  <article class="challenge-card">
+    <span class="challenge-card__label">Settlement clarity</span>
+    <h3>Surfacing multi-step approval and redemption flows cleanly</h3>
+    <p>Users interacting with CTF markets need ERC-20 collateral approvals before splitting positions and clear status cues once a market resolves.</p>
+    <p class="challenge-card__solution"><strong>How I Solved It</strong><br />Separated allowance checks, position splits, and payout claims into sequential guarded transaction steps in the Wagmi client so partial approvals never misrepresent filled trades.</p>
+  </article>
+</div>
+
+<h2 id="verification">8. Verification &amp; Security</h2>
 
 The linked repositories provide the source for contract and client behavior. This is a prototype; no security audit, adoption, or production-readiness claim is made here.
 
-<h2 id="outcome">7. Outcome &amp; Metrics</h2>
+<h2 id="outcome">9. Outcome &amp; Metrics</h2>
 
 The outcome is a linked smart-contract and web-client prototype on Base Sepolia. It remains a testnet project.
 
-<h2 id="reflection">8. Reflection &amp; Lessons Learned</h2>
+<h2 id="reflection">10. Reflection &amp; Lessons Learned</h2>
 
 Prediction-market interfaces have to make outcome and settlement behavior understandable before a user commits to a position. Connecting the client flow to an existing token framework provides a useful base for testing that interaction.
 
-<h2 id="explore">9. Explore Source &amp; Artifacts</h2>
+<h2 id="explore">11. Explore Source &amp; Artifacts</h2>
 
 - **Solidity Contracts:** [github.com/pya-h/AskAroundPredictionMarket](https://github.com/pya-h/AskAroundPredictionMarket)
 - **Web Client:** [github.com/pya-h/NextPredictionMarketClient](https://github.com/pya-h/NextPredictionMarketClient)

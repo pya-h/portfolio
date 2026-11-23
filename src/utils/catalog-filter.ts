@@ -42,7 +42,7 @@ export const defaultFilterCriteria: CatalogFilterCriteria = {
 
 const allowed = {
   ecosystem: ['web3', 'web2', 'systems-native'],
-  lane: ['protocols', 'backend', 'systems'],
+  lane: ['protocols', 'backend', 'systems', 'ml'],
   devArea: [
     'blockchain-defi',
     'amm-quant-math',
@@ -157,18 +157,6 @@ export function filterProjects(
         ...(project.signalLayers ?? []),
       ].join(' ');
       if (!normalizeSearchString(corpus).includes(normalizedQuery)) return false;
-    }
-
-    if (isNdaSummary) {
-      return criteria.ecosystem === 'all' &&
-        criteria.lane.length === 0 &&
-        criteria.devArea.length === 0 &&
-        criteria.scopeTier.length === 0 &&
-        criteria.account.length === 0 &&
-        criteria.evidence.length === 0 &&
-        criteria.language.length === 0 &&
-        criteria.stack.length === 0 &&
-        criteria.stage.length === 0;
     }
 
     if (criteria.ecosystem !== 'all' && project.ecosystem !== criteria.ecosystem) return false;

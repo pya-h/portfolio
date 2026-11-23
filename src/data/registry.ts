@@ -34,30 +34,6 @@ export function toPublicCatalog(): PublicProject[] {
     .filter((project) => project.visibility !== 'draft-private')
     .map((project) => {
       const isNdaSummary = project.sourceVisibility === 'private-nda';
-      if (isNdaSummary) {
-        return {
-          id: project.id,
-          slug: project.slug,
-          title: project.title,
-          tagline: 'Public product link · details pending review',
-          summary: 'Further project details are pending owner review.',
-          primaryRepository: null,
-          secondaryRepositories: [],
-          liveUrl: project.liveUrl,
-          languages: [],
-          stack: [],
-          signalLayers: [],
-          evidenceTags: ['live-product'],
-          visibility: project.visibility,
-          sourceVisibility: project.sourceVisibility,
-          metrics: [],
-          claimIds: [],
-          hasTestSuite: false,
-          testCount: undefined,
-          featured: false,
-          featuredOrder: undefined,
-        } satisfies PublicProject;
-      }
       const publicClaimIds = project.claimIds.filter((claimId) => publicClaims.some((claim) => claim.id === claimId));
       const {
         primaryLane,
@@ -75,6 +51,27 @@ export function toPublicCatalog(): PublicProject[] {
         year,
         ...publicProject
       } = project;
+      if (isNdaSummary) {
+        return {
+          ...publicProject,
+          primaryRepository: null,
+          secondaryRepositories: [],
+          metrics: project.metrics.filter((metric) => !metric.claimId),
+          claimIds: publicClaimIds,
+          hasTestSuite: false,
+          testCount: undefined,
+          primaryLane,
+          secondaryLanes,
+          ecosystem,
+          devAreas,
+          stage,
+          scopeTier,
+          account,
+          signalLayers,
+          evidenceTags: evidenceTags.filter((tag) => tag === 'live-product' || tag === 'case-study'),
+          caseStudySlug,
+        } satisfies PublicProject;
+      }
       return {
         ...publicProject,
         primaryRepository: project.primaryRepository?.isPrivate ? null : project.primaryRepository,
@@ -103,44 +100,18 @@ export function toPublicClaims(): ClaimRecord[] {
   return claims.filter((c) => c.visibility === 'public' && c.approval === 'approved');
 }
 
-/** Keep unreviewed employment details out of generated pages and client props. */
+/** Return approved public career records while filtering out unapproved numeric claim references. */
 export function toPublicExperiences(): Experience[] {
-  const publicRoles: Record<string, { id: string; role: string }> = {
-    umbralabs: { id: 'experience-area-1', role: 'Protocol & Backend Engineering' },
-    coyab: { id: 'experience-area-2', role: 'Blockchain & Backend Engineering' },
-    freelance: { id: 'experience-area-3', role: 'Systems & Backend Projects' },
-  };
-
+  const publicClaimIds = new Set(toPublicClaims().map((claim) => claim.id));
   return experiences.map((experience) => ({
     ...experience,
-    id: publicRoles[experience.id]?.id ?? 'experience-area',
-    role: publicRoles[experience.id]?.role ?? 'Engineering Experience',
-    company: 'Details pending owner review',
-    employmentType: '',
-    period: '',
-    location: '',
-    description: 'Dates, organization labels, role scope, and project attribution are pending owner review.',
-    highlights: [],
-    projectIds: [],
-    claimIds: [],
-    skills: [],
+    claimIds: experience.claimIds.filter((claimId) => publicClaimIds.has(claimId)),
   }));
 }
 
-/** Remove private employment IDs while keeping public skill-to-area filters useful. */
+/** Keep public skill-to-experience evidence links intact. */
 export function toPublicSkills(): SkillRecord[] {
-  const publicIds: Record<string, string> = {
-    umbralabs: 'experience-area-1',
-    coyab: 'experience-area-2',
-    freelance: 'experience-area-3',
-  };
-
-  return skills.map((skill) => ({
-    ...skill,
-    experienceIds: skill.experienceIds
-      .map((id) => publicIds[id])
-      .filter((id): id is string => Boolean(id)),
-  }));
+  return skills.map((skill) => ({ ...skill }));
 }
 
 export function getFeaturedProjects(): PublicProject[] {
@@ -152,7 +123,7 @@ export function getFeaturedProjects(): PublicProject[] {
     .sort((a, b) => (orderById.get(a.id) ?? 99) - (orderById.get(b.id) ?? 99));
 }
 
-export function getProjectsByLane(lane: 'protocols' | 'backend' | 'systems'): PublicProject[] {
+export function getProjectsByLane(lane: 'protocols' | 'backend' | 'systems' | 'ml'): PublicProject[] {
   return toPublicCatalog().filter(
     (project) => project.primaryLane === lane || project.secondaryLanes?.includes(lane)
   );

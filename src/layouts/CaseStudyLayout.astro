@@ -44,13 +44,14 @@ const laneColors: Record<MacroLane, string> = {
   protocols: 'text-(--accent-signal) bg-(--accent-signal-dim) border-(--accent-signal)/30',
   backend: 'text-(--accent-systems) bg-(--accent-systems-dim) border-(--accent-systems)/30',
   systems: 'text-(--accent-status) bg-(--accent-status-dim) border-(--accent-status)/30',
+  ml: 'text-(--accent-violet) bg-(--accent-violet-dim) border-(--accent-violet)/30',
 };
 ---
 
 <BaseLayout
   title={`${title} — ${pageDescriptor} | Pedram Makanparast`}
   description={disclosurePending
-    ? `${title}: public product link; project details are pending owner review.`
+    ? `${title}: live Solana VM lending protocol on pyron.fi; proprietary repositories remain private under NDA.`
     : `${title}: ${tagline}. Architecture, technical decisions, verification, and project history.`}
   type="article"
   ogImage={`/og/project-${slug}.svg`}
@@ -62,10 +63,8 @@ const laneColors: Record<MacroLane, string> = {
           <a href={withBase('/')}>Overview</a>
           <span aria-hidden="true">/</span>
           <a href={withBase('/projects/')}>Catalog</a>
-          {!disclosurePending && <>
-            <span aria-hidden="true">/</span>
-            <a href={withBase(`/focus/${lane}/`)} class="capitalize">{lane}</a>
-          </>}
+          <span aria-hidden="true">/</span>
+          <a href={withBase(`/focus/${lane}/`)} class="capitalize">{lane}</a>
           <span aria-hidden="true">/</span>
           <span class="text-(--ink-primary) font-semibold">{title}</span>
         </nav>
@@ -77,19 +76,16 @@ const laneColors: Record<MacroLane, string> = {
             <p class="case-study-hero__tagline">{tagline}</p>
 
             <div class="flex flex-wrap items-center gap-2 mt-6">
-              {disclosurePending ? (
+              <a href={withBase(`/focus/${lane}/`)} class={`px-3 py-1 rounded-full text-[11px] font-mono font-bold uppercase border ${laneColors[lane]}`}>
+                {lane}
+              </a>
+              <span class="px-3 py-1 rounded-full text-[11px] font-mono text-(--ink-secondary) bg-(--bg-surface) border border-(--border-subtle)">
+                Scope {scopeTier}
+              </span>
+              {disclosurePending && (
                 <span class="px-3 py-1 rounded-full text-[11px] font-mono text-(--accent-status) bg-(--accent-status-dim) border border-(--accent-status)/30">
-                  Further details pending review
+                  Source Private (NDA)
                 </span>
-              ) : (
-                <>
-                  <a href={withBase(`/focus/${lane}/`)} class={`px-3 py-1 rounded-full text-[11px] font-mono font-bold uppercase border ${laneColors[lane]}`}>
-                    {lane}
-                  </a>
-                  <span class="px-3 py-1 rounded-full text-[11px] font-mono text-(--ink-secondary) bg-(--bg-surface) border border-(--border-subtle)">
-                    Scope {scopeTier}
-                  </span>
-                </>
               )}
             </div>
 

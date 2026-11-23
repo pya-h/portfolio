@@ -1,6 +1,6 @@
 import { z } from 'zod';
 
-export const MacroLaneSchema = z.enum(['protocols', 'backend', 'systems']);
+export const MacroLaneSchema = z.enum(['protocols', 'backend', 'systems', 'ml']);
 export type MacroLane = z.infer<typeof MacroLaneSchema>;
 
 export const EcosystemSchema = z.enum(['web3', 'web2', 'systems-native']);

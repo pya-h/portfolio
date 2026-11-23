@@ -7,6 +7,7 @@ const catalog = toPublicCatalog();
 const protocolCount = catalog.filter((project) => project.primaryLane === 'protocols').length;
 const backendCount = catalog.filter((project) => project.primaryLane === 'backend').length;
 const systemsCount = catalog.filter((project) => project.primaryLane === 'systems').length;
+const mlCount = catalog.filter((project) => project.primaryLane === 'ml').length;
 ---
 
 <BaseLayout
@@ -34,7 +35,7 @@ const systemsCount = catalog.filter((project) => project.primaryLane === 'system
           <span class="catalog-signal__node catalog-signal__node--one">Protocols</span>
           <span class="catalog-signal__node catalog-signal__node--two">Backend</span>
           <span class="catalog-signal__node catalog-signal__node--three">Systems</span>
-          <span class="catalog-signal__node catalog-signal__node--four">Public links</span>
+          <span class="catalog-signal__node catalog-signal__node--four">Applied ML</span>
         </div>
       </div>
 
@@ -42,7 +43,7 @@ const systemsCount = catalog.filter((project) => project.primaryLane === 'system
         <div><span>Curated records</span><strong>{catalog.length}</strong></div>
         <div><span>Protocols</span><strong>{protocolCount}</strong></div>
         <div><span>Backend &amp; data</span><strong>{backendCount}</strong></div>
-        <div><span>Systems &amp; tools</span><strong>{systemsCount}</strong></div>
+        <div><span>Systems &amp; ML</span><strong>{systemsCount + mlCount}</strong></div>
       </div>
     </div>
   </header>
