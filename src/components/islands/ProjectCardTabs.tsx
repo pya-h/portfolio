@@ -56,7 +56,7 @@ export default function ProjectCardTabs({
       </div>
 
       {/* Tab Content */}
-      <div class="min-h-[82px] text-xs">
+      <div key={tab} class="min-h-[82px] text-xs animate-panel-enter">
         {tab === 'summary' && (
           <div class="space-y-3">
             <p class="text-(--ink-secondary) leading-relaxed">

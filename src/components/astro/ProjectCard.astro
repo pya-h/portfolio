@@ -5,9 +5,10 @@ import ProjectCardTabs from '../islands/ProjectCardTabs';
 interface Props {
   project: Project;
   featuredWide?: boolean;
+  staggerIndex?: number;
 }
 
-const { project, featuredWide = false } = Astro.props;
+const { project, featuredWide = false, staggerIndex = 0 } = Astro.props;
 
 const scopeLabels: Record<string, string> = {
   L4: 'L4 Protocol / Compiler',
@@ -34,7 +35,10 @@ const laneStyles: Record<string, { badge: string; bar: string }> = {
 const style = laneStyles[project.primaryLane] || laneStyles.protocols;
 ---
 
-<article class={`bento-card bento-card-interactive rounded-2xl p-5 sm:p-6 flex flex-col justify-between relative overflow-hidden ${featuredWide ? 'lg:col-span-6' : 'lg:col-span-4'}`}>
+<article
+  class={`bento-card bento-card-interactive reveal-item rounded-2xl p-5 sm:p-6 flex flex-col justify-between relative overflow-hidden ${featuredWide ? 'lg:col-span-6 border-beam-card' : 'lg:col-span-4'}`}
+  style={`--stagger: ${staggerIndex};`}
+>
   <!-- Top subtle colored accent rule -->
   <div class="absolute top-0 inset-x-0 h-0.5 opacity-80" style={`background-color: ${style.bar};`}></div>
 
@@ -101,7 +105,7 @@ const style = laneStyles[project.primaryLane] || laneStyles.protocols;
       {project.caseStudySlug ? (
         <a
           href={`/projects/${project.caseStudySlug}/`}
-          class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-(--accent-signal-solid) text-white font-semibold hover:opacity-95 transition-opacity"
+          class="btn-sheen inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-(--accent-signal-solid) text-white font-semibold hover:opacity-95 transition-opacity"
         >
           <span>Case Study</span>
           <span>&rarr;</span>

@@ -170,6 +170,13 @@ export default function CatalogExplorer({ initialProjects }: Props) {
     criteria.evidence.length > 0 ||
     criteria.sort !== 'curated';
 
+  const handleCardSpotlight = (e: PointerEvent) => {
+    const el = e.currentTarget as HTMLElement;
+    const rect = el.getBoundingClientRect();
+    el.style.setProperty('--mouse-x', `${e.clientX - rect.left}px`);
+    el.style.setProperty('--mouse-y', `${e.clientY - rect.top}px`);
+  };
+
   return (
     <div class="space-y-6">
       {/* Modern Control Plane Toolbar */}
@@ -435,7 +442,7 @@ export default function CatalogExplorer({ initialProjects }: Props) {
 
       {/* View Mode 1: Bento Grouped Directory */}
       {viewMode === 'grouped' && filteredProjects.length > 0 && (
-        <div class="space-y-12">
+        <div key="view-grouped" class="space-y-12 animate-panel-enter">
           {(['protocols', 'backend', 'systems'] as MacroLane[]).map((lane) => {
             const laneProjects = groupedProjects[lane];
             if (laneProjects.length === 0) return null;
@@ -467,6 +474,7 @@ export default function CatalogExplorer({ initialProjects }: Props) {
                   {laneProjects.map((p) => (
                     <div
                       key={p.id}
+                      onPointerMove={handleCardSpotlight}
                       class="bento-card bento-card-interactive rounded-2xl p-4 sm:p-5 flex flex-col justify-between relative overflow-hidden group"
                     >
                       <div
@@ -572,7 +580,7 @@ export default function CatalogExplorer({ initialProjects }: Props) {
 
       {/* View Mode 2: Compact Matrix / Table */}
       {viewMode === 'table' && filteredProjects.length > 0 && (
-        <div class="bento-card overflow-x-auto rounded-2xl">
+        <div key="view-table" class="bento-card overflow-x-auto rounded-2xl animate-panel-enter">
           <table class="w-full text-left text-xs border-collapse">
             <thead>
               <tr class="border-b border-(--border-subtle) bg-(--bg-surface-muted) font-mono text-[11px] text-(--ink-secondary) uppercase tracking-wider">
@@ -680,7 +688,7 @@ export default function CatalogExplorer({ initialProjects }: Props) {
           aria-label={`Project details for ${inspectedProject.title}`}
         >
           <div
-            class="w-full max-w-lg h-full bg-(--bg-surface) border-l border-(--border-strong) shadow-2xl overflow-y-auto p-6 flex flex-col justify-between"
+            class="w-full max-w-lg h-full bg-(--bg-surface) border-l border-(--border-strong) shadow-2xl overflow-y-auto p-6 flex flex-col justify-between animate-drawer-in"
             onClick={(e) => e.stopPropagation()}
           >
             <div class="space-y-5">

@@ -1,4 +1,4 @@
-import { useState } from 'preact/hooks';
+import { useState, useEffect } from 'preact/hooks';
 
 interface LayerInfo {
   id: 'program' | 'indexer' | 'api' | 'product';
@@ -144,6 +144,28 @@ const LAYERS: LayerInfo[] = [
 
 export default function SignalPathPreview() {
   const [activeLayer, setActiveLayer] = useState<LayerInfo['id']>('program');
+  const [autoCycle, setAutoCycle] = useState(true);
+
+  useEffect(() => {
+    if (!autoCycle) return;
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      setAutoCycle(false);
+      return;
+    }
+    const timer = window.setInterval(() => {
+      if (document.hidden) return;
+      setActiveLayer((prev) => {
+        const idx = LAYERS.findIndex((l) => l.id === prev);
+        return LAYERS[(idx + 1) % LAYERS.length].id;
+      });
+    }, 5200);
+    return () => window.clearInterval(timer);
+  }, [autoCycle]);
+
+  const handleSelect = (id: LayerInfo['id']) => {
+    setAutoCycle(false);
+    setActiveLayer(id);
+  };
 
   const current = LAYERS.find((l) => l.id === activeLayer) || LAYERS[0];
 
@@ -164,13 +186,28 @@ export default function SignalPathPreview() {
           </span>
         </div>
 
-        <a
-          href={current.catalogHref}
-          class="text-[11px] font-mono text-(--accent-signal) hover:underline inline-flex items-center gap-1"
-        >
-          <span>Inspect {current.shortTitle} Systems</span>
-          <span>&rarr;</span>
-        </a>
+        <div class="flex items-center gap-3">
+          <button
+            type="button"
+            onClick={() => setAutoCycle((prev) => !prev)}
+            class={`px-2 py-0.5 rounded-md text-[10px] font-mono border cursor-pointer transition-colors ${
+              autoCycle
+                ? 'bg-(--accent-systems-dim) border-(--accent-systems)/40 text-(--accent-systems)'
+                : 'bg-(--bg-surface-muted) border-(--border-subtle) text-(--ink-secondary) hover:text-(--ink-primary)'
+            }`}
+            title="Toggle automatic stage cycle"
+          >
+            {autoCycle ? '● Auto-Trace ON' : '○ Auto-Trace PAUSED'}
+          </button>
+
+          <a
+            href={current.catalogHref}
+            class="text-[11px] font-mono text-(--accent-signal) hover:underline inline-flex items-center gap-1"
+          >
+            <span>Inspect {current.shortTitle}</span>
+            <span>&rarr;</span>
+          </a>
+        </div>
       </div>
 
       {/* Connected Interactive Pipeline Nodes with Animated SVG Signal Traces */}
@@ -190,7 +227,6 @@ export default function SignalPathPreview() {
               <stop offset="100%" stop-color="var(--accent-status)" />
             </linearGradient>
           </defs>
-          {/* Base dim track */}
           <line
             x1="120"
             y1="20"
@@ -199,14 +235,13 @@ export default function SignalPathPreview() {
             stroke="var(--border-strong)"
             stroke-width="2"
           />
-          {/* Animated live telemetry flow */}
           <line
             x1="120"
             y1="20"
             x2="880"
             y2="20"
             stroke="url(#signalGrad)"
-            stroke-width="2.5"
+            stroke-width="3"
             class="animate-signal-flow"
           />
         </svg>
@@ -224,14 +259,13 @@ export default function SignalPathPreview() {
                 type="button"
                 role="tab"
                 aria-selected={isSelected}
-                onClick={() => setActiveLayer(layer.id)}
-                class={`p-3.5 rounded-xl text-left transition-all border cursor-pointer relative overflow-hidden group ${
+                onClick={() => handleSelect(layer.id)}
+                class={`p-3.5 rounded-xl text-left transition-all duration-200 border cursor-pointer relative overflow-hidden group ${
                   isSelected
-                    ? 'bg-(--bg-surface) border-(--accent-signal) shadow-lg ring-1 ring-(--accent-signal)/30'
+                    ? 'bg-(--bg-surface) border-(--accent-signal) shadow-lg ring-1 ring-(--accent-signal)/35 -translate-y-0.5'
                     : 'bg-(--bg-surface-muted) border-(--border-subtle) hover:border-(--border-strong) hover:bg-(--bg-surface)'
                 }`}
               >
-                {/* Top step indicator & telemetry dot */}
                 <div class="flex items-center justify-between gap-2 mb-1.5">
                   <span
                     class="text-[10px] font-mono font-bold px-1.5 py-0.5 rounded"
@@ -244,9 +278,12 @@ export default function SignalPathPreview() {
                   </span>
                   <span
                     class={`w-2 h-2 rounded-full transition-transform ${
-                      isSelected ? 'scale-110' : 'opacity-40 group-hover:opacity-80'
+                      isSelected ? 'scale-125' : 'opacity-40 group-hover:opacity-80'
                     }`}
-                    style={{ backgroundColor: layer.accentColor }}
+                    style={{
+                      backgroundColor: layer.accentColor,
+                      boxShadow: isSelected ? `0 0 10px ${layer.accentColor}` : 'none',
+                    }}
                   ></span>
                 </div>
 
@@ -257,7 +294,6 @@ export default function SignalPathPreview() {
                   {layer.metricBadge}
                 </div>
 
-                {/* Subtle active progress underline */}
                 {isSelected && (
                   <div
                     class="absolute bottom-0 inset-x-0 h-0.5"
@@ -270,8 +306,11 @@ export default function SignalPathPreview() {
         </div>
       </div>
 
-      {/* Active Layer Inspector Surface */}
-      <div class="rounded-xl bg-(--bg-canvas) border border-(--border-subtle) p-4 sm:p-5">
+      {/* Animated Active Layer Inspector Surface */}
+      <div
+        key={current.id}
+        class="rounded-xl bg-(--bg-canvas) border border-(--border-subtle) p-4 sm:p-5 animate-panel-enter"
+      >
         <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3 pb-4 mb-4 border-b border-(--border-subtle)">
           <div class="space-y-1 max-w-2xl">
             <div class="flex flex-wrap items-center gap-2">
@@ -310,7 +349,7 @@ export default function SignalPathPreview() {
               href={item.href}
               target={item.external ? '_blank' : undefined}
               rel={item.external ? 'noopener noreferrer' : undefined}
-              class="p-3.5 rounded-xl bg-(--bg-surface) border border-(--border-subtle) hover:border-(--accent-signal) transition-all group block text-decoration-none hover:-translate-y-0.5"
+              class="p-3.5 rounded-xl bg-(--bg-surface) border border-(--border-subtle) hover:border-(--accent-signal) transition-all group block text-decoration-none hover:-translate-y-0.5 hover:shadow-md"
             >
               <div class="flex items-center justify-between gap-2 mb-1">
                 <span class="text-xs font-bold text-(--ink-primary) group-hover:text-(--accent-signal) transition-colors">

@@ -2,6 +2,10 @@
 const proofCards = [
   {
     metric: '$2.4M',
+    countup: '2.4',
+    prefix: '$',
+    suffix: 'M',
+    decimals: '1',
     label: 'Peak TVL',
     context: 'Pyron Protocol isolated lending on Solana (SVM)',
     tag: 'DeFi Scale',
@@ -10,6 +14,10 @@ const proofCards = [
   },
   {
     metric: 'Top 80',
+    countup: '80',
+    prefix: 'Top ',
+    suffix: '',
+    decimals: '0',
     label: 'of 2,857 Teams',
     context: 'Colosseum Radar for Dekant Continuous Prediction Market',
     tag: 'Global Recognition',
@@ -18,6 +26,10 @@ const proofCards = [
   },
   {
     metric: '10,000+',
+    countup: '10000',
+    prefix: '',
+    suffix: '+',
+    decimals: '0',
     label: 'Active Users',
     context: 'OnlinePricerBot indexing platform (2.5M queries/mo)',
     tag: 'Production Load',
@@ -25,15 +37,23 @@ const proofCards = [
     accent: 'var(--accent-systems)',
   },
   {
-    metric: '275+ / 220+',
-    label: 'Automated Tests',
-    context: 'Strict TDD verification suites in DekantPM & AccessMan',
-    tag: 'Verification',
+    metric: '275+',
+    countup: '275',
+    prefix: '',
+    suffix: '+',
+    decimals: '0',
+    label: 'Tests (DekantPM)',
+    context: 'Backed by 220+ tests in AccessMan & 110+ in Vela',
+    tag: 'Strict TDD',
     href: '/projects/?q=AccessMan',
     accent: 'var(--accent-status)',
   },
   {
     metric: 'Zenith',
+    countup: null,
+    prefix: '',
+    suffix: '',
+    decimals: '0',
     label: 'Security Audit',
     context: 'Complete external audit passed on Pyron lending core',
     tag: 'Protocol Security',
@@ -41,14 +61,30 @@ const proofCards = [
     accent: 'var(--accent-signal)',
   },
 ];
+
+const techTicker = [
+  { label: 'Rust Systems', q: 'Rust' },
+  { label: 'Solana SVM', q: 'Solana' },
+  { label: 'Anchor Framework', q: 'Anchor' },
+  { label: 'Continuous AMM Math', q: 'AMM' },
+  { label: 'Go REST + SSE', q: 'Go' },
+  { label: 'Python AsyncIO', q: 'Python' },
+  { label: 'C11 Compiler', q: 'Vela' },
+  { label: 'PostgreSQL', q: 'PostgreSQL' },
+  { label: 'Direct MySQL', q: 'MySQL' },
+  { label: 'Swift iOS App', q: 'Swift' },
+  { label: 'TypeScript', q: 'TypeScript' },
+  { label: 'Solidity / Gnosis CTF', q: 'Solidity' },
+  { label: 'Tokio Indexers', q: 'Tokio' },
+];
 ---
 
-<section class="py-7 bg-(--bg-surface)/70 border-b border-(--border-subtle)" aria-label="Verified Performance & Scale Metrics">
+<section id="proof" class="pt-8 pb-5 bg-(--bg-surface)/70 border-b border-(--border-subtle)" aria-label="Verified Performance & Scale Metrics">
   <div class="max-w-6xl mx-auto px-4 sm:px-6">
     <div class="flex items-center justify-between mb-4">
       <div class="text-[11px] font-mono uppercase tracking-wider text-(--ink-secondary) flex items-center gap-2">
         <span class="w-1.5 h-1.5 rounded-full bg-(--accent-status)"></span>
-        <span>Verified Proof Telemetry &mdash; Click any metric to inspect source</span>
+        <span>Verified Proof Telemetry &mdash; Click any KPI to inspect source</span>
       </div>
       <a href="/projects/" class="text-[11px] font-mono text-(--accent-signal) hover:underline hidden sm:inline">
         Full 37-repo matrix &rarr;
@@ -56,20 +92,27 @@ const proofCards = [
     </div>
 
     <div class="grid grid-cols-2 md:grid-cols-5 gap-3">
-      {proofCards.map((card) => (
+      {proofCards.map((card, i) => (
         <a
           href={card.href}
-          class="bento-card bento-card-interactive p-3.5 rounded-xl block text-decoration-none group relative overflow-hidden"
+          class="bento-card bento-card-interactive reveal-item p-3.5 rounded-xl block text-decoration-none group relative overflow-hidden"
+          style={`--stagger: ${i};`}
         >
           <div class="flex items-center justify-between gap-1 mb-1">
             <span class="text-[10px] font-mono uppercase font-semibold" style={`color: ${card.accent};`}>
               {card.tag}
             </span>
-            <span class="text-[10px] font-mono text-(--ink-secondary) opacity-0 group-hover:opacity-100 transition-opacity">
+            <span class="text-[10px] font-mono text-(--ink-secondary) opacity-0 group-hover:opacity-100 group-hover:translate-x-0.5 transition-all">
               &rarr;
             </span>
           </div>
-          <div class="text-xl sm:text-2xl font-extrabold text-(--ink-primary) tracking-tight font-mono tabular">
+          <div
+            class="text-xl sm:text-2xl font-extrabold text-(--ink-primary) tracking-tight font-mono tabular"
+            data-countup={card.countup ?? undefined}
+            data-prefix={card.countup ? card.prefix : undefined}
+            data-suffix={card.countup ? card.suffix : undefined}
+            data-decimals={card.countup ? card.decimals : undefined}
+          >
             {card.metric}
           </div>
           <div class="text-xs font-bold text-(--ink-primary) mt-0.5">
@@ -78,6 +121,24 @@ const proofCards = [
           <div class="text-[11px] text-(--ink-secondary) mt-1 leading-snug line-clamp-2">
             {card.context}
           </div>
+        </a>
+      ))}
+    </div>
+  </div>
+
+  <!-- Interactive Clickable Stack Telemetry Marquee (Pauses on Hover) -->
+  <div class="marquee-wrapper mt-6 pt-4 border-t border-(--border-subtle) overflow-hidden relative">
+    <div class="pointer-events-none absolute inset-y-0 left-0 w-16 z-10 bg-gradient-to-r from-(--bg-canvas) to-transparent"></div>
+    <div class="pointer-events-none absolute inset-y-0 right-0 w-16 z-10 bg-gradient-to-l from-(--bg-canvas) to-transparent"></div>
+    <div class="marquee-track gap-2.5 px-2">
+      {[...techTicker, ...techTicker].map((item) => (
+        <a
+          href={`/projects/?q=${encodeURIComponent(item.q)}`}
+          class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-(--bg-canvas) border border-(--border-subtle) hover:border-(--accent-signal) text-[11px] font-mono text-(--ink-secondary) hover:text-(--ink-primary) transition-colors whitespace-nowrap"
+          title={`Filter 37-repo Catalog by ${item.label}`}
+        >
+          <span class="w-1.5 h-1.5 rounded-full bg-(--accent-signal)/70"></span>
+          <span>{item.label}</span>
         </a>
       ))}
     </div>

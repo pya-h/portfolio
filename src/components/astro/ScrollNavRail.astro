@@ -1,0 +1,95 @@
+---
+interface SectionLink {
+  id: string;
+  code: string;
+  label: string;
+}
+
+interface Props {
+  sections: SectionLink[];
+}
+
+const { sections } = Astro.props;
+---
+
+<aside
+  class="hidden xl:flex fixed right-5 top-1/2 -translate-y-1/2 z-30 flex-col items-end gap-1.5 no-print"
+  aria-label="Page Section Progress Rail"
+  id="scroll-nav-rail"
+>
+  <div class="glass-panel rounded-2xl border border-(--border-subtle) p-2 flex flex-col gap-1 shadow-lg">
+    {sections.map((sec) => (
+      <a
+        href={`#${sec.id}`}
+        data-rail-target={sec.id}
+        class="rail-link group flex items-center justify-end gap-2 px-2 py-1.5 rounded-xl text-[10px] font-mono text-(--ink-secondary) hover:text-(--ink-primary) transition-all"
+        title={`Jump to ${sec.label}`}
+      >
+        <span class="opacity-0 max-w-0 overflow-hidden group-hover:opacity-100 group-hover:max-w-[96px] rail-label transition-all duration-200 whitespace-nowrap">
+          {sec.label}
+        </span>
+        <span class="text-[9px] opacity-60 group-hover:opacity-100 tabular">{sec.code}</span>
+        <span class="rail-dot w-2 h-2 rounded-full bg-(--border-strong) transition-all duration-200 group-hover:bg-(--accent-signal)"></span>
+      </a>
+    ))}
+  </div>
+</aside>
+
+<style>
+  .rail-link.is-active {
+    color: var(--ink-primary);
+    background-color: var(--accent-signal-dim);
+  }
+  .rail-link.is-active .rail-label {
+    opacity: 1;
+    max-width: 96px;
+    font-weight: 700;
+  }
+  .rail-link.is-active .rail-dot {
+    background-color: var(--accent-signal);
+    transform: scale(1.25);
+    box-shadow: 0 0 10px var(--accent-signal);
+  }
+</style>
+
+<script is:inline>
+  (function () {
+    function initScrollRail() {
+      var rail = document.getElementById('scroll-nav-rail');
+      if (!rail || !('IntersectionObserver' in window)) return;
+      var links = Array.from(rail.querySelectorAll('[data-rail-target]'));
+      if (links.length === 0) return;
+
+      var setActive = function (id) {
+        links.forEach(function (link) {
+          if (link.getAttribute('data-rail-target') === id) {
+            link.classList.add('is-active');
+          } else {
+            link.classList.remove('is-active');
+          }
+        });
+      };
+
+      var observer = new IntersectionObserver(
+        function (entries) {
+          entries.forEach(function (entry) {
+            if (entry.isIntersecting) {
+              setActive(entry.target.id);
+            }
+          });
+        },
+        { rootMargin: '-32% 0px -52% 0px', threshold: 0 }
+      );
+
+      links.forEach(function (link) {
+        var id = link.getAttribute('data-rail-target');
+        var sec = id ? document.getElementById(id) : null;
+        if (sec) observer.observe(sec);
+      });
+
+      setActive(links[0].getAttribute('data-rail-target'));
+    }
+
+    document.addEventListener('astro:page-load', initScrollRail);
+  })();
+</script>

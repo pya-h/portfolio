@@ -155,7 +155,7 @@ const currentTheme = laneThemes[lane.id] || laneThemes.protocols;
 
       <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
         {featuredProjects.map((project, idx) => (
-          <ProjectCard project={project} featuredWide={idx < 2} />
+          <ProjectCard project={project} featuredWide={idx < 2} staggerIndex={idx} />
         ))}
       </div>
     </section>
@@ -241,7 +241,7 @@ const currentTheme = laneThemes[lane.id] || laneThemes.protocols;
     )}
 
     <!-- Section 4: Catalog Action Close -->
-    <section class="bento-card p-8 sm:p-10 rounded-3xl text-center space-y-4 reveal-item">
+    <section class="bento-card border-beam-card p-8 sm:p-10 rounded-3xl text-center space-y-4 reveal-item">
       <h3 class="text-xl font-extrabold text-(--ink-primary)">
         Explore Every Repository in {lane.title}
       </h3>
@@ -251,7 +251,7 @@ const currentTheme = laneThemes[lane.id] || laneThemes.protocols;
       <div class="pt-2">
         <a
           href={`/projects/?lane=${lane.id}`}
-          class="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl text-xs font-mono font-bold bg-(--accent-signal-solid) text-white shadow-lg shadow-(--accent-signal-glow) hover:opacity-95 transition-opacity"
+          class="btn-sheen inline-flex items-center gap-2 px-5 py-2.5 rounded-xl text-xs font-mono font-bold bg-(--accent-signal-solid) text-white shadow-lg shadow-(--accent-signal-glow) hover:opacity-95 transition-opacity"
         >
           <span>Filter Catalog: {totalLaneProjects.length} {lane.title} Repos &rarr;</span>
         </a>

@@ -128,7 +128,7 @@ export default function CommandPalette({ items }: Props) {
           aria-label="Quick Navigation Command Palette"
         >
           <div
-            class="w-full max-w-xl rounded-2xl border border-(--border-strong) bg-(--bg-surface) shadow-2xl overflow-hidden"
+            class="w-full max-w-xl rounded-2xl border border-(--border-strong) bg-(--bg-surface) shadow-2xl overflow-hidden animate-modal-pop"
             onClick={(e) => e.stopPropagation()}
           >
             {/* Input Row */}

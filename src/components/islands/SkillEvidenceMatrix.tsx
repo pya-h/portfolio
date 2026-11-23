@@ -170,7 +170,10 @@ export default function SkillEvidenceMatrix({ skills, projects, experiences }: P
 
         {/* Sticky Live Evidence Inspector Panel */}
         {selectedSkill && (
-          <div class="lg:col-span-5 rounded-xl bg-(--bg-canvas) border border-(--accent-signal)/50 p-4 sm:p-5 lg:sticky lg:top-20 space-y-4">
+          <div
+            key={selectedSkill.id}
+            class="lg:col-span-5 rounded-xl bg-(--bg-canvas) border border-(--accent-signal)/50 p-4 sm:p-5 lg:sticky lg:top-20 space-y-4 animate-panel-enter shadow-lg"
+          >
             <div class="flex items-start justify-between gap-2 pb-3 border-b border-(--border-subtle)">
               <div>
                 <div class="text-[10px] font-mono uppercase tracking-wider text-(--accent-signal) font-bold">

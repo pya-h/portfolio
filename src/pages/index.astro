@@ -4,31 +4,46 @@ import Hero from '../components/astro/Hero.astro';
 import ProofStrip from '../components/astro/ProofStrip.astro';
 import ProjectCard from '../components/astro/ProjectCard.astro';
 import ExperienceList from '../components/astro/ExperienceList.astro';
+import ScrollNavRail from '../components/astro/ScrollNavRail.astro';
 import SkillEvidenceMatrix from '../components/islands/SkillEvidenceMatrix';
+import CopyEmailButton from '../components/islands/CopyEmailButton';
 import { getFeaturedProjects, skills, allProjects, experiences, focusLanes } from '../data/registry';
 
 const featuredProjects = getFeaturedProjects();
-const topFlagships = featuredProjects.slice(0, 2); // Pyron, DekantPM (wider Bento tiles)
+const topFlagships = featuredProjects.slice(0, 2); // Pyron, DekantPM (wider Bento hero tiles)
 const secondaryFlagships = featuredProjects.slice(2); // Vela, OnlinePricerBot, AccessMan
+
+const homeSections = [
+  { id: 'hero', code: '01', label: 'Signal Path' },
+  { id: 'proof', code: '02', label: 'Proof KPIs' },
+  { id: 'flagships', code: '03', label: 'Flagships' },
+  { id: 'lanes', code: '04', label: 'Focus Lanes' },
+  { id: 'skills', code: '05', label: 'Skills Graph' },
+  { id: 'experience', code: '06', label: 'Experience' },
+  { id: 'contact', code: '07', label: 'Contact' },
+];
 ---
 
 <BaseLayout
   title="Pedram Makanparast (PaYa) — Systems, Protocols & Backend Engineer"
   description="Independent developer portfolio of Pedram Makanparast (PaYa). High-throughput blockchain protocols (SVM/EVM), AMM math, compiler systems in Rust, and resilient backend services."
 >
-  <!-- 1. Asymmetric Bento Hero, Role Spotlight & Live Animated Signal Path -->
+  <!-- Floating Live Scroll Progress & Section Jump Rail (Desktop XL+) -->
+  <ScrollNavRail sections={homeSections} />
+
+  <!-- 1. Asymmetric Bento Hero, Interactive Wave Canvas, Role Spotlight & Live Signal Path -->
   <Hero />
 
-  <!-- 2. Clickable Proof Telemetry Strip -->
+  <!-- 2. Animated Count-Up Proof Telemetry Strip & Clickable Tech Marquee -->
   <ProofStrip />
 
   <!-- 3. Asymmetric Bento Flagship Showcase -->
-  <section class="py-14 sm:py-18 border-b border-(--border-subtle)" aria-label="Featured Systems Bento Showcase">
+  <section id="flagships" class="py-14 sm:py-18 border-b border-(--border-subtle) scroll-mt-16" aria-label="Featured Systems Bento Showcase">
     <div class="max-w-6xl mx-auto px-4 sm:px-6">
       <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-8 reveal-item">
         <div>
           <div class="text-[11px] font-mono uppercase tracking-wider text-(--accent-signal) font-bold mb-1">
-            Flagship Engineering Showcase
+            03 // Flagship Engineering Showcase
           </div>
           <h2 class="text-2xl sm:text-3xl font-extrabold text-(--ink-primary) tracking-tight">
             Featured Protocols, Compilers &amp; Production Backends
@@ -40,20 +55,20 @@ const secondaryFlagships = featuredProjects.slice(2); // Vela, OnlinePricerBot, 
 
         <a
           href="/projects/"
-          class="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl border border-(--border-strong) bg-(--bg-surface) text-xs font-mono font-semibold text-(--ink-primary) hover:border-(--accent-signal) transition-colors self-start sm:self-auto shrink-0"
+          class="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl border border-(--border-strong) bg-(--bg-surface) text-xs font-mono font-semibold text-(--ink-primary) hover:border-(--accent-signal) transition-all hover:-translate-y-0.5 self-start sm:self-auto shrink-0"
         >
           <span>Full 37-Repo Catalog</span>
           <span>&rarr;</span>
         </a>
       </div>
 
-      <!-- 12-Col Bento Grid -->
-      <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 reveal-item">
-        {topFlagships.map((project) => (
-          <ProjectCard project={project} featuredWide={true} />
+      <!-- 12-Col Staggered Bento Grid -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+        {topFlagships.map((project, idx) => (
+          <ProjectCard project={project} featuredWide={true} staggerIndex={idx} />
         ))}
-        {secondaryFlagships.map((project) => (
-          <ProjectCard project={project} featuredWide={false} />
+        {secondaryFlagships.map((project, idx) => (
+          <ProjectCard project={project} featuredWide={false} staggerIndex={idx + 2} />
         ))}
       </div>
 
@@ -69,7 +84,7 @@ const secondaryFlagships = featuredProjects.slice(2); // Vela, OnlinePricerBot, 
             Explore 37 Curated Repositories &amp; the 8-Repo Continuous AMM Research Cluster
           </h3>
           <p class="text-xs text-(--ink-secondary)">
-            Filter across Web3, Web2 Backends, and Systems/Compilers; switch between Grouped Directory and Matrix Table views; or inspect any repo inline.
+            Filter across Web3, Web2 Backends, and Systems/Compilers; switch between Bento Grid and Matrix Table views; or inspect any repo inline.
           </p>
         </div>
         <div class="flex flex-wrap gap-2.5 shrink-0">
@@ -81,7 +96,7 @@ const secondaryFlagships = featuredProjects.slice(2); // Vela, OnlinePricerBot, 
           </a>
           <a
             href="/projects/"
-            class="px-4 py-2 rounded-xl text-xs font-mono font-bold bg-(--accent-signal-solid) text-white hover:opacity-95 transition-opacity"
+            class="btn-sheen px-4 py-2 rounded-xl text-xs font-mono font-bold bg-(--accent-signal-solid) text-white hover:opacity-95 transition-opacity"
           >
             Open Catalog Explorer &rarr;
           </a>
@@ -91,12 +106,12 @@ const secondaryFlagships = featuredProjects.slice(2); // Vela, OnlinePricerBot, 
   </section>
 
   <!-- 4. Connected Role Lenses -->
-  <section class="py-14 sm:py-18 border-b border-(--border-subtle) bg-(--bg-surface)/60" aria-label="Specialized Engineering Lanes">
+  <section id="lanes" class="py-14 sm:py-18 border-b border-(--border-subtle) bg-(--bg-surface)/60 scroll-mt-16" aria-label="Specialized Engineering Lanes">
     <div class="max-w-6xl mx-auto px-4 sm:px-6">
       <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-8 reveal-item">
         <div>
           <div class="text-[11px] font-mono uppercase tracking-wider text-(--accent-systems) font-bold mb-1">
-            Role-Targeted Lenses
+            04 // Role-Targeted Lenses
           </div>
           <h2 class="text-2xl sm:text-3xl font-extrabold text-(--ink-primary) tracking-tight">
             Three Core Engineering Disciplines
@@ -107,14 +122,15 @@ const secondaryFlagships = featuredProjects.slice(2); // Vela, OnlinePricerBot, 
         </div>
       </div>
 
-      <div class="grid grid-cols-1 md:grid-cols-3 gap-5 reveal-item">
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-5">
         {focusLanes.map((lane, idx) => {
           const accents = ['var(--accent-signal)', 'var(--accent-systems)', 'var(--accent-status)'];
           const accent = accents[idx % accents.length];
           return (
             <a
               href={`/focus/${lane.slug}/`}
-              class="bento-card bento-card-interactive p-6 rounded-2xl flex flex-col justify-between text-decoration-none group relative overflow-hidden"
+              class="bento-card bento-card-interactive reveal-item p-6 rounded-2xl flex flex-col justify-between text-decoration-none group relative overflow-hidden"
+              style={`--stagger: ${idx};`}
             >
               <div class="absolute top-0 inset-x-0 h-0.5" style={`background-color: ${accent};`}></div>
               <div>
@@ -142,7 +158,7 @@ const secondaryFlagships = featuredProjects.slice(2); // Vela, OnlinePricerBot, 
   </section>
 
   <!-- 5. Unified Skills + Role Evidence Workbench -->
-  <section class="py-14 sm:py-18 border-b border-(--border-subtle)" aria-label="Skills & Verifiable Evidence Workbench">
+  <section id="skills" class="py-14 sm:py-18 border-b border-(--border-subtle) scroll-mt-16" aria-label="Skills & Verifiable Evidence Workbench">
     <div class="max-w-6xl mx-auto px-4 sm:px-6 reveal-item">
       <SkillEvidenceMatrix
         client:visible
@@ -154,12 +170,12 @@ const secondaryFlagships = featuredProjects.slice(2); // Vela, OnlinePricerBot, 
   </section>
 
   <!-- 6. Linked Career Experience Timeline -->
-  <section class="py-14 sm:py-18 border-b border-(--border-subtle) bg-(--bg-surface)/60" aria-label="Work Experience & Shipped Systems">
-    <div class="max-w-5xl mx-auto px-4 sm:px-6 reveal-item">
-      <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-8 pb-4 border-b border-(--border-subtle)">
+  <section id="experience" class="py-14 sm:py-18 border-b border-(--border-subtle) bg-(--bg-surface)/60 scroll-mt-16" aria-label="Work Experience & Shipped Systems">
+    <div class="max-w-5xl mx-auto px-4 sm:px-6">
+      <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-8 pb-4 border-b border-(--border-subtle) reveal-item">
         <div>
           <div class="text-[11px] font-mono uppercase tracking-wider text-(--accent-status) font-bold mb-1">
-            Career &amp; Ownership
+            06 // Career &amp; Ownership
           </div>
           <h2 class="text-2xl sm:text-3xl font-extrabold text-(--ink-primary) tracking-tight">
             Production History &amp; Linked Deliverables
@@ -175,9 +191,9 @@ const secondaryFlagships = featuredProjects.slice(2); // Vela, OnlinePricerBot, 
   </section>
 
   <!-- 7. High-Craft Contact Portal -->
-  <section class="py-16 sm:py-20 hero-ambient" aria-label="Contact and Availability">
+  <section id="contact" class="py-16 sm:py-20 hero-ambient scroll-mt-16" aria-label="Contact and Availability">
     <div class="max-w-4xl mx-auto px-4 sm:px-6 reveal-item">
-      <div class="bento-card rounded-3xl p-8 sm:p-12 text-center relative overflow-hidden">
+      <div class="bento-card border-beam-card rounded-3xl p-8 sm:p-12 text-center relative overflow-hidden">
         <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-(--accent-systems-dim) text-(--accent-systems) font-mono text-xs font-semibold mb-4 border border-(--accent-systems)/20">
           <span class="w-1.5 h-1.5 rounded-full bg-(--accent-systems) animate-pulse-subtle"></span>
           <span>Ready to Ship High-Impact Systems</span>
@@ -193,15 +209,16 @@ const secondaryFlagships = featuredProjects.slice(2); // Vela, OnlinePricerBot, 
         <div class="flex flex-wrap items-center justify-center gap-3">
           <a
             href="mailto:pedram.mpaya@gmail.com"
-            class="inline-flex items-center gap-2 px-5 py-3 rounded-xl text-xs font-mono font-bold bg-(--accent-signal-solid) text-white shadow-lg shadow-(--accent-signal-glow) hover:opacity-95 transition-all hover:-translate-y-0.5"
+            class="btn-sheen inline-flex items-center gap-2 px-5 py-2.5 rounded-xl text-xs font-mono font-bold bg-(--accent-signal-solid) text-white shadow-lg shadow-(--accent-signal-glow) hover:opacity-95 transition-all hover:-translate-y-0.5"
           >
             <span>Email: pedram.mpaya@gmail.com</span>
           </a>
+          <CopyEmailButton client:visible />
           <a
             href="https://www.linkedin.com/in/pedram-makanparast/"
             target="_blank"
             rel="noopener noreferrer"
-            class="inline-flex items-center gap-2 px-4 py-3 rounded-xl text-xs font-mono font-semibold border border-(--border-strong) bg-(--bg-canvas) text-(--ink-primary) hover:border-(--accent-signal) transition-colors"
+            class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs font-mono font-semibold border border-(--border-strong) bg-(--bg-canvas) text-(--ink-primary) hover:border-(--accent-signal) transition-colors"
           >
             <span>LinkedIn ↗</span>
           </a>
@@ -209,7 +226,7 @@ const secondaryFlagships = featuredProjects.slice(2); // Vela, OnlinePricerBot, 
             href="https://github.com/pya-h"
             target="_blank"
             rel="noopener noreferrer"
-            class="inline-flex items-center gap-2 px-4 py-3 rounded-xl text-xs font-mono font-semibold border border-(--border-strong) bg-(--bg-canvas) text-(--ink-primary) hover:border-(--accent-signal) transition-colors"
+            class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs font-mono font-semibold border border-(--border-strong) bg-(--bg-canvas) text-(--ink-primary) hover:border-(--accent-signal) transition-colors"
           >
             <span>GitHub (@pya-h) ↗</span>
           </a>

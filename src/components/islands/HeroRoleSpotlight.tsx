@@ -68,20 +68,15 @@ export default function HeroRoleSpotlight() {
   const active = LENSES.find((l) => l.id === selected) || LENSES[0];
 
   return (
-    <div class="bento-card rounded-2xl p-5 flex flex-col justify-between h-full relative overflow-hidden">
-      {/* Subtle top glow border line */}
-      <div
-        class="absolute top-0 inset-x-0 h-0.5 transition-colors duration-300"
-        style={{ backgroundColor: active.accent }}
-      ></div>
-
+    <div class="bento-card border-beam-card rounded-2xl p-5 flex flex-col justify-between h-full overflow-hidden">
       <div>
         <div class="flex items-center justify-between gap-2 mb-3">
-          <span class="text-[10px] font-mono uppercase tracking-wider text-(--ink-secondary)">
-            Role Fit Lens
+          <span class="text-[10px] font-mono uppercase tracking-wider text-(--ink-secondary) flex items-center gap-1.5">
+            <span class="w-1.5 h-1.5 rounded-full" style={{ backgroundColor: active.accent }}></span>
+            <span>Interactive Role Lens</span>
           </span>
           <span class="text-[10px] font-mono text-(--accent-systems)">
-            Switch Focus &rarr;
+            3-Sec Fit Scan
           </span>
         </div>
 
@@ -102,7 +97,7 @@ export default function HeroRoleSpotlight() {
                 onClick={() => setSelected(lens.id)}
                 class={`py-1.5 px-2 rounded-lg text-xs font-mono cursor-pointer transition-all ${
                   isSel
-                    ? 'bg-(--bg-surface) text-(--ink-primary) font-bold shadow-xs'
+                    ? 'bg-(--bg-surface) text-(--ink-primary) font-bold shadow-xs scale-[1.01]'
                     : 'text-(--ink-secondary) hover:text-(--ink-primary)'
                 }`}
               >
@@ -112,8 +107,8 @@ export default function HeroRoleSpotlight() {
           })}
         </div>
 
-        {/* Active Lens Details */}
-        <div class="space-y-3">
+        {/* Animated Active Lens Details */}
+        <div key={active.id} class="space-y-3 animate-panel-enter">
           <div>
             <h2 class="text-sm font-bold text-(--ink-primary)" style={{ color: active.accent }}>
               {active.title}
@@ -127,7 +122,7 @@ export default function HeroRoleSpotlight() {
             {active.metrics.map((m) => (
               <div
                 key={m.label}
-                class="p-2.5 rounded-lg bg-(--bg-canvas) border border-(--border-subtle)"
+                class="p-2.5 rounded-xl bg-(--bg-canvas) border border-(--border-subtle)"
               >
                 <div class="text-[10px] font-mono text-(--ink-secondary) uppercase truncate">
                   {m.label}
@@ -144,7 +139,7 @@ export default function HeroRoleSpotlight() {
               <a
                 key={tech}
                 href={`/projects/?q=${encodeURIComponent(tech)}`}
-                class="px-2 py-0.5 rounded text-[10px] font-mono bg-(--bg-surface-muted) text-(--ink-secondary) hover:text-(--ink-primary) border border-(--border-subtle) hover:border-(--accent-signal) transition-colors"
+                class="px-2 py-0.5 rounded-md text-[10px] font-mono bg-(--bg-surface-muted) text-(--ink-secondary) hover:text-(--ink-primary) border border-(--border-subtle) hover:border-(--accent-signal) transition-colors"
                 title={`Filter Catalog by ${tech}`}
               >
                 {tech}
@@ -158,15 +153,16 @@ export default function HeroRoleSpotlight() {
       <div class="pt-4 mt-4 border-t border-(--border-subtle) flex items-center justify-between gap-2 text-xs font-mono">
         <a
           href={active.flagshipHref}
-          class="text-(--accent-signal) font-semibold hover:underline"
+          class="text-(--accent-signal) font-semibold hover:underline inline-flex items-center gap-1"
         >
-          {active.flagshipTitle} &rarr;
+          <span>{active.flagshipTitle}</span>
+          <span>&rarr;</span>
         </a>
         <a
           href={active.laneHref}
-          class="px-2.5 py-1 rounded-lg bg-(--bg-surface-muted) hover:bg-(--border-subtle) text-(--ink-primary) text-[11px] transition-colors"
+          class="px-2.5 py-1 rounded-lg bg-(--bg-surface-muted) hover:bg-(--accent-signal-dim) hover:text-(--accent-signal) text-(--ink-primary) text-[11px] transition-colors"
         >
-          Open Lane
+          Enter Lane &rarr;
         </a>
       </div>
     </div>
