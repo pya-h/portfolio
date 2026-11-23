@@ -120,6 +120,34 @@ export const ProjectSchema = z.object({
 });
 export type Project = z.infer<typeof ProjectSchema>;
 
+export type PublicProject = Omit<
+  Project,
+  | 'primaryLane'
+  | 'secondaryLanes'
+  | 'ecosystem'
+  | 'devAreas'
+  | 'stage'
+  | 'scopeTier'
+  | 'account'
+  | 'signalLayers'
+  | 'evidenceTags'
+  | 'caseStudySlug'
+  | 'year'
+> & Partial<Pick<
+  Project,
+  | 'primaryLane'
+  | 'secondaryLanes'
+  | 'ecosystem'
+  | 'devAreas'
+  | 'stage'
+  | 'scopeTier'
+  | 'account'
+  | 'signalLayers'
+  | 'evidenceTags'
+  | 'caseStudySlug'
+  | 'year'
+>>;
+
 export const ClaimRecordSchema = z.object({
   id: z.string(),
   category: z.enum(['scale', 'performance', 'delivery', 'recognition']),

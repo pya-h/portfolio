@@ -7,32 +7,36 @@ const catalogCount = toPublicCatalog().length;
 ---
 
 <BaseLayout title="404 — Route Not Found" description="The requested route does not exist in this static portfolio." ogImage="/og/not-found.svg">
-  <div class="max-w-xl mx-auto px-4 py-24 text-center">
-    <div class="bento-card rounded-3xl p-8 sm:p-12">
-      <div class="inline-flex items-center justify-center w-14 h-14 rounded-2xl bg-(--accent-status-dim) text-(--accent-status) border border-(--accent-status)/30 font-mono font-extrabold text-base mb-6">
-        404
-      </div>
-      <h1 class="text-2xl sm:text-3xl font-extrabold tracking-tight text-(--ink-primary) mb-3 font-mono">
-        Signal Terminated // Route Not Found
-      </h1>
-      <p class="text-xs sm:text-sm text-(--ink-secondary) mb-8 max-w-md mx-auto leading-relaxed">
-        The requested route does not exist in this static build. Return to the Overview or browse the project Catalog.
-      </p>
-
-      <div class="flex flex-wrap items-center justify-center gap-3">
-        <a
-          href={withBase('/')}
-          class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs font-mono font-bold bg-(--accent-signal-solid) text-white hover:opacity-95 transition-opacity"
-        >
-          <span>Return to Overview</span>
-        </a>
-        <a
-          href={withBase('/projects/')}
-          class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs font-mono font-semibold border border-(--border-strong) bg-(--bg-canvas) text-(--ink-primary) hover:border-(--accent-signal) transition-colors"
-        >
-          <span>Explore Catalog ({catalogCount})</span>
-        </a>
+  <section class="atlas-hero missing-page">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6">
+      <div class="missing-page__grid">
+        <div>
+          <span class="atlas-kicker" style="color: var(--accent-status)">Signal interrupted · 404</span>
+          <h1 class="missing-page__title">This route went <span>off the map.</span></h1>
+          <p class="atlas-hero__lede">
+            The requested route does not exist in this static build. Return to the overview or continue into the project catalog.
+          </p>
+          <div class="atlas-hero__actions">
+            <a href={withBase('/')} class="atlas-action atlas-action--primary">Return to overview <span aria-hidden="true">↗</span></a>
+            <a href={withBase('/projects/')} class="atlas-action">Explore {catalogCount} projects <span aria-hidden="true">↗</span></a>
+          </div>
+          <nav class="missing-page__links" aria-label="More portfolio pages">
+            <a href={withBase('/about/')}>About <span aria-hidden="true">↗</span></a>
+            <a href={withBase('/focus/systems/')}>Systems lens <span aria-hidden="true">↗</span></a>
+          </nav>
+        </div>
+        <div class="missing-signal" aria-hidden="true">
+          <svg viewBox="0 0 520 380" fill="none">
+            <circle class="missing-signal__ring" cx="260" cy="190" r="143" />
+            <circle class="missing-signal__ring missing-signal__ring--inner" cx="260" cy="190" r="94" />
+            <path class="missing-signal__trace" d="M28 190H167L204 139L246 242L284 123L321 190H380" />
+            <path class="missing-signal__trace missing-signal__trace--broken" d="M380 190H492" />
+            <circle cx="28" cy="190" r="6" /><circle cx="492" cy="190" r="6" />
+            <text x="260" y="202" text-anchor="middle">404</text>
+          </svg>
+          <span>route / not found</span>
+        </div>
       </div>
     </div>
-  </div>
+  </section>
 </BaseLayout>

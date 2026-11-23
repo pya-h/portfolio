@@ -4,6 +4,7 @@ import type {
   EvidenceTag,
   MacroLane,
   Project,
+  PublicProject,
   ProjectStage,
   ScopeTier,
 } from './schema';
@@ -138,41 +139,52 @@ function matchesAny<T>(selected: T[], values: T[]): boolean {
 }
 
 export function filterProjects(
-  projects: Project[],
+  projects: PublicProject[],
   criteria: CatalogFilterCriteria,
-): Project[] {
+): PublicProject[] {
   const normalizedQuery = normalizeSearchString(criteria.query);
   const filtered = projects.filter((project) => {
+    const isNdaSummary = project.sourceVisibility === 'private-nda';
     if (normalizedQuery) {
       const corpus = [
         project.title,
         project.tagline,
         project.summary,
-        project.account,
-        project.stage,
-        project.scopeTier,
+        ...(isNdaSummary ? [] : [project.account, project.stage, project.scopeTier]),
         ...project.languages,
         ...project.stack,
-        ...project.devAreas,
-        ...project.signalLayers,
-        project.ownership,
+        ...(!isNdaSummary ? project.devAreas ?? [] : []),
+        ...(project.signalLayers ?? []),
       ].join(' ');
       if (!normalizeSearchString(corpus).includes(normalizedQuery)) return false;
     }
 
+    if (isNdaSummary) {
+      return criteria.ecosystem === 'all' &&
+        criteria.lane.length === 0 &&
+        criteria.devArea.length === 0 &&
+        criteria.scopeTier.length === 0 &&
+        criteria.account.length === 0 &&
+        criteria.evidence.length === 0 &&
+        criteria.language.length === 0 &&
+        criteria.stack.length === 0 &&
+        criteria.stage.length === 0;
+    }
+
     if (criteria.ecosystem !== 'all' && project.ecosystem !== criteria.ecosystem) return false;
-    if (!matchesAny(criteria.lane, [project.primaryLane, ...project.secondaryLanes])) return false;
-    if (!matchesAny(criteria.devArea, project.devAreas)) return false;
-    if (!matchesAny(criteria.scopeTier, [project.scopeTier])) return false;
-    if (!matchesAny(criteria.account, [project.account])) return false;
-    if (!matchesAny(criteria.evidence, project.evidenceTags)) return false;
+    if (!matchesAny(criteria.lane, [project.primaryLane, ...(project.secondaryLanes ?? [])].filter((value): value is MacroLane => Boolean(value)))) return false;
+    if (!matchesAny(criteria.devArea, project.devAreas ?? [])) return false;
+    if (!matchesAny(criteria.scopeTier, [project.scopeTier].filter((value): value is ScopeTier => Boolean(value)))) return false;
+    if (!matchesAny(criteria.account, [project.account].filter((value): value is Project['account'] => Boolean(value)))) return false;
+    if (!matchesAny(criteria.evidence, project.evidenceTags ?? [])) return false;
     if (!matchesAny(criteria.language.map((value) => value.toLowerCase()), project.languages.map((value) => value.toLowerCase()))) return false;
     if (!matchesAny(criteria.stack.map((value) => value.toLowerCase()), project.stack.map((value) => value.toLowerCase()))) return false;
-    if (!matchesAny(criteria.stage, [project.stage])) return false;
+    if (!matchesAny(criteria.stage, [project.stage].filter((value): value is ProjectStage => Boolean(value)))) return false;
     return true;
   });
 
   const scopeWeights: Record<ScopeTier, number> = { L4: 4, L3: 3, L2: 2, L1: 1 };
+  const scopeWeight = (project: PublicProject) => project.scopeTier ? scopeWeights[project.scopeTier] : 0;
   return filtered.sort((a, b) => {
     switch (criteria.sort) {
       case 'curated':
@@ -180,9 +192,9 @@ export function filterProjects(
         if (a.featured && b.featured) {
           return (a.featuredOrder ?? 99) - (b.featuredOrder ?? 99);
         }
-        return scopeWeights[b.scopeTier] - scopeWeights[a.scopeTier] || a.title.localeCompare(b.title);
+        return scopeWeight(b) - scopeWeight(a) || a.title.localeCompare(b.title);
       case 'scope-desc':
-        return scopeWeights[b.scopeTier] - scopeWeights[a.scopeTier] || a.title.localeCompare(b.title);
+        return scopeWeight(b) - scopeWeight(a) || a.title.localeCompare(b.title);
       case 'alpha-asc':
         return a.title.localeCompare(b.title);
     }

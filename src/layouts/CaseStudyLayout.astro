@@ -18,6 +18,7 @@ interface Props {
   teamContext?: string;
   slug: string;
   sourceVisibility?: SourceVisibility;
+  narrativeSections?: string[];
 }
 
 const {
@@ -33,9 +34,11 @@ const {
   teamContext,
   slug,
   sourceVisibility,
+  narrativeSections = [],
 } = Astro.props;
 const catalogCount = toPublicCatalog().length;
 const disclosurePending = sourceVisibility === 'private-nda';
+const pageDescriptor = disclosurePending ? 'Public Product Reference' : 'Engineering Case Study';
 
 const laneColors: Record<MacroLane, string> = {
   protocols: 'text-(--accent-signal) bg-(--accent-signal-dim) border-(--accent-signal)/30',
@@ -45,215 +48,341 @@ const laneColors: Record<MacroLane, string> = {
 ---
 
 <BaseLayout
-  title={`${title} — Architecture Case Study | Pedram Makanparast`}
-  description={`${title}: ${tagline}. Architectural analysis, technical decisions, and verification by Pedram Makanparast.`}
+  title={`${title} — ${pageDescriptor} | Pedram Makanparast`}
+  description={disclosurePending
+    ? `${title}: public product link; project details are pending owner review.`
+    : `${title}: ${tagline}. Architecture, technical decisions, verification, and project history.`}
   type="article"
   ogImage={`/og/project-${slug}.svg`}
 >
-  <article>
-    <!-- Hero Header Banner -->
-    <header class="hero-ambient pt-10 pb-10 border-b border-(--border-subtle)">
-      <div class="max-w-4xl mx-auto px-4 sm:px-6">
-        <!-- Breadcrumb -->
-        <nav class="flex items-center gap-2 text-xs font-mono text-(--ink-secondary) mb-6" aria-label="Breadcrumb">
-          <a href={withBase('/')} class="hover:text-(--ink-primary) transition-colors">Overview</a>
-          <span>/</span>
-          <a href={withBase('/projects/')} class="hover:text-(--ink-primary) transition-colors">Catalog</a>
-          <span>/</span>
+  <article class="case-study-page">
+    <header class="case-study-hero">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6">
+        <nav class="case-study-breadcrumb" aria-label="Breadcrumb">
+          <a href={withBase('/')}>Overview</a>
+          <span aria-hidden="true">/</span>
+          <a href={withBase('/projects/')}>Catalog</a>
           {!disclosurePending && <>
-            <a href={withBase(`/focus/${lane}/`)} class="hover:text-(--ink-primary) transition-colors capitalize">{lane}</a>
-            <span>/</span>
+            <span aria-hidden="true">/</span>
+            <a href={withBase(`/focus/${lane}/`)} class="capitalize">{lane}</a>
           </>}
+          <span aria-hidden="true">/</span>
           <span class="text-(--ink-primary) font-semibold">{title}</span>
         </nav>
 
-        <div class="flex flex-wrap items-center gap-2 mb-4">
-          {disclosurePending ? (
-            <span class="px-2.5 py-0.5 rounded-md text-xs font-mono text-(--accent-status) bg-(--accent-status-dim) border border-(--accent-status)/30">
-              NDA details pending owner review
-            </span>
-          ) : (
-            <>
-          <a
-            href={withBase(`/focus/${lane}/`)}
-            class={`px-2.5 py-0.5 rounded-md text-xs font-mono font-bold uppercase border hover:opacity-80 transition-opacity ${laneColors[lane]}`}
-          >
-            {lane}
-          </a>
-          <span class="px-2.5 py-0.5 rounded-md text-xs font-mono text-(--ink-secondary) bg-(--bg-surface) border border-(--border-subtle)">
-            Scope: {scopeTier}
-          </span>
-            </>
-          )}
-        </div>
+        <div class="case-study-hero__grid">
+          <div class="min-w-0">
+            <span class="atlas-kicker">{pageDescriptor}</span>
+            <h1 class="case-study-hero__title page-transition-title">{title}</h1>
+            <p class="case-study-hero__tagline">{tagline}</p>
 
-        <h1 class="text-3xl sm:text-5xl font-extrabold text-(--ink-primary) tracking-tight mb-3">
-          {title}
-        </h1>
-        <p class="text-base sm:text-lg text-gradient-signal font-mono font-semibold leading-relaxed mb-6">
-          {tagline}
-        </p>
+            <div class="flex flex-wrap items-center gap-2 mt-6">
+              {disclosurePending ? (
+                <span class="px-3 py-1 rounded-full text-[11px] font-mono text-(--accent-status) bg-(--accent-status-dim) border border-(--accent-status)/30">
+                  Further details pending review
+                </span>
+              ) : (
+                <>
+                  <a href={withBase(`/focus/${lane}/`)} class={`px-3 py-1 rounded-full text-[11px] font-mono font-bold uppercase border ${laneColors[lane]}`}>
+                    {lane}
+                  </a>
+                  <span class="px-3 py-1 rounded-full text-[11px] font-mono text-(--ink-secondary) bg-(--bg-surface) border border-(--border-subtle)">
+                    Scope {scopeTier}
+                  </span>
+                </>
+              )}
+            </div>
 
-        <!-- Reviewed public evidence row -->
-        {featuredMetrics.length > 0 && (
-          <div class="grid grid-cols-2 sm:grid-cols-3 gap-3 mb-6">
-            {featuredMetrics.map((m) => (
-              <div class="bento-card p-3.5 rounded-xl">
-                <div class="text-[10px] font-mono text-(--ink-secondary) uppercase tracking-wider">{m.label}</div>
-                <div class="text-lg sm:text-2xl font-extrabold font-mono text-(--ink-primary) mt-0.5 tabular">
-                  {m.value}
+            {featuredMetrics.length > 0 && (
+              <div class="atlas-stat-row mt-7 max-w-3xl">
+                {featuredMetrics.map((metric) => (
+                  <div class="atlas-stat">
+                    <span class="atlas-stat__value">{metric.value}</span>
+                    <span class="atlas-stat__label">{metric.label}</span>
+                  </div>
+                ))}
+              </div>
+            )}
+          </div>
+
+          <aside class="case-study-brief">
+            <div class="case-study-brief__label">Project signals</div>
+            {ownership && <p><strong>Role</strong><span>{ownership}</span></p>}
+            {teamContext && <p><strong>Team</strong><span>{teamContext}</span></p>}
+            {!ownership && !teamContext && <p><strong>Record</strong><span>{disclosurePending ? 'Public product link only' : 'Public repository and project notes'}</span></p>}
+
+            {technologies.length > 0 && (
+              <div class="case-study-brief__stack">
+                <div class="case-study-brief__label">Technology map</div>
+                <div class="flex flex-wrap gap-1.5">
+                  {technologies.map((technology) => (
+                    <a href={withBase(`/projects/?q=${encodeURIComponent(technology.split(' ')[0])}`)} class="case-study-tech">
+                      {technology}
+                    </a>
+                  ))}
                 </div>
               </div>
-            ))}
-          </div>
-        )}
-
-        {(ownership || teamContext) && (
-          <div class="bento-card mb-6 text-xs font-mono text-(--ink-secondary) p-3.5 rounded-xl flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-            {ownership && <div><strong class="text-(--ink-primary)">Role:</strong> {ownership}</div>}
-            {teamContext && <div><strong class="text-(--ink-primary)">Team:</strong> {teamContext}</div>}
-          </div>
-        )}
-
-        <!-- Clickable Stack Pills & Primary Links -->
-        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pt-4 border-t border-(--border-subtle)">
-          <div class="flex flex-wrap gap-1.5">
-            {technologies.map((t) => (
-              <a
-                href={withBase(`/projects/?q=${encodeURIComponent(t.split(' ')[0])}`)}
-                class="px-2.5 py-1 text-xs font-mono rounded-lg bg-(--bg-surface) text-(--ink-secondary) hover:text-(--ink-primary) border border-(--border-subtle) hover:border-(--accent-signal) transition-colors"
-                title={`Filter Catalog by ${t}`}
-              >
-                {t}
-              </a>
-            ))}
-          </div>
-
-          <div class="flex items-center gap-2.5 text-xs font-mono shrink-0">
-            {liveUrl && (
-              <a
-                href={liveUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-(--accent-signal-solid) text-white font-bold hover:opacity-95 transition-opacity"
-              >
-                <span>Live Product</span>
-                <span>↗</span>
-              </a>
             )}
-            {sourceUrl ? (
-              <a
-                href={sourceUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl border border-(--border-strong) bg-(--bg-surface) text-(--ink-primary) hover:border-(--accent-signal) transition-colors"
-              >
-                <span>GitHub Repo</span>
-                <span>↗</span>
-              </a>
-            ) : (
-              <span class="text-(--accent-status) px-3 py-1.5 rounded-xl bg-(--accent-status-dim) border border-(--accent-status)/30">
-                Source Under NDA
-              </span>
-            )}
-          </div>
+
+            <div class="case-study-brief__links">
+              {liveUrl && (
+                <a href={liveUrl} target="_blank" rel="noopener noreferrer" class="atlas-action atlas-action--primary">
+                  Public product <span aria-hidden="true">↗</span>
+                </a>
+              )}
+              {sourceUrl ? (
+                <a href={sourceUrl} target="_blank" rel="noopener noreferrer" class="atlas-action">
+                  Source repository <span aria-hidden="true">↗</span>
+                </a>
+              ) : !liveUrl ? (
+                <span class="text-xs font-mono text-(--accent-status)">Source under NDA</span>
+              ) : null}
+            </div>
+          </aside>
         </div>
       </div>
     </header>
 
-    <div class="max-w-4xl mx-auto px-4 sm:px-6 py-8 sm:py-12">
-      <!-- Sticky 9-Part Section Jump Bar with Progress -->
-      <CaseStudyNav />
-
-      <!-- Main MDX Case Study Content -->
-      <div class="case-study-content space-y-8 text-sm sm:text-base leading-relaxed text-(--ink-primary)">
-        <slot />
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 py-8 sm:py-12">
+      <div class="case-study-layout">
+        <CaseStudyNav narrativeSections={narrativeSections} />
+        <div class="case-study-content space-y-8 text-sm sm:text-base leading-relaxed text-(--ink-primary)">
+          <slot />
+        </div>
       </div>
 
-      <!-- Case Study Footer Navigation -->
-      <footer class="mt-16 pt-8 border-t border-(--border-subtle) flex flex-col sm:flex-row items-center justify-between gap-4 font-mono text-xs">
-        <a
-          href={withBase('/projects/')}
-          class="inline-flex items-center gap-2 px-4 py-2 rounded-xl border border-(--border-strong) bg-(--bg-surface) text-(--ink-primary) hover:border-(--accent-signal) transition-colors font-semibold"
-        >
-          <span>&larr; Return to {catalogCount}-Project Catalog</span>
+      <footer class="case-study-footer mt-16 pt-7 border-t border-(--border-subtle)">
+        <a href={withBase('/projects/')} class="atlas-action">
+          <span aria-hidden="true">←</span> Return to {catalogCount}-project catalog
         </a>
-
-        {!disclosurePending && <a
-          href={withBase(`/focus/${lane}/`)}
-          class="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-(--accent-signal-dim) text-(--accent-signal) hover:underline font-semibold"
-        >
-          <span>More Systems in {lane} Lane &rarr;</span>
-        </a>}
+        {!disclosurePending && (
+          <a href={withBase(`/focus/${lane}/`)} class="atlas-action">
+            More in {lane} <span aria-hidden="true">→</span>
+          </a>
+        )}
       </footer>
     </div>
   </article>
 </BaseLayout>
 
 <style is:global>
-  .case-study-content h2 {
-    font-size: 1.5rem;
-    font-weight: 800;
-    letter-spacing: -0.025em;
-    color: var(--ink-primary);
-    margin-top: 2.75rem;
-    margin-bottom: 1rem;
-    padding-bottom: 0.6rem;
+  .case-study-hero {
+    position: relative;
+    overflow: hidden;
+    padding: clamp(2rem, 6vw, 5rem) 0 clamp(2.5rem, 6vw, 5rem);
     border-bottom: 1px solid var(--border-subtle);
-    scroll-margin-top: 8.5rem;
+    background:
+      radial-gradient(ellipse at 92% 10%, var(--hero-aura-2), transparent 42%),
+      radial-gradient(ellipse at 6% 60%, var(--hero-aura-1), transparent 42%),
+      var(--bg-canvas);
   }
-  .case-study-content h3 {
-    font-size: 1.125rem;
-    font-weight: 700;
-    color: var(--accent-signal);
-    margin-top: 1.75rem;
-    margin-bottom: 0.5rem;
-    scroll-margin-top: 8.5rem;
-  }
-  .case-study-content p {
+
+  .case-study-breadcrumb {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.55rem;
+    margin-bottom: clamp(2rem, 5vw, 4rem);
     color: var(--ink-secondary);
-    line-height: 1.75;
-    margin-bottom: 1rem;
+    font: 0.65rem/1.5 var(--font-mono);
   }
+
+  .case-study-breadcrumb a {
+    color: inherit;
+    text-decoration: none;
+  }
+
+  .case-study-breadcrumb a:hover {
+    color: var(--accent-signal);
+  }
+
+  .case-study-hero__grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1.35fr) minmax(16rem, 0.65fr);
+    align-items: end;
+    gap: clamp(2rem, 6vw, 6rem);
+  }
+
+  .case-study-hero__title {
+    max-width: 15ch;
+    margin: 1rem 0 0.8rem;
+    color: var(--ink-primary);
+    font: 700 clamp(2.8rem, 6vw, 5.8rem)/0.98 var(--font-display);
+    letter-spacing: -0.07em;
+    text-wrap: balance;
+  }
+
+  .case-study-hero__tagline {
+    max-width: 62ch;
+    margin: 0;
+    color: var(--ink-secondary);
+    font-size: clamp(1rem, 1.8vw, 1.25rem);
+    line-height: 1.6;
+  }
+
+  .case-study-brief {
+    padding: 1.25rem;
+    border: 1px solid var(--border-strong);
+    border-radius: 0.9rem;
+    background: color-mix(in srgb, var(--bg-surface) 82%, transparent);
+    backdrop-filter: blur(10px);
+  }
+
+  .case-study-brief__label {
+    margin-bottom: 0.8rem;
+    color: var(--ink-secondary);
+    font: 700 0.6rem/1.3 var(--font-mono);
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+  }
+
+  .case-study-brief > p {
+    display: grid;
+    grid-template-columns: 3rem minmax(0, 1fr);
+    gap: 0.7rem;
+    margin: 0.65rem 0;
+    font-size: 0.75rem;
+    line-height: 1.5;
+  }
+
+  .case-study-brief > p strong {
+    color: var(--ink-primary);
+  }
+
+  .case-study-brief > p span {
+    color: var(--ink-secondary);
+  }
+
+  .case-study-brief__stack {
+    margin-top: 1rem;
+    padding-top: 1rem;
+    border-top: 1px solid var(--border-subtle);
+  }
+
+  .case-study-tech {
+    display: inline-flex;
+    padding: 0.28rem 0.5rem;
+    border: 1px solid var(--border-subtle);
+    border-radius: 999px;
+    color: var(--ink-secondary);
+    background: var(--bg-canvas);
+    font: 0.58rem/1.3 var(--font-mono);
+    text-decoration: none;
+  }
+
+  .case-study-tech:hover {
+    color: var(--accent-signal);
+    border-color: var(--accent-signal);
+  }
+
+  .case-study-brief__links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    margin-top: 1rem;
+    padding-top: 1rem;
+    border-top: 1px solid var(--border-subtle);
+  }
+
+  .case-study-brief__links .atlas-action {
+    min-height: 2.4rem;
+    padding: 0.55rem 0.7rem;
+    font-size: 0.6rem;
+  }
+
+  .case-study-content h2 {
+    margin: 3rem 0 1rem;
+    padding-bottom: 0.7rem;
+    border-bottom: 1px solid var(--border-subtle);
+    color: var(--ink-primary);
+    font-size: clamp(1.35rem, 2.4vw, 1.75rem);
+    font-weight: 800;
+    letter-spacing: -0.035em;
+    scroll-margin-top: 5.5rem;
+  }
+
+  .case-study-content > h2:first-child {
+    margin-top: 0.25rem;
+  }
+
+  .case-study-content h3 {
+    margin: 1.8rem 0 0.5rem;
+    color: var(--accent-signal);
+    font-size: 1.1rem;
+    font-weight: 700;
+    scroll-margin-top: 5.5rem;
+  }
+
+  .case-study-content p {
+    margin-bottom: 1rem;
+    color: var(--ink-secondary);
+    line-height: 1.8;
+  }
+
   .case-study-content strong {
     color: var(--ink-primary);
   }
+
   .case-study-content ul {
-    list-style-type: disc;
-    padding-left: 1.5rem;
     margin-bottom: 1rem;
+    padding-left: 1.5rem;
     color: var(--ink-secondary);
+    list-style: disc;
   }
+
   .case-study-content li {
     margin-bottom: 0.5rem;
-    line-height: 1.65;
+    line-height: 1.7;
   }
+
   .case-study-content pre {
-    border-radius: 0.75rem;
-    padding: 1.15rem;
-    background-color: var(--bg-surface);
-    border: 1px solid var(--border-subtle);
-    margin: 1.5rem 0;
     overflow-x: auto;
+    margin: 1.5rem 0;
+    padding: 1.15rem;
+    border: 1px solid var(--border-subtle);
+    border-radius: 0.75rem;
+    background: var(--bg-surface);
     font-size: 0.825rem;
   }
+
   .case-study-content code {
-    font-size: 0.85em;
     color: var(--accent-systems);
+    font-size: 0.85em;
   }
+
   .case-study-content pre code {
     color: var(--ink-primary);
   }
+
   .case-study-content a {
     color: var(--accent-signal);
     text-decoration: underline;
     text-underline-offset: 3px;
   }
+
   .case-study-content blockquote {
-    border-left: 3px solid var(--accent-signal);
-    padding-left: 1rem;
     margin: 1.5rem 0;
+    padding-left: 1rem;
+    border-left: 3px solid var(--accent-signal);
     color: var(--ink-primary);
     font-style: italic;
+  }
+
+  .case-study-footer {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 0.75rem;
+  }
+
+  @media (max-width: 1023px) {
+    .case-study-hero__grid {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 1.75rem;
+    }
+
+    .case-study-brief {
+      max-width: 40rem;
+    }
   }
 </style>

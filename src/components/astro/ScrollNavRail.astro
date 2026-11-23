@@ -12,82 +12,63 @@ interface Props {
 const { sections } = Astro.props;
 ---
 
-<aside
-  class="hidden xl:flex fixed right-5 top-1/2 -translate-y-1/2 z-30 flex-col items-end gap-1.5 no-print"
-  aria-label="Page Section Progress Rail"
-  id="scroll-nav-rail"
->
-  <div class="glass-panel rounded-2xl border border-(--border-subtle) p-2 flex flex-col gap-1 shadow-lg">
-    {sections.map((sec) => (
-      <a
-        href={`#${sec.id}`}
-        data-rail-target={sec.id}
-        class="rail-link group flex items-center justify-end gap-2 px-2 py-1.5 rounded-xl text-[10px] font-mono text-(--ink-secondary) hover:text-(--ink-primary) transition-all"
-        title={`Jump to ${sec.label}`}
-      >
-        <span class="opacity-0 max-w-0 overflow-hidden group-hover:opacity-100 group-hover:max-w-[96px] rail-label transition-all duration-200 whitespace-nowrap">
-          {sec.label}
-        </span>
-        <span class="text-[9px] opacity-60 group-hover:opacity-100 tabular">{sec.code}</span>
-        <span class="rail-dot w-2 h-2 rounded-full bg-(--border-strong) transition-all duration-200 group-hover:bg-(--accent-signal)"></span>
+<aside class="scroll-nav-rail no-print" aria-label="Page sections" id="scroll-nav-rail">
+  <div class="scroll-nav-rail__track">
+    {sections.map((section) => (
+      <a href={`#${section.id}`} data-rail-target={section.id} aria-label={`Jump to ${section.label}`} title={section.label} class="rail-link">
+        <span class="rail-label">{section.label}</span>
+        <span class="rail-code" aria-hidden="true">{section.code}</span>
+        <span class="rail-dot" aria-hidden="true"></span>
       </a>
     ))}
   </div>
 </aside>
 
-<style>
-  .rail-link.is-active {
-    color: var(--ink-primary);
-    background-color: var(--accent-signal-dim);
-  }
-  .rail-link.is-active .rail-label {
-    opacity: 1;
-    max-width: 96px;
-    font-weight: 700;
-  }
-  .rail-link.is-active .rail-dot {
-    background-color: var(--accent-signal);
-    transform: scale(1.25);
-    box-shadow: 0 0 10px var(--accent-signal);
-  }
-</style>
-
 <script is:inline>
   (function () {
     function initScrollRail() {
+      if (window.__payaRailCleanup) window.__payaRailCleanup();
       var rail = document.getElementById('scroll-nav-rail');
-      if (!rail || !('IntersectionObserver' in window)) return;
-      var links = Array.from(rail.querySelectorAll('[data-rail-target]'));
-      if (links.length === 0) return;
+      if (!rail) return;
 
+      var links = Array.from(rail.querySelectorAll('[data-rail-target]'));
+      var sections = links
+        .map(function (link) {
+          var id = link.getAttribute('data-rail-target');
+          return id ? document.getElementById(id) : null;
+        })
+        .filter(Boolean);
+      if (!sections.length) return;
+
+      var frame = 0;
       var setActive = function (id) {
         links.forEach(function (link) {
-          if (link.getAttribute('data-rail-target') === id) {
-            link.classList.add('is-active');
-          } else {
-            link.classList.remove('is-active');
-          }
+          var active = link.getAttribute('data-rail-target') === id;
+          link.classList.toggle('is-active', active);
+          if (active) link.setAttribute('aria-current', 'location');
+          else link.removeAttribute('aria-current');
         });
       };
-
-      var observer = new IntersectionObserver(
-        function (entries) {
-          entries.forEach(function (entry) {
-            if (entry.isIntersecting) {
-              setActive(entry.target.id);
-            }
-          });
-        },
-        { rootMargin: '-32% 0px -52% 0px', threshold: 0 }
-      );
-
-      links.forEach(function (link) {
-        var id = link.getAttribute('data-rail-target');
-        var sec = id ? document.getElementById(id) : null;
-        if (sec) observer.observe(sec);
-      });
-
-      setActive(links[0].getAttribute('data-rail-target'));
+      var updateActive = function () {
+        frame = 0;
+        var marker = window.innerHeight * 0.38;
+        var activeSection = sections[0];
+        sections.forEach(function (section) {
+          if (section.getBoundingClientRect().top <= marker) activeSection = section;
+        });
+        setActive(activeSection.id);
+      };
+      var scheduleUpdate = function () {
+        if (!frame) frame = window.requestAnimationFrame(updateActive);
+      };
+      window.addEventListener('scroll', scheduleUpdate, { passive: true });
+      window.addEventListener('resize', scheduleUpdate, { passive: true });
+      window.__payaRailCleanup = function () {
+        window.removeEventListener('scroll', scheduleUpdate);
+        window.removeEventListener('resize', scheduleUpdate);
+        if (frame) window.cancelAnimationFrame(frame);
+      };
+      updateActive();
     }
 
     document.addEventListener('astro:page-load', initScrollRail);

@@ -4,6 +4,9 @@ tagline: "Go authorization service and Preact/Vite administration client"
 projectId: "accessman"
 lane: "backend"
 scopeTier: "L3"
+narrativeSections:
+  - story
+  - challenges
 technologies:
   - "Go"
   - "TypeScript"
@@ -29,9 +32,67 @@ The public project is linked from the `pya-h` account. Review the repository and
 
 <ArchitectureFigure diagram="accessman" caption="A Go policy service connects application authorization requests with an administration client." />
 
+<h2 id="story">The development story</h2>
+
+The repository grew from a small authorization service into a connected service-and-operator workflow. Its commit sequence shows the service contract and token lifecycle taking shape first, followed by the administration interface, import flow, and end-to-end checks.
+
+<div class="story-timeline">
+  <article class="story-stage">
+    <span class="story-stage__node">01</span>
+    <div class="story-stage__content">
+      <h3>Lay down the service boundary</h3>
+      <p>The first implementation established structured configuration and security guards, then added token verification, metadata updates, and app registration. The aim was to give clients one place to ask for authorization and operators a controlled service surface. <a href="https://github.com/pya-h/accessman/commit/7eacfe9" target="_blank" rel="noopener noreferrer">Service foundation ↗</a></p>
+    </div>
+  </article>
+  <article class="story-stage">
+    <span class="story-stage__node">02</span>
+    <div class="story-stage__content">
+      <h3>Make token operations usable</h3>
+      <p>After verification came user and app imports, token issuance, revocation, and reissue. Admin endpoints and tests turned those lifecycle operations into something an operator could manage. <a href="https://github.com/pya-h/accessman/commit/ce13bf8" target="_blank" rel="noopener noreferrer">Import and reissue flow ↗</a></p>
+    </div>
+  </article>
+  <article class="story-stage">
+    <span class="story-stage__node">03</span>
+    <div class="story-stage__content">
+      <h3>Bring the operator interface alongside the API</h3>
+      <p>The Preact panel arrived in stages: shared API and authentication behavior, token management, app management, and bulk import. The panel was then wired to the backend and expanded with search, metadata inspection, and format guidance. <a href="https://github.com/pya-h/accessman/commit/4909fc9" target="_blank" rel="noopener noreferrer">Panel search and metadata work ↗</a></p>
+    </div>
+  </article>
+  <article class="story-stage">
+    <span class="story-stage__node">04</span>
+    <div class="story-stage__content">
+      <h3>Close the workflow with full-stack checks</h3>
+      <p>Once service and panel flows met, end-to-end coverage exercised login, routing, import, token, app, and settings behavior. Later changes tightened responsiveness, parsing, and feedback at the edges. <a href="https://github.com/pya-h/accessman/commit/8ae2326" target="_blank" rel="noopener noreferrer">Full-stack browser checks ↗</a></p>
+    </div>
+  </article>
+</div>
+
 <h2 id="decisions">5. Technical Decisions &amp; Tradeoffs</h2>
 
 The project separates authorization service logic from its administration interface. That gives application integrations and operators distinct surfaces while keeping policy decisions in the service.
+
+<h2 id="challenges">Challenges &amp; how I solved them</h2>
+
+<div class="challenge-grid">
+  <article class="challenge-card">
+    <span class="challenge-card__label">Token lifecycle</span>
+    <h3>Reissuing a token after revocation</h3>
+    <p>A revoked token could prevent a user from receiving a replacement for the same app. Removing revoked records to make issuance work also blurred the distinction between an old credential and its replacement.</p>
+    <p class="challenge-card__solution"><strong>How I Solved It</strong><br />The service was changed to retain revoked-token state, and a reissue path now revokes the prior token before creating its replacement. That keeps the lifecycle explicit while allowing the user to continue. <a href="https://github.com/pya-h/accessman/commit/e9f570d" target="_blank" rel="noopener noreferrer">Token-state refactor ↗</a></p>
+  </article>
+  <article class="challenge-card">
+    <span class="challenge-card__label">Bulk import correctness</span>
+    <h3>Keep scoped reissues and quoted CSV intact</h3>
+    <p>Single-app reissue requests needed the app context on each item, and CSV values containing escaped quotes could be split incorrectly during import.</p>
+    <p class="challenge-card__solution"><strong>How I Solved It</strong><br />The panel now supplies the app name for single-app requests, parses escaped CSV quotes, and catches clipboard failures instead of breaking the format helper. <a href="https://github.com/pya-h/accessman/commit/50d5b7b" target="_blank" rel="noopener noreferrer">Import edge-case fixes ↗</a></p>
+  </article>
+  <article class="challenge-card">
+    <span class="challenge-card__label">Session behavior</span>
+    <h3>End stale sessions on authorization failure</h3>
+    <p>The panel could remain in a logged-in state after an API response indicated the session was no longer authorized.</p>
+    <p class="challenge-card__solution"><strong>How I Solved It</strong><br />The API client and authentication context were updated to clear the session on a 401 response, with the affected import and token screens adjusted to handle that path. <a href="https://github.com/pya-h/accessman/commit/703d9f8" target="_blank" rel="noopener noreferrer">401 handling fix ↗</a></p>
+  </article>
+</div>
 
 <h2 id="verification">6. Verification &amp; Security</h2>
 

@@ -2,7 +2,6 @@
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import CatalogExplorer from '../../components/islands/CatalogExplorer';
 import { toPublicCatalog } from '../../data/registry';
-import { withBase } from '../../utils/paths';
 
 const catalog = toPublicCatalog();
 const protocolCount = catalog.filter((project) => project.primaryLane === 'protocols').length;
@@ -15,69 +14,44 @@ const systemsCount = catalog.filter((project) => project.primaryLane === 'system
   description={`Curated catalog of ${catalog.length} software engineering projects across pya-h, pydea-rs, and commercial systems.`}
   ogImage="/og/catalog.svg"
 >
-  <div class="hero-ambient py-10 sm:py-14 border-b border-(--border-subtle)">
-    <div class="max-w-6xl mx-auto px-4 sm:px-6">
-      <div class="max-w-3xl">
-        <div class="flex items-center gap-2 mb-3">
-          <span class="inline-block w-2 h-2 rounded-full bg-(--accent-signal)"></span>
-          <span class="text-xs font-mono font-bold uppercase tracking-wider text-(--accent-signal)">
-            Multi-Account Provenance &amp; System Directory
-          </span>
+  <header class="atlas-hero catalog-hero">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6">
+      <div class="atlas-hero__grid catalog-hero__grid">
+        <div class="min-w-0">
+          <span class="atlas-kicker">Multi-account provenance · system directory</span>
+          <h1 class="atlas-hero__title catalog-hero__title">Verifiable systems <span class="title-accent">catalog.</span></h1>
+          <p class="atlas-hero__lede">
+            {catalog.length} curated projects and production architectures spanning{' '}
+            <a href="https://github.com/pya-h" target="_blank" rel="noopener noreferrer">github.com/pya-h</a>,{' '}
+            <a href="https://github.com/pydea-rs" target="_blank" rel="noopener noreferrer">github.com/pydea-rs</a>,{' '}
+            <a href="https://github.com/pa-ya" target="_blank" rel="noopener noreferrer">github.com/pa-ya</a>, and commercial systems. Filter by language, scope tier, proof, or inspect a project dossier inline.
+          </p>
         </div>
-        <h1 class="text-3xl sm:text-4xl lg:text-5xl font-extrabold text-(--ink-primary) tracking-tight mb-3">
-          Verifiable Systems <span class="text-gradient-signal">Catalog</span>
-        </h1>
-        <p class="text-sm sm:text-base text-(--ink-secondary) leading-relaxed">
-          {catalog.length} curated projects and production architectures spanning{' '}
-          <a href="https://github.com/pya-h" target="_blank" rel="noopener noreferrer" class="text-(--ink-primary) underline decoration-(--accent-signal)">github.com/pya-h</a>,{' '}
-          <a href="https://github.com/pydea-rs" target="_blank" rel="noopener noreferrer" class="text-(--ink-primary) underline decoration-(--accent-systems)">github.com/pydea-rs</a>,{' '}
-          <a href="https://github.com/pa-ya" target="_blank" rel="noopener noreferrer" class="text-(--ink-primary) underline decoration-(--accent-violet)">github.com/pa-ya</a>, and commercial systems. Filter by language, scope tier, proof, or inspect any project dossier inline.
-        </p>
+        <div class="catalog-signal" aria-hidden="true">
+          <div class="catalog-signal__orbit catalog-signal__orbit--one"></div>
+          <div class="catalog-signal__orbit catalog-signal__orbit--two"></div>
+          <div class="catalog-signal__core"><span>{catalog.length}</span><small>records</small></div>
+          <span class="catalog-signal__node catalog-signal__node--one">Protocols</span>
+          <span class="catalog-signal__node catalog-signal__node--two">Backend</span>
+          <span class="catalog-signal__node catalog-signal__node--three">Systems</span>
+          <span class="catalog-signal__node catalog-signal__node--four">Public links</span>
+        </div>
       </div>
 
-      <!-- Interactive Quick Stats Summary Bar -->
-      <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 mt-8 pt-6 border-t border-(--border-subtle)">
-        <div class="bento-card p-3.5 rounded-xl">
-          <div class="text-[10px] font-mono text-(--ink-secondary) uppercase">Curated Projects</div>
-          <div class="text-2xl font-extrabold font-mono text-(--ink-primary) tabular mt-0.5">{catalog.length}</div>
-        </div>
-        <div class="bento-card p-3.5 rounded-xl">
-          <div class="text-[10px] font-mono text-(--ink-secondary) uppercase">Protocols</div>
-          <div class="text-2xl font-extrabold font-mono text-(--accent-signal) tabular mt-0.5">{protocolCount}</div>
-        </div>
-        <div class="bento-card p-3.5 rounded-xl">
-          <div class="text-[10px] font-mono text-(--ink-secondary) uppercase">Backend &amp; data</div>
-          <div class="text-2xl font-extrabold font-mono text-(--accent-systems) tabular mt-0.5">{backendCount}</div>
-        </div>
-        <div class="bento-card p-3.5 rounded-xl">
-          <div class="text-[10px] font-mono text-(--ink-secondary) uppercase">Systems &amp; tools</div>
-          <div class="text-2xl font-extrabold font-mono text-(--accent-status) tabular mt-0.5">{systemsCount}</div>
-        </div>
+      <div class="catalog-stat-grid" aria-label="Catalog summary">
+        <div><span>Curated records</span><strong>{catalog.length}</strong></div>
+        <div><span>Protocols</span><strong>{protocolCount}</strong></div>
+        <div><span>Backend &amp; data</span><strong>{backendCount}</strong></div>
+        <div><span>Systems &amp; tools</span><strong>{systemsCount}</strong></div>
       </div>
     </div>
-  </div>
+  </header>
 
-  <div class="max-w-6xl mx-auto px-4 sm:px-6 py-10">
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 py-8 sm:py-12">
     <CatalogExplorer client:load initialProjects={catalog} />
 
-    <!-- Static No-JS Fallback for crawlers & accessibility -->
     <noscript>
-      <div class="mt-12 space-y-8">
-        <h2 class="text-xl font-bold text-(--ink-primary)">All Projects (Static No-JS Directory)</h2>
-        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-          {catalog.map((p) => (
-            <div class="p-4 rounded-lg border border-(--border-subtle) bg-(--bg-surface)">
-              <div class="text-xs font-mono text-(--accent-signal)">{p.primaryLane} // {p.scopeTier}</div>
-              <h3 class="text-base font-bold text-(--ink-primary)">{p.title}</h3>
-              <p class="text-xs text-(--ink-secondary) mt-1">{p.summary}</p>
-              <div class="mt-2 text-xs font-mono">
-                {p.primaryRepository && <a href={p.primaryRepository.url} class="underline">View GitHub Repo</a>}
-                {p.caseStudySlug && <a href={withBase(`/projects/${p.caseStudySlug}/`)} class="ml-3 underline">Read Case Study</a>}
-              </div>
-            </div>
-          ))}
-        </div>
-      </div>
+      <p class="mt-4 text-xs text-(--ink-secondary)">Project summaries and links remain available above; filtering and dossier controls need JavaScript.</p>
     </noscript>
   </div>
 </BaseLayout>

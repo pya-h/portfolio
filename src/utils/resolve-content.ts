@@ -1,4 +1,4 @@
-import type { ClaimRecord, Experience, FocusLane, Project, SkillRecord } from './schema';
+import type { ClaimRecord, Experience, FocusLane, PublicProject, SkillRecord } from './schema';
 
 function orderedMatches<T extends { id: string }>(ids: string[], records: T[]): T[] {
   const byId = new Map(records.map((record) => [record.id, record]));
@@ -12,8 +12,8 @@ function orderedMatches<T extends { id: string }>(ids: string[], records: T[]): 
 }
 
 export interface ResolvedFocusLane {
-  featuredProjects: Project[];
-  recommendedProjects: Project[];
+  featuredProjects: PublicProject[];
+  recommendedProjects: PublicProject[];
   featuredClaims: ClaimRecord[];
   highlightedExperiences: Experience[];
 }
@@ -21,20 +21,23 @@ export interface ResolvedFocusLane {
 /** Resolve a lane against caller-provided projections while retaining the lane's explicit order. */
 export function resolveFocusLane(
   lane: FocusLane,
-  projects: Project[],
+  projects: PublicProject[],
   claims: ClaimRecord[],
   experiences: Experience[],
 ): ResolvedFocusLane {
+  const laneProjects = projects.filter((project) =>
+    project.primaryLane === lane.id || project.secondaryLanes?.includes(lane.id),
+  );
   return {
-    featuredProjects: orderedMatches(lane.featuredProjectIds, projects),
-    recommendedProjects: orderedMatches(lane.recommendedProjectIds, projects),
+    featuredProjects: orderedMatches(lane.featuredProjectIds, laneProjects),
+    recommendedProjects: orderedMatches(lane.recommendedProjectIds, laneProjects),
     featuredClaims: orderedMatches(lane.featuredClaimIds, claims),
     highlightedExperiences: orderedMatches(lane.experienceHighlightIds, experiences),
   };
 }
 
 export interface SkillEvidenceMaps {
-  projectsBySkill: Map<string, Project[]>;
+  projectsBySkill: Map<string, PublicProject[]>;
   skillsByProject: Map<string, SkillRecord[]>;
   experiencesBySkill: Map<string, Experience[]>;
   skillsByExperience: Map<string, SkillRecord[]>;
@@ -43,12 +46,12 @@ export interface SkillEvidenceMaps {
 /** Build both directions of the skill, project, and experience evidence relationships. */
 export function buildSkillEvidenceMaps(
   skills: SkillRecord[],
-  projects: Project[],
+  projects: PublicProject[],
   experiences: Experience[],
 ): SkillEvidenceMaps {
   const projectMap = new Map(projects.map((project) => [project.id, project]));
   const experienceMap = new Map(experiences.map((experience) => [experience.id, experience]));
-  const projectsBySkill = new Map<string, Project[]>();
+  const projectsBySkill = new Map<string, PublicProject[]>();
   const skillsByProject = new Map<string, SkillRecord[]>();
   const experiencesBySkill = new Map<string, Experience[]>();
   const skillsByExperience = new Map<string, SkillRecord[]>();
@@ -77,8 +80,8 @@ export function buildSkillEvidenceMaps(
 /** Resolve experience-to-project links without changing canonical records. */
 export function resolveExperienceProjects(
   experiences: Experience[],
-  projects: Project[],
-): Map<string, Project[]> {
+  projects: PublicProject[],
+): Map<string, PublicProject[]> {
   return new Map(experiences.map((experience) => [
     experience.id,
     orderedMatches(experience.projectIds, projects),

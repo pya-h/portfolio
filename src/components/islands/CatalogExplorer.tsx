@@ -1,5 +1,5 @@
 import { useState, useEffect, useMemo, useRef } from 'preact/hooks';
-import type { DevArea, EvidenceTag, MacroLane, Project, ProjectStage, ScopeTier } from '../../utils/schema';
+import type { DevArea, EvidenceTag, MacroLane, Project, ProjectStage, PublicProject, ScopeTier } from '../../utils/schema';
 import { withBase } from '../../utils/paths';
 import {
   filterProjects,
@@ -11,7 +11,7 @@ import {
 } from '../../utils/catalog-filter';
 
 interface Props {
-  initialProjects: Project[];
+  initialProjects: PublicProject[];
 }
 
 type MultiFacet = 'lane' | 'devArea' | 'scopeTier' | 'account' | 'evidence' | 'language' | 'stack' | 'stage';
@@ -115,7 +115,7 @@ function FacetPicker({ label, options, selected, onToggle }: FacetPickerProps) {
 export default function CatalogExplorer({ initialProjects }: Props) {
   const [criteria, setCriteria] = useState<CatalogFilterCriteria>(defaultFilterCriteria);
   const [viewMode, setViewMode] = useState<CatalogView>('grouped');
-  const [inspectedProject, setInspectedProject] = useState<Project | null>(null);
+  const [inspectedProject, setInspectedProject] = useState<PublicProject | null>(null);
   const drawerRef = useRef<HTMLDivElement>(null);
   const closeButtonRef = useRef<HTMLButtonElement>(null);
   const restoreFocusRef = useRef<HTMLElement | null>(null);
@@ -171,8 +171,8 @@ export default function CatalogExplorer({ initialProjects }: Props) {
     };
   }, [inspectedProject]);
 
-  const openInspector = (project: Project, event: Event) => {
-    restoreFocusRef.current = event.currentTarget as HTMLElement;
+  const openInspector = (project: PublicProject, event: Event) => {
+    if (!inspectedProject) restoreFocusRef.current = event.currentTarget as HTMLElement;
     setInspectedProject(project);
   };
 
@@ -235,6 +235,7 @@ export default function CatalogExplorer({ initialProjects }: Props) {
   const ecoCounts = useMemo(() => {
     const counts = { all: initialProjects.length, web3: 0, web2: 0, 'systems-native': 0 };
     for (const p of initialProjects) {
+      if (p.sourceVisibility === 'private-nda') continue;
       if (p.ecosystem === 'web3') counts.web3++;
       else if (p.ecosystem === 'web2') counts.web2++;
       else if (p.ecosystem === 'systems-native') counts['systems-native']++;
@@ -244,20 +245,25 @@ export default function CatalogExplorer({ initialProjects }: Props) {
 
   // Grouped projects by primary lane
   const groupedProjects = useMemo(() => {
-    const groups: Record<MacroLane, Project[]> = {
+    const groups: Record<MacroLane, PublicProject[]> = {
       protocols: [],
       backend: [],
       systems: [],
     };
     for (const p of filteredProjects) {
-      groups[p.primaryLane].push(p);
+      if (p.primaryLane) groups[p.primaryLane].push(p);
     }
     return groups;
   }, [filteredProjects]);
 
+  const limitedPublicProjects = useMemo(
+    () => filteredProjects.filter((project) => !project.primaryLane),
+    [filteredProjects],
+  );
+
   const relatedForInspected = useMemo(() => {
     if (!inspectedProject) return [];
-    if (inspectedProject.sourceVisibility === 'private-nda') return [];
+    if (inspectedProject.sourceVisibility === 'private-nda' || !inspectedProject.primaryLane) return [];
     return initialProjects
       .filter((p) => p.id !== inspectedProject.id && p.primaryLane === inspectedProject.primaryLane)
       .slice(0, 3);
@@ -478,7 +484,7 @@ export default function CatalogExplorer({ initialProjects }: Props) {
                     >
                       <div
                         class="absolute top-0 inset-x-0 h-0.5 opacity-60 group-hover:opacity-100 transition-opacity"
-                        style={{ backgroundColor: laneAccents[p.primaryLane] }}
+                        style={{ backgroundColor: laneAccents[lane] }}
                       ></div>
 
                       <div>
@@ -581,12 +587,47 @@ export default function CatalogExplorer({ initialProjects }: Props) {
               </section>
             );
           })}
+          {limitedPublicProjects.length > 0 && (
+            <section class="limited-records" aria-labelledby="limited-records-title">
+              <div class="limited-records__heading">
+                <div>
+                  <span class="atlas-kicker">Limited public records</span>
+                  <h3 id="limited-records-title">Public links with details pending review</h3>
+                </div>
+                <span class="limited-records__count">{limitedPublicProjects.length}</span>
+              </div>
+              <div class="limited-records__list">
+                {limitedPublicProjects.map((project) => (
+                  <article key={project.id} class="limited-record">
+                    <div class="min-w-0">
+                      <h4>{project.title}</h4>
+                      <p>{project.tagline}</p>
+                    </div>
+                    <div class="limited-record__actions">
+                      <button
+                        type="button"
+                        onClick={(event) => openInspector(project, event)}
+                        class="atlas-action"
+                      >
+                        Review note <span aria-hidden="true">↗</span>
+                      </button>
+                      {project.liveUrl && (
+                        <a href={project.liveUrl} target="_blank" rel="noopener noreferrer" class="atlas-action atlas-action--primary">
+                          Public product <span aria-hidden="true">↗</span>
+                        </a>
+                      )}
+                    </div>
+                  </article>
+                ))}
+              </div>
+            </section>
+          )}
         </div>
       )}
 
       {/* View Mode 2: Compact Matrix / Table */}
       {viewMode === 'table' && filteredProjects.length > 0 && (
-        <div key="view-table" class="bento-card overflow-x-auto rounded-2xl animate-panel-enter">
+        <div key="view-table" class="bento-card overflow-x-auto rounded-2xl animate-panel-enter" role="region" aria-label="Project catalog table" tabIndex={0}>
           <table class="w-full text-left text-xs border-collapse">
             <thead>
               <tr class="border-b border-(--border-subtle) bg-(--bg-surface-muted) font-mono text-[11px] text-(--ink-secondary) uppercase tracking-wider">
@@ -624,10 +665,10 @@ export default function CatalogExplorer({ initialProjects }: Props) {
                     )}
                   </td>
                   <td class="py-3 px-3 font-mono text-[11px] uppercase text-(--accent-signal)">
-                    {p.ecosystem}
+                    {p.ecosystem ?? 'Pending review'}
                   </td>
                   <td class="py-3 px-3 font-mono text-[11px] text-(--ink-secondary)">
-                    {p.sourceVisibility === 'private-nda' ? '—' : p.account}
+                    {p.account ?? 'Pending review'}
                   </td>
                   <td class="py-3 px-3">
                     <div class="flex flex-wrap gap-1">
@@ -677,6 +718,11 @@ export default function CatalogExplorer({ initialProjects }: Props) {
                           Repo ↗
                         </a>
                       )}
+                      {p.liveUrl && (
+                        <a href={p.liveUrl} target="_blank" rel="noopener noreferrer" class="text-(--accent-systems) hover:underline">
+                          Live ↗
+                        </a>
+                      )}
                     </div>
                   </td>
                 </tr>
@@ -709,7 +755,9 @@ export default function CatalogExplorer({ initialProjects }: Props) {
                   <span class="uppercase font-bold text-(--ink-secondary)">
                     {inspectedProject.sourceVisibility === 'private-nda'
                       ? 'NDA boundary · details pending review'
-                      : `${inspectedProject.primaryLane} • ${inspectedProject.scopeTier} •`}{' '}
+                      : inspectedProject.primaryLane
+                        ? `${inspectedProject.primaryLane} • ${inspectedProject.scopeTier ?? 'scope pending'}`
+                        : 'Details pending review'}{' '}
                   </span>
                 </div>
                 <button
@@ -838,7 +886,7 @@ export default function CatalogExplorer({ initialProjects }: Props) {
               )}
 
               {/* Related Projects in Same Lane */}
-              {relatedForInspected.length > 0 && (
+              {relatedForInspected.length > 0 && inspectedProject.primaryLane && (
                 <div>
                   <div class="text-[11px] font-mono uppercase tracking-wider text-(--ink-secondary) mb-2">
                     Related in {laneLabels[inspectedProject.primaryLane]}

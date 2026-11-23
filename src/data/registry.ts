@@ -4,7 +4,7 @@ import { skills } from './skills';
 import { experiences } from './experience';
 import { focusLanes } from './focus-lanes';
 import { profile } from './profile';
-import type { Project, ClaimRecord, SkillRecord, FocusLane, Experience } from '../utils/schema';
+import type { Project, PublicProject, ClaimRecord, SkillRecord, FocusLane, Experience } from '../utils/schema';
 
 // Maps for fast O(1) lookups
 export const projectsById = new Map<string, Project>(
@@ -28,27 +28,73 @@ export const focusLanesBySlug = new Map<string, FocusLane>(
 );
 
 // Public data projections
-export function toPublicCatalog(): Project[] {
+export function toPublicCatalog(): PublicProject[] {
   const publicClaims = toPublicClaims();
   return allProjects
     .filter((project) => project.visibility !== 'draft-private')
     .map((project) => {
       const isNdaSummary = project.sourceVisibility === 'private-nda';
+      if (isNdaSummary) {
+        return {
+          id: project.id,
+          slug: project.slug,
+          title: project.title,
+          tagline: 'Public product link · details pending review',
+          summary: 'Further project details are pending owner review.',
+          primaryRepository: null,
+          secondaryRepositories: [],
+          liveUrl: project.liveUrl,
+          languages: [],
+          stack: [],
+          signalLayers: [],
+          evidenceTags: ['live-product'],
+          visibility: project.visibility,
+          sourceVisibility: project.sourceVisibility,
+          metrics: [],
+          claimIds: [],
+          hasTestSuite: false,
+          testCount: undefined,
+          featured: false,
+          featuredOrder: undefined,
+        } satisfies PublicProject;
+      }
       const publicClaimIds = project.claimIds.filter((claimId) => publicClaims.some((claim) => claim.id === claimId));
+      const {
+        primaryLane,
+        secondaryLanes,
+        ecosystem,
+        devAreas,
+        stage,
+        scopeTier,
+        account,
+        signalLayers,
+        evidenceTags,
+        caseStudySlug,
+        ownership,
+        teamContext,
+        year,
+        ...publicProject
+      } = project;
       return {
-        ...project,
+        ...publicProject,
         primaryRepository: project.primaryRepository?.isPrivate ? null : project.primaryRepository,
-        secondaryRepositories: isNdaSummary ? [] : project.secondaryRepositories,
-        languages: isNdaSummary ? [] : project.languages,
-        stack: isNdaSummary ? [] : project.stack,
-        signalLayers: isNdaSummary ? ['product'] : project.signalLayers,
-        year: undefined,
-        ownership: undefined,
-        teamContext: undefined,
-        hasTestSuite: project.primaryRepository !== null && project.hasTestSuite,
-        claimIds: publicClaimIds,
+        secondaryRepositories: project.secondaryRepositories,
+        languages: project.languages,
+        stack: project.stack,
+        signalLayers,
+        evidenceTags,
         metrics: project.metrics.filter((metric) => !metric.claimId),
+        claimIds: publicClaimIds,
+        hasTestSuite: project.primaryRepository !== null && project.hasTestSuite,
         testCount: undefined,
+        primaryLane,
+        secondaryLanes,
+        ecosystem,
+        devAreas,
+        stage,
+        scopeTier,
+        account,
+        caseStudySlug,
       };
     });
 }
@@ -97,15 +143,18 @@ export function toPublicSkills(): SkillRecord[] {
   }));
 }
 
-export function getFeaturedProjects(): Project[] {
+export function getFeaturedProjects(): PublicProject[] {
+  const orderById = new Map(
+    allProjects.filter((project) => project.featured).map((project) => [project.id, project.featuredOrder ?? 99]),
+  );
   return toPublicCatalog()
-    .filter((p) => p.featured)
-    .sort((a, b) => (a.featuredOrder ?? 99) - (b.featuredOrder ?? 99));
+    .filter((project) => orderById.has(project.id))
+    .sort((a, b) => (orderById.get(a.id) ?? 99) - (orderById.get(b.id) ?? 99));
 }
 
-export function getProjectsByLane(lane: 'protocols' | 'backend' | 'systems'): Project[] {
+export function getProjectsByLane(lane: 'protocols' | 'backend' | 'systems'): PublicProject[] {
   return toPublicCatalog().filter(
-    (p) => p.primaryLane === lane || p.secondaryLanes.includes(lane)
+    (project) => project.primaryLane === lane || project.secondaryLanes?.includes(lane)
   );
 }
 

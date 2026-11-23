@@ -22,70 +22,60 @@ const techTicker = [
 ];
 ---
 
-<section id="proof" class="pt-8 pb-5 bg-(--bg-surface)/70 border-b border-(--border-subtle)" aria-label="Sourced engineering evidence">
-  <div class="max-w-6xl mx-auto px-4 sm:px-6">
-    <div class="flex items-center justify-between mb-4">
-      <div class="text-[11px] font-mono uppercase tracking-wider text-(--ink-secondary) flex items-center gap-2">
-        <span class="w-1.5 h-1.5 rounded-full bg-(--accent-status)"></span>
-        <span>Documented Engineering Evidence &mdash; scope, review date, and source</span>
+<section id="proof" class="proof-ledger atlas-section" aria-label="Sourced engineering evidence">
+  <div class="max-w-7xl mx-auto px-4 sm:px-6">
+    <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-7">
+      <div>
+        <span class="atlas-kicker">Evidence register</span>
+        <h2 class="mt-3 text-xl sm:text-2xl font-bold tracking-tight text-(--ink-primary)">Claims with a trail back to source</h2>
+        <p class="mt-1 max-w-2xl text-xs sm:text-sm text-(--ink-secondary)">Scope, time period, and reference stay beside each documented measure.</p>
       </div>
-      <a href={withBase('/projects/')} class="text-[11px] font-mono text-(--accent-signal) hover:underline hidden sm:inline">
-        Full {catalogCount}-project catalog &rarr;
+      <a href={withBase('/projects/')} class="text-xs font-mono font-semibold text-(--accent-signal) hover:underline">
+        Browse {catalogCount} project records <span aria-hidden="true">↗</span>
       </a>
     </div>
 
-    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+    <div class="proof-ledger__grid">
       {proofCards.map((claim, i) => (
         <a
           href={claim.sourceUrl ?? withBase(`/projects/${claim.projectIds[0]}/`)}
           target={claim.sourceUrl ? '_blank' : undefined}
           rel={claim.sourceUrl ? 'noopener noreferrer' : undefined}
-          class="bento-card bento-card-interactive reveal-item p-3.5 rounded-xl block text-decoration-none group relative overflow-hidden"
-          style={`--stagger: ${i};`}
+          class="proof-entry scroll-enter"
+          style={`--proof-index: ${i};`}
         >
-          <div class="flex items-center justify-between gap-1 mb-1">
-            <span class="text-[10px] font-mono uppercase font-semibold text-(--accent-signal)">
-              {claim.category}
-            </span>
-            <span class="text-[10px] font-mono text-(--ink-secondary) opacity-0 group-hover:opacity-100 group-hover:translate-x-0.5 transition-all">
-              &rarr;
-            </span>
+          <div class="flex items-start justify-between gap-2">
+            <span class="text-[10px] font-mono uppercase tracking-wider text-(--accent-signal)">{claim.category}</span>
+            <span class="proof-entry__arrow" aria-hidden="true">↗</span>
           </div>
-          <div
-            class="text-xl sm:text-2xl font-extrabold text-(--ink-primary) tracking-tight font-mono tabular"
-          >
-            {claim.metric}
-          </div>
-          <div class="text-xs font-bold text-(--ink-primary) mt-0.5">
-            {claim.shortLabel}
-          </div>
-          <div class="text-[11px] text-(--ink-secondary) mt-1 leading-snug line-clamp-2">
-            {claim.context}
-          </div>
-          <div class="text-[10px] text-(--ink-secondary) mt-2 leading-snug">
-            <span class="block">{claim.scope} · {claim.period}</span>
-            <span class="block">Source: {claim.sourceUrl ? 'public repository' : 'project record'} · reviewed {claim.reviewedAt}</span>
+          <div class="proof-entry__value">{claim.metric}</div>
+          <div class="font-semibold text-sm text-(--ink-primary)">{claim.shortLabel}</div>
+          <p class="mt-1 text-xs leading-relaxed text-(--ink-secondary)">{claim.context}</p>
+          <div class="proof-entry__source">
+            <span>{claim.scope} · {claim.period}</span>
+            <span>Source: {claim.sourceUrl ? 'public repository' : 'project record'} · reviewed {claim.reviewedAt}</span>
           </div>
         </a>
       ))}
     </div>
-  </div>
 
-  <!-- Clickable stack ticker (pauses on hover) -->
-  <div class="marquee-wrapper mt-6 pt-4 border-t border-(--border-subtle) overflow-hidden relative">
-    <div class="pointer-events-none absolute inset-y-0 left-0 w-16 z-10 bg-gradient-to-r from-(--bg-canvas) to-transparent"></div>
-    <div class="pointer-events-none absolute inset-y-0 right-0 w-16 z-10 bg-gradient-to-l from-(--bg-canvas) to-transparent"></div>
-    <div class="marquee-track gap-2.5 px-2">
-      {[...techTicker, ...techTicker].map((item) => (
-        <a
-          href={withBase(`/projects/?q=${encodeURIComponent(item.q)}`)}
-          class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-(--bg-canvas) border border-(--border-subtle) hover:border-(--accent-signal) text-[11px] font-mono text-(--ink-secondary) hover:text-(--ink-primary) transition-colors whitespace-nowrap"
-          title={`Filter project Catalog by ${item.label}`}
-        >
-          <span class="w-1.5 h-1.5 rounded-full bg-(--accent-signal)/70"></span>
-          <span>{item.label}</span>
-        </a>
-      ))}
+    <div class="mt-9 pt-5 border-t border-(--border-subtle)">
+      <div class="flex flex-wrap items-center gap-2 mb-3">
+        <span class="text-[10px] font-mono uppercase tracking-wider text-(--ink-secondary)">Explore by technology</span>
+        <span class="hidden sm:inline w-10 h-px bg-(--border-strong)"></span>
+      </div>
+      <div class="tech-stream" aria-label="Technology links">
+        {techTicker.map((item) => (
+          <a
+            href={withBase(`/projects/?q=${encodeURIComponent(item.q)}`)}
+            class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-[11px] font-mono text-(--ink-secondary) hover:text-(--ink-primary) hover:border-(--accent-signal) transition-colors whitespace-nowrap"
+            title={`Filter project Catalog by ${item.label}`}
+          >
+            <span class="w-1.5 h-1.5 rounded-full bg-(--accent-systems)" aria-hidden="true"></span>
+            <span>{item.label}</span>
+          </a>
+        ))}
+      </div>
     </div>
   </div>
 </section>

@@ -61,8 +61,8 @@ const currentTheme = laneThemes[lane.id] || laneThemes.protocols;
 
 <BaseLayout title={lane.seo.title} description={lane.seo.description} ogImage={`/og/focus-${lane.slug}.svg`}>
   <!-- Hero Section -->
-  <div class="hero-ambient py-10 sm:py-14 border-b border-(--border-subtle)">
-    <div class="max-w-6xl mx-auto px-4 sm:px-6">
+  <header class="atlas-hero focus-hero" style={`--focus-accent: ${currentTheme.accent};`}>
+    <div class="max-w-7xl mx-auto px-4 sm:px-6">
       <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-7">
         <nav class="flex items-center gap-2 text-xs font-mono text-(--ink-secondary)" aria-label="Breadcrumb">
           <a href={withBase('/')} class="hover:text-(--ink-primary) transition-colors">Overview</a>
@@ -93,68 +93,77 @@ const currentTheme = laneThemes[lane.id] || laneThemes.protocols;
         </div>
       </div>
 
-      <div class="max-w-3xl">
-        <div class="flex items-center gap-2 mb-3">
-          <span class="w-2 h-2 rounded-full animate-pulse-subtle" style={`background-color: ${currentTheme.accent};`}></span>
-          <span class={`text-xs font-mono font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-md border ${currentTheme.badge}`}>
-            Focus Lens // {lane.slug}
+      <div class="focus-hero__grid">
+        <div class="max-w-3xl min-w-0">
+          <span class={`text-xs font-mono font-bold uppercase tracking-wider px-2.5 py-1 rounded-md border ${currentTheme.badge}`}>
+            Focus lens // {lane.slug}
           </span>
+          <h1 class="atlas-hero__title focus-hero__title"><span class="title-accent">{lane.title}</span></h1>
+          <p class="text-base sm:text-lg font-medium text-(--ink-primary) font-mono mb-4 leading-relaxed">
+            {lane.headline}
+          </p>
+          <p class="atlas-hero__lede">
+            {lane.openingSummary}
+          </p>
         </div>
-
-        <h1 class="text-3xl sm:text-5xl font-extrabold text-(--ink-primary) tracking-tight mb-3">
-          {lane.title}
-        </h1>
-        <p class="text-base sm:text-lg font-medium text-gradient-signal font-mono mb-4 leading-relaxed">
-          {lane.headline}
-        </p>
-        <p class="text-sm sm:text-base text-(--ink-secondary) leading-relaxed">
-          {lane.openingSummary}
-        </p>
+        <div class="focus-signal" aria-hidden="true">
+          <span class="focus-signal__label">Perspective</span>
+          <div class="focus-signal__core">{lane.slug}</div>
+          <span class="focus-signal__orbit focus-signal__orbit--one"></span>
+          <span class="focus-signal__orbit focus-signal__orbit--two"></span>
+          <span class="focus-signal__tick focus-signal__tick--one">Build</span>
+          <span class="focus-signal__tick focus-signal__tick--two">Verify</span>
+          <span class="focus-signal__tick focus-signal__tick--three">Ship</span>
+        </div>
       </div>
 
       <!-- Verified metrics strip -->
       {laneClaims.length > 0 && (
-        <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 mt-8 pt-6 border-t border-(--border-subtle)">
+        <div class="catalog-stat-grid focus-stat-grid" aria-label="Verified project evidence">
           {laneClaims.map((claim) => (
-            <div class="bento-card p-3.5 rounded-xl">
-              <div class="text-[10px] font-mono text-(--ink-secondary) uppercase tracking-wider">
+            <a href={claim.sourceUrl ?? withBase('/projects/')} target={claim.sourceUrl ? '_blank' : undefined} rel={claim.sourceUrl ? 'noopener noreferrer' : undefined} class="focus-stat">
+              <span class="text-[10px] font-mono text-(--ink-secondary) uppercase tracking-wider">
                 {claim.shortLabel}
-              </div>
-              <div class="text-xl sm:text-2xl font-extrabold font-mono text-(--ink-primary) mt-0.5 tabular">
+              </span>
+              <strong class="text-xl sm:text-2xl font-extrabold font-mono text-(--ink-primary) mt-0.5 tabular">
                 {claim.metric}
-              </div>
-              <div class="text-[11px] text-(--ink-secondary) mt-1 line-clamp-2">
+              </strong>
+              <span class="text-[11px] text-(--ink-secondary) mt-1 line-clamp-2">
                 {claim.context}
-              </div>
-              <div class="text-[10px] text-(--ink-secondary) mt-2">
+              </span>
+              <span class="text-[10px] text-(--ink-secondary) mt-2">
                 {claim.scope} · {claim.period}
-              </div>
-              {claim.sourceUrl && <a href={claim.sourceUrl} target="_blank" rel="noopener noreferrer" class="text-[10px] text-(--accent-signal) underline mt-1 inline-block">Source ↗</a>}
-            </div>
+              </span>
+              <span class="text-[10px] text-(--accent-signal) mt-2">Open source ↗</span>
+            </a>
           ))}
         </div>
       )}
     </div>
-  </div>
+  </header>
 
-  <div class="max-w-6xl mx-auto px-4 sm:px-6 py-12 space-y-16">
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 py-8 sm:py-12 focus-content">
     <!-- Section 1: Flagship Featured Projects -->
-    <section class="space-y-6 reveal-item">
-      <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-2 pb-3 border-b border-(--border-subtle)">
-        <div>
-          <h2 class="text-2xl font-extrabold text-(--ink-primary) tracking-tight">
+    <section class="focus-section scroll-enter">
+      <div class="atlas-section__heading">
+        <span class="atlas-section__number">01 / FLAGSHIPS</span>
+        <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+          <div>
+            <span class="atlas-kicker" style={`color: ${currentTheme.accent};`}>Selected systems</span>
+            <h2 class="atlas-section__title mt-3">
             Flagship Systems in {lane.title}
-          </h2>
-          <p class="text-xs text-(--ink-secondary) mt-1">
+            </h2>
+            <p class="atlas-section__intro">
             Selected systems, interactive summaries, and available public verification.
-          </p>
+            </p>
+          </div>
+          <a
+            href={withBase(`/projects/?lane=${lane.id}`)}
+            class="atlas-action shrink-0"
+          >
+            View all {totalLaneProjects.length} repos <span aria-hidden="true">↗</span>
+          </a>
         </div>
-        <a
-          href={withBase(`/projects/?lane=${lane.id}`)}
-          class="text-xs font-mono font-semibold text-(--accent-signal) hover:underline"
-        >
-          View all {totalLaneProjects.length} repos in this lane &rarr;
-        </a>
       </div>
 
       <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
@@ -166,14 +175,18 @@ const currentTheme = laneThemes[lane.id] || laneThemes.protocols;
 
     <!-- Section 2: Recommended & Research Projects -->
     {recommendedProjects.length > 0 && (
-      <section class="space-y-6 reveal-item">
-        <div class="pb-3 border-b border-(--border-subtle)">
-          <h2 class="text-xl sm:text-2xl font-extrabold text-(--ink-primary) tracking-tight">
+      <section class="focus-section scroll-enter">
+        <div class="atlas-section__heading">
+          <span class="atlas-section__number">02 / RESEARCH</span>
+          <div>
+          <span class="atlas-kicker">Supporting systems</span>
+          <h2 class="atlas-section__title mt-3">
             Research Repositories &amp; Specialized Subsystems
           </h2>
-          <p class="text-xs text-(--ink-secondary) mt-1">
+          <p class="atlas-section__intro">
             Mathematical models, comparative simulations, diagnostic tools, and supporting services in this track.
           </p>
+          </div>
         </div>
 
         <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
@@ -181,10 +194,16 @@ const currentTheme = laneThemes[lane.id] || laneThemes.protocols;
             <div class="bento-card bento-card-interactive p-4 sm:p-5 rounded-2xl flex flex-col justify-between">
               <div>
                 <div class="flex items-center justify-between text-[11px] font-mono text-(--ink-secondary) mb-2">
-                  <span class="px-1.5 py-0.5 rounded bg-(--bg-surface-muted) text-(--ink-primary) border border-(--border-subtle)">
-                    {p.scopeTier}
-                  </span>
-                  <span class="text-(--accent-systems)">@{p.account}</span>
+                  {p.sourceVisibility === 'private-nda' ? (
+                    <span class="px-1.5 py-0.5 rounded bg-(--accent-status-dim) text-(--accent-status)">Details pending review</span>
+                  ) : (
+                    <>
+                      <span class="px-1.5 py-0.5 rounded bg-(--bg-surface-muted) text-(--ink-primary) border border-(--border-subtle)">
+                        {p.scopeTier}
+                      </span>
+                      <span class="text-(--accent-systems)">@{p.account}</span>
+                    </>
+                  )}
                 </div>
                 <h3 class="text-sm sm:text-base font-bold text-(--ink-primary)">{p.title}</h3>
                 <p class="text-xs text-(--accent-signal) font-mono mt-0.5">{p.tagline}</p>
@@ -219,11 +238,15 @@ const currentTheme = laneThemes[lane.id] || laneThemes.protocols;
 
     <!-- Section 3: Career History in this Domain -->
     {laneExperiences.length > 0 && (
-      <section class="space-y-6 reveal-item">
-        <div class="pb-3 border-b border-(--border-subtle)">
-          <h2 class="text-xl sm:text-2xl font-extrabold text-(--ink-primary) tracking-tight">
+      <section class="focus-section scroll-enter">
+        <div class="atlas-section__heading">
+          <span class="atlas-section__number">03 / CAREER</span>
+          <div>
+          <span class="atlas-kicker">Where the work connects</span>
+          <h2 class="atlas-section__title mt-3">
             Experience Areas in {lane.title}
           </h2>
+          </div>
         </div>
 
         <div class="space-y-4">
@@ -244,14 +267,16 @@ const currentTheme = laneThemes[lane.id] || laneThemes.protocols;
     )}
 
     <!-- Section 4: Catalog Action Close -->
-    <section class="bento-card border-beam-card p-8 sm:p-10 rounded-3xl text-center space-y-4 reveal-item">
+    <section class="contact-panel focus-closer scroll-enter">
+      <span class="contact-panel__index" aria-hidden="true">04</span>
+      <span class="atlas-kicker justify-center">Continue exploring</span>
       <h3 class="text-xl font-extrabold text-(--ink-primary)">
         Explore Every Repository in {lane.title}
       </h3>
       <p class="text-xs sm:text-sm text-(--ink-secondary) max-w-lg mx-auto">
         Open the pre-filtered Catalog to inspect {totalLaneProjects.length} projects in this lane, their stack tags, and companion repositories.
       </p>
-      <div class="pt-2">
+      <div class="relative z-10 pt-2">
         <a
           href={withBase(`/projects/?lane=${lane.id}`)}
           class="btn-sheen inline-flex items-center gap-2 px-5 py-2.5 rounded-xl text-xs font-mono font-bold bg-(--accent-signal-solid) text-white shadow-lg shadow-(--accent-signal-glow) hover:opacity-95 transition-opacity"

@@ -30,6 +30,7 @@ const canonicalProject = toPublicCatalog().find((project) => project.id === stud
   sourceVisibility={canonicalProject?.sourceVisibility}
   ownership={canonicalProject?.ownership}
   teamContext={canonicalProject?.teamContext}
+  narrativeSections={study.data.narrativeSections}
 >
   <Content />
 </CaseStudyLayout>

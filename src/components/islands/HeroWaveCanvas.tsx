@@ -5,12 +5,15 @@ export default function HeroWaveCanvas() {
 
   useEffect(() => {
     const canvas = canvasRef.current;
-    if (!canvas) return;
-    const ctx = canvas.getContext('2d');
-    if (!ctx) return;
+    const region = canvas?.parentElement;
+    const ctx = canvas?.getContext('2d');
+    if (!canvas || !region || !ctx) return;
 
-    const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    let rafId = 0;
+    const motionPreference = window.matchMedia('(prefers-reduced-motion: reduce)');
+    let prefersReducedMotion = motionPreference.matches;
+    let isInView = !('IntersectionObserver' in window);
+    let isPageVisible = !document.hidden;
+    let animationFrame = 0;
     let width = 0;
     let height = 0;
     let pointerX = 0.52;
@@ -36,82 +39,50 @@ export default function HeroWaveCanvas() {
           };
     };
 
-    const resize = () => {
-      const rect = canvas.parentElement?.getBoundingClientRect();
-      if (!rect) return;
-      const dpr = Math.min(window.devicePixelRatio || 1, 2);
-      width = rect.width;
-      height = rect.height;
-      canvas.width = Math.floor(width * dpr);
-      canvas.height = Math.floor(height * dpr);
-      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    };
-
-    const onPointerMove = (e: PointerEvent) => {
-      const rect = canvas.getBoundingClientRect();
-      if (rect.width > 0) {
-        const rel = (e.clientX - rect.left) / rect.width;
-        if (rel >= 0 && rel <= 1) {
-          targetPointerX = 0.2 + rel * 0.6;
-        }
-      }
-    };
-
     const drawFrame = () => {
       if (width === 0 || height === 0) return;
       const colors = getPalette();
       ctx.clearRect(0, 0, width, height);
-
-      // Smoothly interpolate cursor-reactive distribution center
       pointerX += (targetPointerX - pointerX) * 0.04;
 
       const baseY = height * 0.78;
       const meanX = width * pointerX;
       const sigma = Math.max(90, width * 0.14);
-
-      // 1. Discretized Continuous AMM Sub-Bin Bars (256-bin inspired visual)
       const binCount = 48;
       const binWidth = width / binCount;
       ctx.fillStyle = colors.bars;
-      for (let i = 0; i < binCount; i++) {
-        const x = i * binWidth;
-        const cx = x + binWidth * 0.5;
-        const dist = (cx - meanX) / sigma;
-        const bell = Math.exp(-0.5 * dist * dist);
-        const ripple = 0.85 + 0.15 * Math.sin(time * 1.4 + i * 0.35);
-        const barH = bell * height * 0.42 * ripple;
-        if (barH > 2) {
-          ctx.fillRect(x + 2, baseY - barH, Math.max(1, binWidth - 4), barH);
-        }
+      for (let index = 0; index < binCount; index++) {
+        const x = index * binWidth;
+        const center = x + binWidth * 0.5;
+        const distance = (center - meanX) / sigma;
+        const bell = Math.exp(-0.5 * distance * distance);
+        const ripple = 0.85 + 0.15 * Math.sin(time * 1.4 + index * 0.35);
+        const barHeight = bell * height * 0.42 * ripple;
+        if (barHeight > 2) ctx.fillRect(x + 2, baseY - barHeight, Math.max(1, binWidth - 4), barHeight);
       }
 
-      // 2. Smooth Continuous Probability Density Curve (Primary Signal)
       ctx.beginPath();
       ctx.moveTo(0, baseY);
       for (let x = 0; x <= width; x += 6) {
-        const dist = (x - meanX) / sigma;
-        const bell = Math.exp(-0.5 * dist * dist);
+        const distance = (x - meanX) / sigma;
+        const bell = Math.exp(-0.5 * distance * distance);
         const wave = Math.sin(x * 0.012 - time * 1.3) * 8;
-        const y = baseY - bell * height * 0.44 + wave * (0.25 + bell * 0.5);
-        ctx.lineTo(x, y);
+        ctx.lineTo(x, baseY - bell * height * 0.44 + wave * (0.25 + bell * 0.5));
       }
       ctx.strokeStyle = colors.primary;
       ctx.lineWidth = 1.75;
       ctx.stroke();
-
-      // Soft area fill under density curve
       ctx.lineTo(width, baseY);
       ctx.closePath();
       ctx.fillStyle = colors.primaryFill;
       ctx.fill();
 
-      // 3. Control-Systems Damped Feedback Oscillation Curve (Secondary Teal)
       ctx.beginPath();
       for (let x = 0; x <= width; x += 6) {
-        const normX = x / width;
+        const normalizedX = x / width;
         const damped =
-          Math.exp(-normX * 1.6) * Math.sin(normX * 18 - time * 2.1) * 28 +
-          Math.sin(normX * 7 + time * 0.9) * 10;
+          Math.exp(-normalizedX * 1.6) * Math.sin(normalizedX * 18 - time * 2.1) * 28 +
+          Math.sin(normalizedX * 7 + time * 0.9) * 10;
         const y = height * 0.42 + damped;
         if (x === 0) ctx.moveTo(x, y);
         else ctx.lineTo(x, y);
@@ -120,7 +91,6 @@ export default function HeroWaveCanvas() {
       ctx.lineWidth = 1.25;
       ctx.stroke();
 
-      // 4. Peak Telemetry Node Dot
       const peakY = baseY - height * 0.44 + Math.sin(meanX * 0.012 - time * 1.3) * 6;
       ctx.beginPath();
       ctx.arc(meanX, peakY, 3.5, 0, Math.PI * 2);
@@ -128,32 +98,75 @@ export default function HeroWaveCanvas() {
       ctx.fill();
     };
 
-    resize();
-    drawFrame();
+    const resize = () => {
+      const rect = region.getBoundingClientRect();
+      const ratio = Math.min(window.devicePixelRatio || 1, 2);
+      width = rect.width;
+      height = rect.height;
+      canvas.width = Math.floor(width * ratio);
+      canvas.height = Math.floor(height * ratio);
+      ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
+      drawFrame();
+    };
 
-    const loop = () => {
-      if (!document.hidden) {
-        time += 0.016;
+    const shouldAnimate = () => isInView && isPageVisible && !prefersReducedMotion;
+    const animate = () => {
+      animationFrame = 0;
+      if (!shouldAnimate()) return;
+      time += 0.016;
+      drawFrame();
+      animationFrame = window.requestAnimationFrame(animate);
+    };
+    const updateAnimation = () => {
+      if (shouldAnimate()) {
+        if (!animationFrame) animationFrame = window.requestAnimationFrame(animate);
+      } else {
+        if (animationFrame) window.cancelAnimationFrame(animationFrame);
+        animationFrame = 0;
         drawFrame();
       }
-      rafId = requestAnimationFrame(loop);
     };
 
-    const onThemeChange = () => {
-      if (prefersReduced) drawFrame();
+    const onPointerMove = (event: PointerEvent) => {
+      const rect = canvas.getBoundingClientRect();
+      const relativeX = rect.width > 0 ? (event.clientX - rect.left) / rect.width : -1;
+      if (relativeX >= 0 && relativeX <= 1) targetPointerX = 0.2 + relativeX * 0.6;
     };
+    const onVisibilityChange = () => {
+      isPageVisible = !document.hidden;
+      updateAnimation();
+    };
+    const onMotionPreferenceChange = (event: MediaQueryListEvent) => {
+      prefersReducedMotion = event.matches;
+      updateAnimation();
+    };
+    const onThemeChange = () => drawFrame();
 
+    const intersectionObserver = 'IntersectionObserver' in window
+      ? new IntersectionObserver(([entry]) => {
+          isInView = entry.isIntersecting;
+          updateAnimation();
+        }, { rootMargin: '120px 0px' })
+      : null;
+    intersectionObserver?.observe(region);
+
+    const resizeObserver = 'ResizeObserver' in window ? new ResizeObserver(resize) : null;
+    resizeObserver?.observe(region);
+    resize();
+    region.addEventListener('pointermove', onPointerMove, { passive: true });
+    document.addEventListener('visibilitychange', onVisibilityChange);
+    motionPreference.addEventListener('change', onMotionPreferenceChange);
     window.addEventListener('resize', resize, { passive: true });
     window.addEventListener('theme-change', onThemeChange);
-    if (!prefersReduced) {
-      window.addEventListener('pointermove', onPointerMove, { passive: true });
-      rafId = requestAnimationFrame(loop);
-    }
 
     return () => {
-      cancelAnimationFrame(rafId);
+      if (animationFrame) window.cancelAnimationFrame(animationFrame);
+      intersectionObserver?.disconnect();
+      resizeObserver?.disconnect();
+      region.removeEventListener('pointermove', onPointerMove);
+      document.removeEventListener('visibilitychange', onVisibilityChange);
+      motionPreference.removeEventListener('change', onMotionPreferenceChange);
       window.removeEventListener('resize', resize);
-      window.removeEventListener('pointermove', onPointerMove);
       window.removeEventListener('theme-change', onThemeChange);
     };
   }, []);

@@ -30,6 +30,8 @@
   --accent-violet-dim: rgba(109, 54, 197, 0.1);
 
   --grid-dot: rgba(26, 32, 39, 0.1);
+  --grid-line: rgba(26, 32, 39, 0.035);
+  --header-glass: rgba(245, 244, 239, 0.86);
   --hero-aura-1: rgba(53, 88, 212, 0.1);
   --hero-aura-2: rgba(19, 119, 107, 0.08);
 
@@ -67,6 +69,8 @@
   --accent-violet-dim: rgba(180, 154, 255, 0.16);
 
   --grid-dot: rgba(148, 163, 184, 0.14);
+  --grid-line: rgba(148, 163, 184, 0.055);
+  --header-glass: rgba(11, 14, 20, 0.82);
   --hero-aura-1: rgba(88, 130, 250, 0.16);
   --hero-aura-2: rgba(45, 212, 191, 0.1);
 }

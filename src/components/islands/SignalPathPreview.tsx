@@ -127,10 +127,10 @@ const LAYERS: LayerInfo[] = [
         href: '/projects/online-pricer-bot/',
       },
       {
-        title: 'Pyron Interface',
-        tag: 'Public product',
-        desc: 'Public product reference. Project relationship and further details are pending owner review.',
-        href: 'https://pyron.fi',
+        title: 'Omenium iOS App',
+        tag: 'Public App Store listing',
+        desc: 'Native trading client with a public App Store listing.',
+        href: 'https://apps.apple.com/ro/app/omenium/id6474731194',
         external: true,
       },
     ],
@@ -139,7 +139,7 @@ const LAYERS: LayerInfo[] = [
 
 export default function SignalPathPreview() {
   const [activeLayer, setActiveLayer] = useState<LayerInfo['id']>('program');
-  const [autoCycle, setAutoCycle] = useState(true);
+  const [autoCycle, setAutoCycle] = useState(false);
 
   useEffect(() => {
     if (!autoCycle) return;
@@ -184,6 +184,7 @@ export default function SignalPathPreview() {
         <div class="flex items-center gap-3">
           <button
             type="button"
+            aria-pressed={autoCycle}
             onClick={() => setAutoCycle((prev) => !prev)}
             class={`px-2 py-0.5 rounded-md text-[10px] font-mono border cursor-pointer transition-colors ${
               autoCycle
@@ -192,7 +193,7 @@ export default function SignalPathPreview() {
             }`}
             title="Toggle automatic stage cycle"
           >
-            {autoCycle ? '● Auto-Trace ON' : '○ Auto-Trace PAUSED'}
+            {autoCycle ? 'Auto-trace on' : 'Enable auto-trace'}
           </button>
 
           <a
@@ -243,8 +244,8 @@ export default function SignalPathPreview() {
 
         <div
           class="grid grid-cols-2 md:grid-cols-4 gap-3 relative z-10"
-          role="tablist"
-          aria-label="Signal Path Pipeline Stages"
+          role="group"
+          aria-label="Signal path stages"
         >
           {LAYERS.map((layer) => {
             const isSelected = layer.id === activeLayer;
@@ -252,8 +253,7 @@ export default function SignalPathPreview() {
               <button
                 key={layer.id}
                 type="button"
-                role="tab"
-                aria-selected={isSelected}
+                aria-pressed={isSelected}
                 onClick={() => handleSelect(layer.id)}
                 class={`p-3.5 rounded-xl text-left transition-all duration-200 border cursor-pointer relative overflow-hidden group ${
                   isSelected
@@ -305,6 +305,7 @@ export default function SignalPathPreview() {
       <div
         key={current.id}
         class="rounded-xl bg-(--bg-canvas) border border-(--border-subtle) p-4 sm:p-5 animate-panel-enter"
+        aria-live="polite"
       >
         <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3 pb-4 mb-4 border-b border-(--border-subtle)">
           <div class="space-y-1 max-w-2xl">

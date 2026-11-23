@@ -8,7 +8,7 @@ export const focusLanes: FocusLane[] = [
     headline: 'On-Chain Programs & AMM Mathematics',
     openingSummary:
       'Solana (SVM) and EVM protocol engineering, continuous prediction market design, and automated market maker mathematics.',
-    featuredProjectIds: ['pyron', 'dekant-pm', 'askaround', 'dekantpm'],
+    featuredProjectIds: ['dekant-pm', 'askaround', 'dekantpm'],
     recommendedProjectIds: [
       'bmmath',
       'sub-bin-continues-simulation',
@@ -16,13 +16,7 @@ export const focusLanes: FocusLane[] = [
       'tayadex-backend',
       'scratch-binary-market',
     ],
-    featuredClaimIds: [
-      'pyron-peak-tvl',
-      'pyron-wallets',
-      'pyron-zenith-audit',
-      'dekant-colosseum-top80',
-      'dekant-instructions',
-    ],
+    featuredClaimIds: ['dekant-colosseum-top80', 'dekant-instructions'],
     experienceHighlightIds: ['umbralabs', 'coyab'],
     seo: {
       title: 'Blockchain & Protocol Engineering — Pedram Makanparast',

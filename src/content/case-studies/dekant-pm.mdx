@@ -4,6 +4,9 @@ tagline: "Continuous prediction markets on Solana, developed for the Solana Fron
 projectId: "dekant-pm"
 lane: "protocols"
 scopeTier: "L4"
+narrativeSections:
+  - story
+  - challenges
 technologies:
   - "Rust"
   - "Solana SVM"
@@ -35,9 +38,67 @@ The public repository provides implementation evidence for the on-chain program.
 
 <AmmClusterBlock />
 
+<h2 id="story">The development story</h2>
+
+The commit history shows a project that expanded in layers: first a market model and on-chain instruction surface, then math and trade paths, and finally the supporting service, interface, and operating tools. Repeated review and correction work kept those layers aligned as the product grew.
+
+<div class="story-timeline">
+  <article class="story-stage">
+    <span class="story-stage__node">01</span>
+    <div class="story-stage__content">
+      <h3>Define the market state and instruction surface</h3>
+      <p>Development opened with market-state definitions, creation and administration instructions, and the first trading operations. This set the account model that the later math and product flows had to respect. <a href="https://github.com/pya-h/dekant-pm/commit/8f51de8" target="_blank" rel="noopener noreferrer">Market-state definitions ↗</a></p>
+    </div>
+  </article>
+  <article class="story-stage">
+    <span class="story-stage__node">02</span>
+    <div class="story-stage__content">
+      <h3>Turn the continuous model into trade paths</h3>
+      <p>The math moved from market definitions into AMM behavior. The formulas were revised against the reference model, and the trading API grew to support buy and sell operations that move the market toward a requested price. <a href="https://github.com/pya-h/dekant-pm/commit/51303e7" target="_blank" rel="noopener noreferrer">Trade-to-price path ↗</a></p>
+    </div>
+  </article>
+  <article class="story-stage">
+    <span class="story-stage__node">03</span>
+    <div class="story-stage__content">
+      <h3>Connect the program to services and a client</h3>
+      <p>A backend and indexer were added around the program, followed by market discovery, detail views, and binary, multi-choice, and continuous trading flows. A developer toolkit gave operators a direct way to exercise program operations. <a href="https://github.com/pya-h/dekant-pm/commit/975a1c7" target="_blank" rel="noopener noreferrer">Trading execution flow ↗</a></p>
+    </div>
+  </article>
+  <article class="story-stage">
+    <span class="story-stage__node">04</span>
+    <div class="story-stage__content">
+      <h3>Refine the math, recovery paths, and product feedback</h3>
+      <p>Later passes added simulations and expanded verification while addressing numerical boundaries, indexer recovery, authorization, and client behavior. The work shifted from feature breadth toward making edge cases predictable across the program, service, and interface. <a href="https://github.com/pya-h/dekant-pm/commit/85209a4" target="_blank" rel="noopener noreferrer">Cross-layer review and fixes ↗</a></p>
+    </div>
+  </article>
+</div>
+
 <h2 id="decisions">5. Technical Decisions &amp; Tradeoffs</h2>
 
 The implementation represents continuous market states through bounded bins and fixed-point arithmetic. The public source is the reference for the current program design and its constraints; this page avoids unverified performance or error-rate figures.
+
+<h2 id="challenges">Challenges &amp; how I solved them</h2>
+
+<div class="challenge-grid">
+  <article class="challenge-card">
+    <span class="challenge-card__label">Numerical stability</span>
+    <h3>Large inputs distorted the probability curve</h3>
+    <p>A Taylor approximation used by the normal-density calculation produced invalid position shapes at larger values instead of the expected bell-shaped curves.</p>
+    <p class="challenge-card__solution"><strong>How I Solved It</strong><br />I revisited the approximation path, corrected the calculation, and rewrote the unit coverage around the affected normal-density behavior. <a href="https://github.com/pya-h/dekant-pm/commit/ac87d6402360bb2930f96e1fc9347eff3a1e0f31" target="_blank" rel="noopener noreferrer">Numerical correction and tests ↗</a></p>
+  </article>
+  <article class="challenge-card">
+    <span class="challenge-card__label">Integer boundaries</span>
+    <h3>Reserve scaling could silently truncate</h3>
+    <p>A scaled liquidity reserve could fit in the intermediate integer type but exceed the destination `u64`, allowing a cast to truncate the value.</p>
+    <p class="challenge-card__solution"><strong>How I Solved It</strong><br />I replaced the unchecked cast with a checked conversion that returns a math-overflow error. Boundary tests now assert that oversized inputs fail without partially changing reserves, while values that fit still succeed. <a href="https://github.com/pya-h/dekant-pm/commit/9def299e668452c128bf3ad42573e617453a5db8" target="_blank" rel="noopener noreferrer">Reserve overflow guard ↗</a></p>
+  </article>
+  <article class="challenge-card">
+    <span class="challenge-card__label">Transaction budget</span>
+    <h3>Wide-spread trades hit the compute limit</h3>
+    <p>Trades spanning many bins could exceed the available compute budget, while the client needed to explain the failure without presenting misleading trade information.</p>
+    <p class="challenge-card__solution"><strong>How I Solved It</strong><br />I improved the computation for large-bin, wide-spread trades and updated the client’s transaction feedback so it reports the constraint clearly. <a href="https://github.com/pya-h/dekant-pm/commit/49b3e155e94048f8ac13d922f23a8ac62270bb9c" target="_blank" rel="noopener noreferrer">Compute-budget fix and UI feedback ↗</a></p>
+  </article>
+</div>
 
 <h2 id="verification">6. Verification &amp; Security</h2>
 

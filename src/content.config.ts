@@ -10,6 +10,7 @@ const caseStudies = defineCollection({
     projectId: z.string(),
     lane: z.enum(['protocols', 'backend', 'systems']),
     scopeTier: z.enum(['L4', 'L3', 'L2', 'L1']),
+    narrativeSections: z.array(z.enum(['story', 'challenges'])).default([]),
     featuredMetrics: z.array(z.object({ label: z.string(), value: z.string() })).default([]),
     technologies: z.array(z.string()),
   }).strict(),

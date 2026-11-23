@@ -1,105 +1,103 @@
 ---
-const sections = [
-  { id: 'glance', label: '01 Glance' },
-  { id: 'why', label: '02 Problem' },
-  { id: 'contribution', label: '03 Contribution' },
-  { id: 'system-shape', label: '04 System' },
-  { id: 'decisions', label: '05 Decisions' },
-  { id: 'verification', label: '06 Verify' },
-  { id: 'outcome', label: '07 Outcome' },
-  { id: 'reflection', label: '08 Lessons' },
-  { id: 'explore', label: '09 Source' },
+interface Props {
+  narrativeSections?: string[];
+}
+
+const { narrativeSections = [] } = Astro.props;
+const sectionLabels = [
+  { id: 'glance', label: 'At a glance' },
+  { id: 'why', label: 'The problem' },
+  { id: 'contribution', label: 'Contribution' },
+  { id: 'system-shape', label: 'System shape' },
+  ...(narrativeSections.includes('story') ? [{ id: 'story', label: 'Development story' }] : []),
+  { id: 'decisions', label: 'Key decisions' },
+  ...(narrativeSections.includes('challenges') ? [{ id: 'challenges', label: 'Challenges' }] : []),
+  { id: 'verification', label: 'Verification' },
+  { id: 'outcome', label: 'Outcome' },
+  { id: 'reflection', label: 'Reflection' },
+  { id: 'explore', label: 'Explore source' },
 ];
 ---
 
-<nav
-  id="case-study-nav"
-  class="sticky top-17 z-30 rounded-2xl border border-(--border-strong) glass-panel mb-8 overflow-hidden shadow-lg"
-  aria-label="Case Study Section Jump Navigation"
->
-  <!-- Reading progress bar -->
-  <div class="w-full h-0.5 bg-(--bg-surface-muted)">
-    <div id="reading-progress" class="h-full bg-gradient-to-r from-(--accent-signal) via-(--accent-systems) to-(--accent-violet) w-0 transition-all duration-100"></div>
-  </div>
+<div class="case-study-wayfinding">
+  <details class="case-study-toc__mobile">
+    <summary>On this page <span aria-hidden="true">+</span></summary>
+    <nav aria-label="Case study sections">
+      {sectionLabels.map((section, index) => (
+        <a href={`#${section.id}`} data-cs-target={section.id} class="case-study-toc__link">
+          <span class="case-study-toc__index">{String(index + 1).padStart(2, '0')}</span>
+          <span>{section.label}</span>
+        </a>
+      ))}
+    </nav>
+  </details>
 
-  <div class="px-4 py-2.5 overflow-x-auto">
-    <div class="flex items-center gap-1 min-w-max text-[11px] font-mono">
-      <span class="font-bold text-(--accent-signal) uppercase tracking-wider mr-2 hidden sm:inline">
-        Sections //
-      </span>
-      {sections.map((sec) => (
-        <a
-          href={`#${sec.id}`}
-          data-cs-target={sec.id}
-          class="cs-nav-link px-2.5 py-1 rounded-lg text-(--ink-secondary) hover:text-(--ink-primary) hover:bg-(--bg-surface-muted) transition-all whitespace-nowrap"
-        >
-          {sec.label}
+  <nav class="case-study-toc case-study-toc--desktop" aria-label="Case study sections">
+    <div class="case-study-toc__heading">On this page</div>
+    <div class="case-study-toc__links">
+      {sectionLabels.map((section, index) => (
+        <a href={`#${section.id}`} data-cs-target={section.id} class="case-study-toc__link">
+          <span class="case-study-toc__index">{String(index + 1).padStart(2, '0')}</span>
+          <span>{section.label}</span>
         </a>
       ))}
     </div>
-  </div>
-</nav>
-
-<style>
-  .cs-nav-link.is-active {
-    background-color: var(--accent-signal-dim);
-    color: var(--accent-signal);
-    font-weight: 700;
-  }
-</style>
+  </nav>
+</div>
 
 <script is:inline>
   (function () {
     function initCaseStudyNav() {
-      var nav = document.getElementById('case-study-nav');
-      var bar = document.getElementById('reading-progress');
-      if (!nav) return;
+      if (window.__payaCaseStudyCleanup) window.__payaCaseStudyCleanup();
+      var navs = Array.from(document.querySelectorAll('.case-study-toc, .case-study-toc__mobile nav'));
+      if (!navs.length) return;
 
-      // 1. Reading progress bar
-      var updateBar = function () {
-        if (!bar) return;
-        var docHeight = document.documentElement.scrollHeight - window.innerHeight;
-        if (docHeight <= 0) return;
-        var pct = Math.min(100, Math.max(0, (window.scrollY / docHeight) * 100));
-        bar.style.width = pct + '%';
+      var links = Array.from(document.querySelectorAll('[data-cs-target]'));
+      var sectionIds = Array.from(new Set(links.map(function (link) {
+        return link.getAttribute('data-cs-target');
+      }).filter(Boolean)));
+      var sections = sectionIds
+        .map(function (id) { return id ? document.getElementById(id) : null; })
+        .filter(Boolean);
+      if (!sections.length) return;
+
+      var frame = 0;
+      var mobileMenu = document.querySelector('.case-study-toc__mobile');
+      var closeMobileMenu = function () {
+        if (mobileMenu) mobileMenu.removeAttribute('open');
       };
-      updateBar();
-      window.removeEventListener('scroll', window.__csScrollHandler);
-      window.__csScrollHandler = updateBar;
-      window.addEventListener('scroll', updateBar, { passive: true });
-
-      // 2. Scroll-spy active section highlighting
-      var links = Array.from(nav.querySelectorAll('[data-cs-target]'));
-      if (!('IntersectionObserver' in window) || links.length === 0) return;
-
       var setActive = function (id) {
         links.forEach(function (link) {
-          if (link.getAttribute('data-cs-target') === id) {
-            link.classList.add('is-active');
-          } else {
-            link.classList.remove('is-active');
-          }
+          var active = link.getAttribute('data-cs-target') === id;
+          link.classList.toggle('is-active', active);
+          if (active) link.setAttribute('aria-current', 'location');
+          else link.removeAttribute('aria-current');
         });
       };
-
-      var observer = new IntersectionObserver(
-        function (entries) {
-          entries.forEach(function (entry) {
-            if (entry.isIntersecting) {
-              setActive(entry.target.id);
-            }
-          });
-        },
-        { rootMargin: '-18% 0px -65% 0px', threshold: 0 }
-      );
-
-      links.forEach(function (link) {
-        var id = link.getAttribute('data-cs-target');
-        var heading = id ? document.getElementById(id) : null;
-        if (heading) observer.observe(heading);
-      });
-
-      setActive(links[0].getAttribute('data-cs-target'));
+      var updateProgress = function () {
+        frame = 0;
+        var marker = window.innerHeight * 0.32;
+        var activeSection = sections[0];
+        sections.forEach(function (section) {
+          if (section.getBoundingClientRect().top <= marker) activeSection = section;
+        });
+        setActive(activeSection.id);
+      };
+      var scheduleProgress = function () {
+        if (!frame) frame = window.requestAnimationFrame(updateProgress);
+      };
+      links.forEach(function (link) { link.addEventListener('click', closeMobileMenu); });
+      window.addEventListener('scroll', scheduleProgress, { passive: true });
+      window.addEventListener('resize', scheduleProgress, { passive: true });
+      window.addEventListener('hashchange', scheduleProgress);
+      window.__payaCaseStudyCleanup = function () {
+        window.removeEventListener('scroll', scheduleProgress);
+        window.removeEventListener('resize', scheduleProgress);
+        window.removeEventListener('hashchange', scheduleProgress);
+        links.forEach(function (link) { link.removeEventListener('click', closeMobileMenu); });
+        if (frame) window.cancelAnimationFrame(frame);
+      };
+      updateProgress();
     }
 
     document.addEventListener('astro:page-load', initCaseStudyNav);

@@ -9,59 +9,81 @@ import { withBase } from '../../utils/paths';
 const projectCount = toPublicCatalog().length;
 ---
 
-<section id="hero" class="hero-ambient pt-10 pb-14 sm:pt-14 sm:pb-18 border-b border-(--border-subtle) relative overflow-hidden">
-  <!-- Interactive Continuous AMM & Control-Loop Mathematical Canvas -->
+<section id="hero" class="atlas-hero">
   <HeroWaveCanvas client:idle />
 
-  <div class="max-w-6xl mx-auto px-4 sm:px-6 relative z-10">
-    <!-- Top Telemetry Badges -->
-    <div class="flex flex-wrap items-center gap-2.5 mb-7">
-      <span class="inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-mono font-medium bg-(--accent-systems-dim) text-(--accent-systems) border border-(--accent-systems)/25 glass-panel">
-        <span class="relative flex h-2 w-2">
-          <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-(--accent-systems) opacity-70"></span>
-          <span class="relative inline-flex rounded-full h-2 w-2 bg-(--accent-systems)"></span>
-        </span>
-        <span>Protocol, Backend &amp; Systems Engineering</span>
-      </span>
-      <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-mono glass-panel text-(--ink-secondary) border border-(--border-subtle)">
-        <span>Control Systems · IUST</span>
-      </span>
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 relative z-10">
+    <div class="flex flex-wrap items-center gap-x-5 gap-y-2 mb-8">
+      <span class="atlas-kicker">Engineering portfolio</span>
+      <span class="text-xs text-(--ink-secondary)">Control Systems · IUST</span>
     </div>
 
-    <!-- Asymmetric Bento Hero Grid -->
-    <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-stretch mb-9">
-      <!-- Left 7 cols: Bold Display Positioning -->
-      <div class="lg:col-span-7 flex flex-col justify-between py-1">
-        <div>
-          <h1 class="text-3xl sm:text-5xl lg:text-[3.35rem] font-extrabold tracking-tight text-(--ink-primary) leading-[1.06] mb-5">
-            Engineering <span class="text-gradient-signal">Solana &amp; EVM</span> Protocols, Backends &amp; Compilers.
-          </h1>
-          <p class="text-sm sm:text-base text-(--ink-secondary) leading-relaxed max-w-2xl mb-7">
-            I am <strong class="text-(--ink-primary)">Pedram Makanparast (PaYa)</strong>. I work across Solana (SVM) and EVM protocols, automated market maker (AMM) mathematics, Rust compiler projects, and Go/Python backend systems.
-          </p>
+    <div class="atlas-hero__grid">
+      <div class="min-w-0">
+        <h1 class="atlas-hero__title page-transition-title">
+          Engineering
+          <span class="title-accent">Solana &amp; EVM</span>
+          Protocols, Backends &amp; Compilers.
+        </h1>
+
+        <p class="atlas-hero__lede">
+          I am <strong class="text-(--ink-primary)">Pedram Makanparast (PaYa)</strong>. I work across Solana (SVM) and EVM protocols, automated market maker (AMM) mathematics, Rust compiler projects, and Go/Python backend systems.
+        </p>
+
+        <div class="atlas-hero__actions">
+          <a href={withBase('/projects/')} class="atlas-action atlas-action--primary">
+            Explore {projectCount} projects <span aria-hidden="true">↗</span>
+          </a>
+          <CopyEmailButton client:visible />
         </div>
 
-        <!-- Primary Action Cluster -->
-        <div class="flex flex-wrap items-center gap-2.5 sm:gap-3">
-          <a
-            href={withBase('/projects/')}
-            class="btn-sheen inline-flex items-center gap-2 px-4.5 py-2.5 rounded-xl text-xs font-mono font-bold bg-(--accent-signal-solid) text-white shadow-lg shadow-(--accent-signal-glow) hover:opacity-95 transition-all hover:-translate-y-0.5"
-          >
-            <span>Explore Catalog ({projectCount} Projects)</span>
-            <span>&rarr;</span>
-          </a>
-
-          <CopyEmailButton client:visible />
+        <div class="mt-8 flex flex-wrap items-center gap-x-5 gap-y-2 text-[11px] font-mono text-(--ink-secondary)">
+          <span class="inline-flex items-center gap-2">
+            <span class="w-1.5 h-1.5 rounded-full bg-(--accent-systems)"></span>
+            Solana SVM · EVM
+          </span>
+          <span>Rust · Go · Python</span>
+          <a href={withBase('/about/#timeline')} class="text-(--accent-signal) underline underline-offset-4 hover:text-(--ink-primary)">Experience &amp; background</a>
         </div>
       </div>
 
-      <!-- Right 5 cols: Interactive Role Spotlight Card with Rotating Conic Beam -->
-      <div class="lg:col-span-5">
+      <div class="atlas-hero__visual">
+        <div class="signal-orbit" aria-hidden="true">
+          <svg viewBox="0 0 520 460" fill="none">
+            <defs>
+              <linearGradient id="atlas-signal-gradient" x1="72" y1="94" x2="446" y2="365" gradientUnits="userSpaceOnUse">
+                <stop stop-color="var(--accent-signal)" />
+                <stop offset="0.52" stop-color="var(--accent-systems)" />
+                <stop offset="1" stop-color="var(--accent-violet)" />
+              </linearGradient>
+              <pattern id="atlas-dot-grid" width="18" height="18" patternUnits="userSpaceOnUse">
+                <circle cx="1" cy="1" r="1" fill="var(--grid-dot)" />
+              </pattern>
+            </defs>
+            <circle cx="260" cy="230" r="190" fill="url(#atlas-dot-grid)" />
+            <ellipse class="signal-orbit__ring" cx="260" cy="230" rx="210" ry="117" transform="rotate(-28 260 230)" />
+            <ellipse class="signal-orbit__ring signal-orbit__ring--inner" cx="260" cy="230" rx="148" ry="205" transform="rotate(37 260 230)" />
+            <path class="signal-orbit__path" d="M72 298C124 292 145 159 207 165C271 171 264 320 328 309C382 300 391 198 448 185" />
+            <circle class="signal-orbit__node" cx="72" cy="298" r="7" />
+            <circle class="signal-orbit__node signal-orbit__node--teal" cx="207" cy="165" r="7" />
+            <circle class="signal-orbit__node" cx="328" cy="309" r="7" />
+            <circle class="signal-orbit__node signal-orbit__node--teal" cx="448" cy="185" r="7" />
+            <circle cx="260" cy="230" r="3" fill="var(--accent-status-visual)" />
+          </svg>
+        </div>
         <HeroRoleSpotlight client:load />
       </div>
     </div>
 
-    <!-- Full-Width Connected Signal Path Topology -->
-    <SignalPathPreview client:visible />
+    <div class="mt-14 sm:mt-20 pt-7 border-t border-(--border-subtle)">
+      <div class="flex flex-wrap items-end justify-between gap-3 mb-4">
+        <div>
+          <div class="atlas-kicker">A connected view of the work</div>
+          <p class="mt-2 text-sm sm:text-base font-semibold text-(--ink-primary)">Program <span class="text-(--accent-signal)">→</span> Indexer <span class="text-(--accent-systems)">→</span> API <span class="text-(--accent-violet)">→</span> Product</p>
+        </div>
+        <span class="hidden sm:inline text-[10px] font-mono uppercase tracking-wider text-(--ink-secondary)">Select a layer to explore proof</span>
+      </div>
+      <SignalPathPreview client:visible />
+    </div>
   </div>
 </section>

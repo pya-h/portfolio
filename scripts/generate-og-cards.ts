@@ -81,11 +81,11 @@ for (const lane of focusLanes) {
   });
 }
 
-for (const project of toPublicCatalog().filter((record) => record.caseStudySlug)) {
+for (const project of toPublicCatalog().filter((record) => record.caseStudySlug || record.sourceVisibility === 'private-nda')) {
   cards.set(`project-${project.slug}.svg`, {
     title: project.title,
     subtitle: project.tagline,
-    eyebrow: 'Project case study',
+    eyebrow: project.sourceVisibility === 'private-nda' ? 'Public product' : 'Project case study',
     accent: project.primaryLane === 'protocols' ? '#3558d4' : project.primaryLane === 'backend' ? '#13776b' : '#80500f',
   });
 }

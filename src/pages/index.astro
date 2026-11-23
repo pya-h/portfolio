@@ -15,8 +15,8 @@ const publicProjects = toPublicCatalog();
 const publicSkills = toPublicSkills();
 const publicExperiences = toPublicExperiences();
 const catalogCount = publicProjects.length;
-const topFlagships = featuredProjects.slice(0, 2); // Pyron, DekantPM (wider Bento hero tiles)
-const secondaryFlagships = featuredProjects.slice(2); // Vela, OnlinePricerBot, AccessMan
+const topFlagships = featuredProjects.slice(0, 2);
+const secondaryFlagships = featuredProjects.slice(2);
 
 const homeSections = [
   { id: 'hero', code: '01', label: 'Signal Path' },
@@ -44,31 +44,22 @@ const homeSections = [
   <ProofStrip />
 
   <!-- 3. Asymmetric Bento Flagship Showcase -->
-  <section id="flagships" class="py-14 sm:py-18 border-b border-(--border-subtle) scroll-mt-16" aria-label="Featured Systems Bento Showcase">
-    <div class="max-w-6xl mx-auto px-4 sm:px-6">
-      <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-8 reveal-item">
-        <div>
-          <div class="text-[11px] font-mono uppercase tracking-wider text-(--accent-signal) font-bold mb-1">
-            03 // Flagship Engineering Showcase
+  <section id="flagships" class="atlas-section section-spine scroll-mt-20" aria-label="Featured engineering projects">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6">
+      <div class="atlas-section__heading">
+        <div class="atlas-section__number">03 / WORK</div>
+        <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-5">
+          <div>
+            <span class="atlas-kicker">Selected systems</span>
+            <h2 class="atlas-section__title mt-3">Protocols, compilers &amp; backend systems.</h2>
+            <p class="atlas-section__intro">Each project pairs a quick overview with stack links and available public verification.</p>
           </div>
-          <h2 class="text-2xl sm:text-3xl font-extrabold text-(--ink-primary) tracking-tight">
-            Featured Protocols, Compilers &amp; Backend Systems
-          </h2>
-          <p class="text-xs sm:text-sm text-(--ink-secondary) mt-1 max-w-2xl">
-            Each card includes an overview, stack links into the Catalog, and available public verification.
-          </p>
+          <a href={withBase('/projects/')} class="atlas-action shrink-0">
+            Browse all {catalogCount} <span aria-hidden="true">↗</span>
+          </a>
         </div>
-
-        <a
-          href={withBase('/projects/')}
-          class="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl border border-(--border-strong) bg-(--bg-surface) text-xs font-mono font-semibold text-(--ink-primary) hover:border-(--accent-signal) transition-all hover:-translate-y-0.5 self-start sm:self-auto shrink-0"
-        >
-          <span>Full {catalogCount}-Project Catalog</span>
-          <span>&rarr;</span>
-        </a>
       </div>
 
-      <!-- 12-Col Staggered Bento Grid -->
       <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
         {topFlagships.map((project, idx) => (
           <ProjectCard project={project} featuredWide={true} staggerIndex={idx} />
@@ -79,7 +70,7 @@ const homeSections = [
       </div>
 
       <!-- Connected Portal Tile to Catalog & 8-Repo AMM Research Cluster -->
-      <div class="mt-6 bento-card rounded-2xl p-5 sm:p-6 flex flex-col md:flex-row items-start md:items-center justify-between gap-4 bg-gradient-to-r from-(--bg-surface) via-(--bg-surface) to-(--accent-signal-dim)/40 reveal-item">
+      <div class="catalog-bridge mt-7 flex flex-col md:flex-row items-start md:items-center justify-between gap-5 scroll-enter">
         <div class="space-y-1">
           <div class="flex items-center gap-2 text-[11px] font-mono uppercase tracking-wider text-(--accent-systems) font-bold">
             <span>Multi-Account Code Provenance</span>
@@ -112,19 +103,14 @@ const homeSections = [
   </section>
 
   <!-- 4. Connected Role Lenses -->
-  <section id="lanes" class="py-14 sm:py-18 border-b border-(--border-subtle) bg-(--bg-surface)/60 scroll-mt-16" aria-label="Specialized Engineering Lanes">
-    <div class="max-w-6xl mx-auto px-4 sm:px-6">
-      <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-8 reveal-item">
+  <section id="lanes" class="atlas-section section-spine bg-(--bg-surface)/55 scroll-mt-20" aria-label="Specialized engineering lanes">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6">
+      <div class="atlas-section__heading">
+        <div class="atlas-section__number">04 / LENSES</div>
         <div>
-          <div class="text-[11px] font-mono uppercase tracking-wider text-(--accent-systems) font-bold mb-1">
-            04 // Role-Targeted Lenses
-          </div>
-          <h2 class="text-2xl sm:text-3xl font-extrabold text-(--ink-primary) tracking-tight">
-            Three Core Engineering Disciplines
-          </h2>
-          <p class="text-xs sm:text-sm text-(--ink-secondary) mt-1 max-w-xl">
-            Curated deep-dives tailoring project order, sourced evidence, and architecture stories per target engineering track.
-          </p>
+          <span class="atlas-kicker" style="color: var(--accent-systems)">Three connected disciplines</span>
+          <h2 class="atlas-section__title mt-3">Choose the engineering lens that fits.</h2>
+          <p class="atlas-section__intro">Each path reshapes the project order and evidence around a different role focus.</p>
         </div>
       </div>
 
@@ -135,16 +121,15 @@ const homeSections = [
           return (
             <a
               href={withBase(`/focus/${lane.slug}/`)}
-              class="bento-card bento-card-interactive reveal-item p-6 rounded-2xl flex flex-col justify-between text-decoration-none group relative overflow-hidden"
-              style={`--stagger: ${idx};`}
+              class="lane-card reveal-item scroll-enter flex flex-col justify-between group relative overflow-hidden"
+              style={`--stagger: ${idx}; --lane-accent: ${accent};`}
             >
-              <div class="absolute top-0 inset-x-0 h-0.5" style={`background-color: ${accent};`}></div>
               <div>
                 <div class="flex items-center justify-between text-xs font-mono font-bold uppercase mb-2" style={`color: ${accent};`}>
                   <span>Lane 0{idx + 1} // {lane.slug}</span>
                   <span class="group-hover:translate-x-1 transition-transform">&rarr;</span>
                 </div>
-                <h3 class="text-lg font-extrabold text-(--ink-primary) tracking-tight mb-2 group-hover:text-(--accent-signal) transition-colors">
+                <h3 class="text-xl font-extrabold text-(--ink-primary) tracking-tight mb-2 group-hover:text-(--accent-signal) transition-colors">
                   {lane.title}
                 </h3>
                 <p class="text-xs text-(--ink-secondary) leading-relaxed mb-5">
@@ -152,7 +137,7 @@ const homeSections = [
                 </p>
               </div>
 
-              <div class="pt-3 border-t border-(--border-subtle) flex items-center justify-between text-[11px] font-mono text-(--ink-primary)">
+              <div class="pt-4 mt-6 border-t border-(--border-subtle) flex items-center justify-between text-[11px] font-mono text-(--ink-primary)">
                 <span>{lane.featuredProjectIds.length + lane.recommendedProjectIds.length} curated systems</span>
                 <span style={`color: ${accent};`}>Enter Lens &rarr;</span>
               </div>
@@ -164,32 +149,39 @@ const homeSections = [
   </section>
 
   <!-- 5. Unified Skills + Role Evidence Workbench -->
-  <section id="skills" class="py-14 sm:py-18 border-b border-(--border-subtle) scroll-mt-16" aria-label="Skills & Verifiable Evidence Workbench">
-    <div class="max-w-6xl mx-auto px-4 sm:px-6 reveal-item">
+  <section id="skills" class="atlas-section section-spine scroll-mt-20" aria-label="Skills and verifiable evidence">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6">
+      <div class="atlas-section__heading">
+        <div class="atlas-section__number">05 / PROOF</div>
+        <div>
+          <span class="atlas-kicker" style="color: var(--accent-systems)">Interactive evidence graph</span>
+          <h2 class="atlas-section__title mt-3">Capabilities connected to the work.</h2>
+          <p class="atlas-section__intro">Filter by domain or experience area, then open a capability to inspect related public systems.</p>
+        </div>
+      </div>
+      <div class="atlas-section__body">
       <SkillEvidenceMatrix
         client:visible
         skills={publicSkills}
         projects={publicProjects}
         experiences={publicExperiences}
       />
+      </div>
     </div>
   </section>
 
   <!-- 6. Linked Career Experience Timeline -->
-  <section id="experience" class="py-14 sm:py-18 border-b border-(--border-subtle) bg-(--bg-surface)/60 scroll-mt-16" aria-label="Experience Areas">
-    <div class="max-w-5xl mx-auto px-4 sm:px-6">
-      <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-8 pb-4 border-b border-(--border-subtle) reveal-item">
-        <div>
-          <div class="text-[11px] font-mono uppercase tracking-wider text-(--accent-status) font-bold mb-1">
-            06 // Career
+  <section id="experience" class="atlas-section section-spine bg-(--bg-surface)/55 scroll-mt-20" aria-label="Experience areas">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6">
+      <div class="atlas-section__heading">
+        <div class="atlas-section__number">06 / CAREER</div>
+        <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-5">
+          <div>
+            <span class="atlas-kicker" style="color: var(--accent-status)">Where the work connects</span>
+            <h2 class="atlas-section__title mt-3">Experience areas.</h2>
           </div>
-          <h2 class="text-2xl sm:text-3xl font-extrabold text-(--ink-primary) tracking-tight">
-            Experience Areas
-          </h2>
+          <a href={withBase('/about/')} class="atlas-action shrink-0">Background &amp; public projects <span aria-hidden="true">↗</span></a>
         </div>
-        <a href={withBase('/about/')} class="text-xs font-mono font-semibold text-(--accent-signal) hover:underline">
-          Background &amp; Public Projects &rarr;
-        </a>
       </div>
 
       <ExperienceList />
@@ -197,9 +189,10 @@ const homeSections = [
   </section>
 
   <!-- 7. High-Craft Contact Portal -->
-  <section id="contact" class="py-16 sm:py-20 hero-ambient scroll-mt-16" aria-label="Contact">
-    <div class="max-w-4xl mx-auto px-4 sm:px-6 reveal-item">
-      <div class="bento-card border-beam-card rounded-3xl p-8 sm:p-12 text-center relative overflow-hidden">
+  <section id="contact" class="contact-closer atlas-section scroll-mt-20" aria-label="Contact">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 reveal-item">
+      <div class="contact-panel relative overflow-hidden">
+        <div class="contact-panel__index" aria-hidden="true">07</div>
         <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-(--accent-systems-dim) text-(--accent-systems) font-mono text-xs font-semibold mb-4 border border-(--accent-systems)/20">
           <span class="w-1.5 h-1.5 rounded-full bg-(--accent-systems) animate-pulse-subtle"></span>
           <span>Contact &amp; Engineering Roles</span>

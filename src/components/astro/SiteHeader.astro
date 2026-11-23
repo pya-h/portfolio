@@ -1,6 +1,5 @@
 ---
 import ThemeToggle from '../islands/ThemeToggle';
-import { toPublicCatalog } from '../../data/registry';
 import { withBase } from '../../utils/paths';
 
 interface Props {
@@ -12,137 +11,143 @@ const basePath = import.meta.env.BASE_URL.replace(/\/$/, '');
 const normalizedPath = basePath && currentPath.startsWith(basePath)
   ? currentPath.slice(basePath.length) || '/'
   : currentPath;
-const catalogCount = toPublicCatalog().length;
+
+const mainLinks = [
+  { href: '/', label: 'Overview' },
+  { href: '/projects/', label: 'Catalog' },
+  { href: '/about/#timeline', label: 'Experience' },
+  { href: '/about/', label: 'About' },
+];
+
+const focusLinks = [
+  { href: '/focus/protocols/', label: 'Protocols & AMMs', accent: 'var(--accent-signal)' },
+  { href: '/focus/backend/', label: 'Backend & Data', accent: 'var(--accent-systems)' },
+  { href: '/focus/systems/', label: 'Systems & Compilers', accent: 'var(--accent-status)' },
+];
 
 const isActive = (path: string) => {
-  if (path === '/') return normalizedPath === '/';
-  return normalizedPath.startsWith(path);
+  const route = path.split('#')[0];
+  if (route === '/') return normalizedPath === '/';
+  return normalizedPath.startsWith(route);
 };
-
-const primaryNav: { href: string; label: string; badge?: string; hideBelowXL?: boolean }[] = [
-  { href: '/', label: 'Overview' },
-  { href: '/projects/', label: 'Catalog', badge: String(catalogCount) },
-  { href: '/about/#timeline', label: 'Experience', hideBelowXL: true },
-  { href: '/about/', label: 'About' },
-  { href: '/#contact', label: 'Contact', hideBelowXL: true },
-];
-
-const lensNav = [
-  { href: '/focus/protocols/', label: 'Protocols', dot: 'bg-(--accent-signal)' },
-  { href: '/focus/backend/', label: 'Backend', dot: 'bg-(--accent-systems)' },
-  { href: '/focus/systems/', label: 'Systems', dot: 'bg-(--accent-status)' },
-];
-
 ---
 
-<header class="sticky top-0 z-40 w-full border-b border-(--border-subtle) glass-panel">
-  <div class="max-w-6xl mx-auto px-4 sm:px-6 h-15 flex items-center justify-between gap-3">
-    <!-- Left: Brand Identity -->
-    <div class="flex items-center gap-4 lg:gap-6">
-      <a href={withBase('/')} class="flex items-center gap-2.5 group text-decoration-none shrink-0">
-        <span class="relative w-7 h-7 rounded-lg bg-(--ink-primary) text-(--bg-canvas) font-mono text-xs font-extrabold flex items-center justify-center transition-transform group-hover:scale-105 shadow-xs">
-          P
-          <span class="absolute -top-0.5 -right-0.5 w-2 h-2 rounded-full bg-(--accent-systems) ring-2 ring-(--bg-canvas)"></span>
-        </span>
-        <div class="flex flex-col leading-none">
-          <span class="font-mono text-sm font-bold tracking-tight text-(--ink-primary) group-hover:text-(--accent-signal) transition-colors">
-            PaYa
-          </span>
-          <span class="hidden sm:block text-[10px] font-mono text-(--ink-secondary) mt-0.5">
-            Pedram Makanparast
-          </span>
-        </div>
-      </a>
+<header class="site-header">
+  <div class="site-header__inner max-w-7xl mx-auto px-4 sm:px-6">
+    <a href={withBase('/')} class="flex items-center gap-3 shrink-0 group" aria-label="PaYa, overview">
+      <span class="relative grid place-items-center w-9 h-9 rounded-xl bg-(--ink-primary) text-(--bg-canvas) font-mono text-sm font-bold transition-transform group-hover:-rotate-6">
+        P
+        <span class="absolute -right-1 -top-1 w-2.5 h-2.5 rounded-full bg-(--accent-systems) ring-2 ring-(--bg-canvas)"></span>
+      </span>
+      <span class="leading-tight">
+        <span class="block font-mono text-sm font-bold tracking-tight text-(--ink-primary) group-hover:text-(--accent-signal)">PaYa</span>
+        <span class="hidden sm:block text-[10px] text-(--ink-secondary)">Systems · Protocols · Backend</span>
+      </span>
+    </a>
 
-      <!-- Main Nav -->
-      <nav class="hidden md:flex items-center gap-1" aria-label="Main navigation">
-        {primaryNav.map((item) => {
-          const active = !item.href.includes('#') && isActive(item.href);
-          return (
-            <a
-              href={withBase(item.href)}
-              class={`${item.hideBelowXL ? 'hidden xl:inline-flex' : 'inline-flex'} items-center gap-1.5 px-3 py-1.5 text-xs font-medium rounded-lg transition-colors ${
-                active
-                  ? 'bg-(--accent-signal-dim) text-(--accent-signal) font-semibold border border-(--accent-signal)/30'
-                  : 'text-(--ink-secondary) hover:text-(--ink-primary) hover:bg-(--bg-surface-muted)'
-              }`}
-              aria-current={active ? 'page' : undefined}
-            >
+    <nav class="hidden lg:flex items-center gap-1" aria-label="Primary navigation">
+      {mainLinks.map((item) => {
+        const active = !item.href.includes('#') && isActive(item.href);
+        return (
+          <a
+            href={withBase(item.href)}
+            class={`site-nav-link ${item.label === 'Experience' ? 'hidden xl:inline-flex' : ''}`}
+            aria-current={active ? 'page' : undefined}
+          >
+            {item.label}
+          </a>
+        );
+      })}
+      <details class="site-menu">
+        <summary class="font-mono text-[11px] font-semibold">
+          Focus lanes
+          <svg aria-hidden="true" viewBox="0 0 16 16" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.7">
+            <path d="m3 6 5 5 5-5" />
+          </svg>
+        </summary>
+        <div class="site-menu__panel">
+          <div class="site-menu__panel-label">Choose an engineering lens</div>
+          {focusLinks.map((item) => (
+            <a href={withBase(item.href)} aria-current={isActive(item.href) ? 'page' : undefined}>
               <span>{item.label}</span>
-              {item.badge && (
-                <span class="px-1.5 py-0.2 rounded-full text-[10px] font-mono bg-(--bg-canvas) text-(--ink-secondary) border border-(--border-subtle) tabular">
-                  {item.badge}
-                </span>
-              )}
+              <span class="w-2 h-2 rounded-full" style={`background: ${item.accent}`}></span>
             </a>
-          );
-        })}
-
-        <!-- Segmented Focus Lens Group -->
-        <div class="ml-2 pl-2 border-l border-(--border-subtle) flex items-center gap-1" role="group" aria-label="Role Focus Lenses">
-          <span class="text-[10px] font-mono uppercase tracking-wider text-(--ink-secondary) px-1.5 hidden xl:inline">
-            Lens:
-          </span>
-          <div class="inline-flex items-center p-0.5 rounded-lg bg-(--bg-surface-muted) border border-(--border-subtle)">
-            {lensNav.map((item) => {
-              const active = isActive(item.href);
-              return (
-                <a
-                  href={withBase(item.href)}
-                  class={`inline-flex items-center gap-1.5 px-2.5 py-1 text-[11px] font-mono rounded-md transition-colors ${
-                    active
-                      ? 'bg-(--bg-surface) text-(--ink-primary) font-semibold shadow-xs'
-                      : 'text-(--ink-secondary) hover:text-(--ink-primary)'
-                  }`}
-                  aria-current={active ? 'page' : undefined}
-                >
-                  <span class={`w-1.5 h-1.5 rounded-full ${item.dot}`}></span>
-                  <span>{item.label}</span>
-                </a>
-              );
-            })}
-          </div>
+          ))}
         </div>
-      </nav>
-    </div>
+      </details>
+    </nav>
 
-    <!-- Right: GitHub and Theme Toggle -->
-    <div class="flex items-center gap-2">
-      <a
-        href="https://github.com/pya-h"
-        target="_blank"
-        rel="noopener noreferrer"
-        class="hidden sm:inline-flex items-center gap-1.5 px-2.5 h-8 text-xs font-mono text-(--ink-secondary) hover:text-(--ink-primary) rounded-lg border border-(--border-subtle) bg-(--bg-surface-muted) hover:border-(--border-strong) transition-colors"
-        title="GitHub @pya-h"
-      >
-        <svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-          <path d="M15 22v-4a4.8 4.8 0 0 0-1-3.5c3 0 6-2 6-5.5.08-1.25-.27-2.48-1-3.5.28-1.15.28-2.35 0-3.5 0 0-1 0-3 1.5-2.64-.5-5.36-.5-8 0C6 2 5 2 5 2c-.3 1.15-.3 2.35 0 3.5A5.403 5.403 0 0 0 4 9c0 3.5 3 5.5 6 5.5-.39.49-.68 1.05-.85 1.65-.17.6-.22 1.23-.15 1.85v4" />
-          <path d="M9 18c-4.51 2-5-2-7-2" />
-        </svg>
-        <span class="hidden lg:inline">pya-h</span>
+    <div class="flex items-center gap-2 shrink-0">
+      <a href={withBase('/#contact')} class="hidden sm:inline-flex atlas-action atlas-action--primary min-h-9 px-3 py-1.5 text-[10px]">
+        Let&rsquo;s talk <span aria-hidden="true">↗</span>
       </a>
-
       <ThemeToggle client:load />
+      <details class="site-menu lg:hidden">
+        <summary aria-label="Site navigation" class="font-mono text-[11px] font-semibold">
+          <svg aria-hidden="true" viewBox="0 0 20 20" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round">
+            <path d="M3 5h14M3 10h14M3 15h14" />
+          </svg>
+          <span class="hidden sm:inline">Menu</span>
+        </summary>
+        <div class="site-menu__panel">
+          <nav aria-label="Site navigation">
+            {mainLinks.map((item) => (
+              <a href={withBase(item.href)} aria-current={isActive(item.href) ? 'page' : undefined}>{item.label}</a>
+            ))}
+          </nav>
+          <div class="site-menu__panel-rule"></div>
+          <div class="site-menu__panel-label">Focus lanes</div>
+          {focusLinks.map((item) => (
+            <a href={withBase(item.href)} aria-current={isActive(item.href) ? 'page' : undefined}>
+              <span>{item.label}</span>
+              <span class="w-2 h-2 rounded-full" style={`background: ${item.accent}`}></span>
+            </a>
+          ))}
+          <div class="site-menu__panel-rule"></div>
+          <a href={withBase('/#contact')}>Contact <span aria-hidden="true">↗</span></a>
+        </div>
+      </details>
     </div>
-  </div>
-
-  <!-- Mobile subnav row -->
-  <div class="md:hidden border-t border-(--border-subtle) bg-(--bg-surface)/90 px-4 py-1.5 flex items-center gap-1.5 overflow-x-auto text-xs">
-    {[...primaryNav, ...lensNav].map((item) => {
-      const active = !item.href.includes('#') && isActive(item.href);
-      return (
-        <a
-          href={withBase(item.href)}
-          class={`px-2.5 py-1 rounded-md whitespace-nowrap font-mono text-[11px] ${
-            active
-              ? 'bg-(--accent-signal-dim) text-(--accent-signal) font-semibold'
-              : 'text-(--ink-secondary)'
-          }`}
-          aria-current={active ? 'page' : undefined}
-        >
-          {item.label}
-        </a>
-      );
-    })}
   </div>
 </header>
+
+<script is:inline>
+  (function () {
+    function initSiteMenus() {
+      if (window.__payaHeaderMenusCleanup) window.__payaHeaderMenusCleanup();
+      var menus = Array.from(document.querySelectorAll('.site-menu'));
+      if (!menus.length) return;
+
+      var closeMenus = function () {
+        menus.forEach(function (menu) { menu.removeAttribute('open'); });
+      };
+      var onPointerDown = function (event) {
+        if (event.target instanceof Element && event.target.closest('.site-menu')) return;
+        closeMenus();
+      };
+      var onClick = function (event) {
+        if (event.target instanceof Element && event.target.closest('.site-menu a')) closeMenus();
+      };
+      var onKeyDown = function (event) {
+        if (event.key !== 'Escape') return;
+        var openMenu = menus.find(function (menu) { return menu.hasAttribute('open'); });
+        if (!openMenu) return;
+        closeMenus();
+        var summary = openMenu.querySelector('summary');
+        if (summary) summary.focus();
+      };
+
+      document.addEventListener('pointerdown', onPointerDown);
+      document.addEventListener('click', onClick);
+      document.addEventListener('keydown', onKeyDown);
+      window.__payaHeaderMenusCleanup = function () {
+        document.removeEventListener('pointerdown', onPointerDown);
+        document.removeEventListener('click', onClick);
+        document.removeEventListener('keydown', onKeyDown);
+      };
+    }
+
+    document.addEventListener('astro:page-load', initSiteMenus);
+    initSiteMenus();
+  })();
+</script>

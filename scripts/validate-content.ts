@@ -89,11 +89,28 @@ for (const project of toPublicCatalog()) {
   if (project.metrics.some((metric) => metric.claimId)) errors.push(`Claim metric leaked from public catalog project "${project.id}".`);
   if (project.primaryRepository?.isPrivate) errors.push(`Private repository leaked from public project "${project.id}".`);
   if (project.sourceVisibility === 'private-nda') {
-    if (project.languages.length || project.stack.length || project.secondaryRepositories.length) {
+    const restrictedFields = [
+      'primaryLane', 'secondaryLanes', 'ecosystem', 'devAreas', 'stage', 'scopeTier', 'account',
+      'caseStudySlug', 'year', 'ownership', 'teamContext',
+    ] as const;
+    if (restrictedFields.some((field) => project[field] !== undefined)) {
+      errors.push(`NDA-summary project "${project.id}" exposes restricted classification or ownership metadata.`);
+    }
+    if (project.title !== 'Pyron Protocol' || project.tagline !== 'Public product link · details pending review' ||
+      project.summary !== 'Further project details are pending owner review.') {
+      errors.push(`NDA-summary project "${project.id}" contains non-approved public copy.`);
+    }
+    if (project.primaryRepository || project.languages.length || project.stack.length || project.secondaryRepositories.length) {
       errors.push(`NDA-summary project "${project.id}" exposes implementation details in the public projection.`);
     }
-    if (project.signalLayers.some((layer) => layer !== 'product')) {
-      errors.push(`NDA-summary project "${project.id}" exposes internal system layers in the public projection.`);
+    if ((project.signalLayers?.length ?? 0) || project.metrics.length || project.claimIds.length || project.hasTestSuite) {
+      errors.push(`NDA-summary project "${project.id}" exposes unreviewed evidence in the public projection.`);
+    }
+    if (project.featured || project.featuredOrder !== undefined) {
+      errors.push(`NDA-summary project "${project.id}" exposes internal catalog ranking metadata.`);
+    }
+    if (project.liveUrl !== 'https://pyron.fi') {
+      errors.push(`NDA-summary project "${project.id}" is missing its approved public product link.`);
     }
   }
 }
@@ -168,8 +185,34 @@ for (const name of caseStudyFiles) {
     const project = allProjects.find((entry) => entry.id === projectId);
     if (project?.caseStudySlug !== slug) errors.push(`Case study "${name}" does not match project "${projectId}" caseStudySlug.`);
   }
-  const requiredSections = ['glance', 'why', 'contribution', 'system-shape', 'decisions', 'verification', 'outcome', 'reflection', 'explore'];
-  const sectionPositions = requiredSections.map((section) => {
+  const narrativeBlock = content.match(/^narrativeSections:\s*\n((?:\s+-[^\n]*\n?)*)/m)?.[1] ?? '';
+  const narrativeSections = [...narrativeBlock.matchAll(/^\s+-\s*([^\s#]+)\s*$/gm)].map((match) => match[1]);
+  const supportedNarrativeSections = new Set(['story', 'challenges']);
+  for (const section of narrativeSections) {
+    if (!supportedNarrativeSections.has(section)) errors.push(`Case study "${name}" declares unsupported narrative section "${section}".`);
+  }
+  if (new Set(narrativeSections).size !== narrativeSections.length) {
+    errors.push(`Case study "${name}" declares a duplicate narrative section.`);
+  }
+  const narrativeOrder = [
+    'glance',
+    'why',
+    'contribution',
+    'system-shape',
+    ...(narrativeSections.includes('story') ? ['story'] : []),
+    'decisions',
+    ...(narrativeSections.includes('challenges') ? ['challenges'] : []),
+    'verification',
+    'outcome',
+    'reflection',
+    'explore',
+  ];
+  for (const section of ['story', 'challenges']) {
+    const declared = narrativeSections.includes(section);
+    const present = new RegExp(`<h2[^>]+id=["']${section}["']`, 'i').test(content);
+    if (declared !== present) errors.push(`Case study "${name}" must declare and render optional section "${section}" together.`);
+  }
+  const sectionPositions = narrativeOrder.map((section) => {
     const position = content.search(new RegExp(`<h2[^>]+id=["']${section}["']`, 'i'));
     if (position < 0) {
       errors.push(`Case study "${name}" is missing section "${section}".`);
@@ -177,7 +220,7 @@ for (const name of caseStudyFiles) {
     return position;
   });
   if (sectionPositions.every((position) => position >= 0) && sectionPositions.some((position, index) => index > 0 && position <= sectionPositions[index - 1])) {
-    errors.push(`Case study "${name}" sections are not in the required 9-part order.`);
+    errors.push(`Case study "${name}" sections are not in the required narrative order.`);
   }
   if (/^year\s*:/m.test(content)) errors.push(`Case study "${name}" exposes an unreviewed project year.`);
   const featuredMetrics = content.match(/^featuredMetrics\s*:/m);

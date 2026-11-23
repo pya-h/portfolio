@@ -28,8 +28,8 @@ const LENSES: LensSpec[] = [
       { label: 'Research', value: 'Continuous markets' },
     ],
     stack: ['Rust', 'Solana', 'Anchor', 'Solidity', 'Fixed-Point'],
-    flagshipTitle: 'Pyron Case Study',
-    flagshipHref: '/projects/pyron/',
+    flagshipTitle: 'DekantPM Case Study',
+    flagshipHref: '/projects/dekant-pm/',
     laneHref: '/focus/protocols/',
   },
   {
@@ -69,7 +69,7 @@ export default function HeroRoleSpotlight() {
   const active = LENSES.find((l) => l.id === selected) || LENSES[0];
 
   return (
-    <div class="bento-card border-beam-card rounded-2xl p-5 flex flex-col justify-between h-full overflow-hidden">
+    <div class="atlas-panel role-lens p-5 sm:p-6 flex flex-col justify-between min-h-[20rem] overflow-hidden">
       <div>
         <div class="flex items-center justify-between gap-2 mb-3">
           <span class="text-[10px] font-mono uppercase tracking-wider text-(--ink-secondary) flex items-center gap-1.5">
@@ -82,19 +82,14 @@ export default function HeroRoleSpotlight() {
         </div>
 
         {/* Lens Switcher Tabs */}
-        <div
-          class="grid grid-cols-3 gap-1 p-1 rounded-xl bg-(--bg-surface-muted) border border-(--border-subtle) mb-4"
-          role="tablist"
-          aria-label="Quick Role Fit Switcher"
-        >
+        <div class="grid grid-cols-3 gap-1 p-1 rounded-xl bg-(--bg-surface-muted) border border-(--border-subtle) mb-4" role="group" aria-label="Choose an engineering focus">
           {LENSES.map((lens) => {
             const isSel = lens.id === selected;
             return (
               <button
                 key={lens.id}
                 type="button"
-                role="tab"
-                aria-selected={isSel}
+                aria-pressed={isSel}
                 onClick={() => setSelected(lens.id)}
                 class={`py-1.5 px-2 rounded-lg text-xs font-mono cursor-pointer transition-all ${
                   isSel
@@ -109,7 +104,7 @@ export default function HeroRoleSpotlight() {
         </div>
 
         {/* Animated Active Lens Details */}
-        <div key={active.id} class="space-y-3 animate-panel-enter">
+        <div key={active.id} class="space-y-3 animate-panel-enter" aria-live="polite">
           <div>
             <h2 class="text-sm font-bold text-(--ink-primary)" style={{ color: active.accent }}>
               {active.title}

@@ -25,8 +25,8 @@ export default function ProjectCardTabs({
   hasTestSuite,
   sourceVisibility,
 }: Props) {
-  const [tab, setTab] = useState<'summary' | 'architecture' | 'ownership'>('summary');
-  const tabs = [
+  const [activePanel, setActivePanel] = useState<'summary' | 'architecture' | 'ownership'>('summary');
+  const tabs: { id: 'summary' | 'architecture' | 'ownership'; label: string }[] = [
     { id: 'summary' as const, label: 'Overview' },
     ...(sourceVisibility === 'private-nda' || (!languages.length && !stack.length)
       ? []
@@ -41,17 +41,17 @@ export default function ProjectCardTabs({
       {/* Segmented Pill Tabs */}
       <div
         class="inline-flex items-center gap-1 p-1 rounded-lg bg-(--bg-surface-muted) border border-(--border-subtle) mb-3"
-        role="tablist"
+        role="group"
+        aria-label="Project details"
       >
         {tabs.map((item) => {
-          const isActive = tab === item.id;
+          const isActive = activePanel === item.id;
           return (
             <button
               key={item.id}
               type="button"
-              role="tab"
-              aria-selected={isActive}
-              onClick={() => setTab(item.id as any)}
+              aria-pressed={isActive}
+              onClick={() => setActivePanel(item.id)}
               class={`px-2.5 py-1 text-[11px] font-mono rounded-md cursor-pointer transition-all ${
                 isActive
                   ? 'bg-(--bg-surface) text-(--ink-primary) font-semibold shadow-xs'
@@ -65,8 +65,8 @@ export default function ProjectCardTabs({
       </div>
 
       {/* Tab Content */}
-      <div key={tab} class="min-h-[82px] text-xs animate-panel-enter">
-        {tab === 'summary' && (
+      <div key={activePanel} class="min-h-[82px] text-xs animate-panel-enter" aria-live="polite">
+        {activePanel === 'summary' && (
           <div class="space-y-3">
             <p class="text-(--ink-secondary) leading-relaxed">
               {summary}
@@ -88,7 +88,7 @@ export default function ProjectCardTabs({
           </div>
         )}
 
-        {tab === 'architecture' && (
+        {activePanel === 'architecture' && (
           <div class="space-y-2">
             <span class="text-[10px] font-mono text-(--ink-secondary) uppercase tracking-wider block">
               Click any tag to filter Catalog:
@@ -116,7 +116,7 @@ export default function ProjectCardTabs({
           </div>
         )}
 
-        {tab === 'ownership' && (
+        {activePanel === 'ownership' && (
           <div class="space-y-1.5 text-xs text-(--ink-secondary) bg-(--bg-canvas) p-3 rounded-lg border border-(--border-subtle)">
             {ownership && <p>
               <strong class="text-(--ink-primary)">Role:</strong> {ownership}

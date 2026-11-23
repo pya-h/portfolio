@@ -1,11 +1,11 @@
 import { useMemo, useState } from 'preact/hooks';
-import type { SkillRecord, Project, Experience } from '../../utils/schema';
+import type { SkillRecord, PublicProject, Experience } from '../../utils/schema';
 import { withBase } from '../../utils/paths';
 import { buildSkillEvidenceMaps } from '../../utils/resolve-content';
 
 interface Props {
   skills: SkillRecord[];
-  projects: Project[];
+  projects: PublicProject[];
   experiences: Experience[];
 }
 
@@ -67,27 +67,14 @@ export default function SkillEvidenceMatrix({ skills, projects, experiences }: P
     : '';
 
   return (
-    <div class="bento-card rounded-2xl p-5 sm:p-6">
-      {/* Header & Dual Filter Bar (Domain + Role Provenance) */}
+    <div class="skill-workbench">
       <div class="flex flex-col gap-4 pb-5 mb-6 border-b border-(--border-subtle)">
-        <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-3">
-          <div>
-            <div class="text-[11px] font-mono uppercase tracking-wider text-(--accent-systems) font-semibold mb-1">
-              Interactive Proof Graph
-            </div>
-            <h3 class="text-xl sm:text-2xl font-bold text-(--ink-primary) tracking-tight">
-              Skills Mapped to Production Evidence
-            </h3>
-            <p class="text-xs text-(--ink-secondary) mt-1">
-              Filter by domain or experience area, then select a capability to inspect related public codebases.
-            </p>
-          </div>
-
-          {/* Experience Area Filter Pills */}
-          <div class="flex flex-wrap items-center gap-1.5" role="group" aria-label="Filter by Experience">
-            <span class="text-[10px] font-mono uppercase text-(--ink-secondary) mr-1">Area:</span>
+        <div class="flex flex-wrap items-start justify-between gap-3">
+          <span class="text-[10px] font-mono uppercase tracking-wider text-(--ink-secondary)">Filter by experience area</span>
+          <div class="flex flex-wrap items-center gap-1.5" role="group" aria-label="Filter by experience area">
             <button
               type="button"
+              aria-pressed={activeExpId === 'all'}
               onClick={() => setActiveExpId('all')}
               class={`px-2 py-1 text-[11px] font-mono rounded-lg cursor-pointer transition-colors ${
                 activeExpId === 'all'
@@ -101,6 +88,7 @@ export default function SkillEvidenceMatrix({ skills, projects, experiences }: P
               <button
                 key={exp.id}
                 type="button"
+                aria-pressed={activeExpId === exp.id}
                 onClick={() => setActiveExpId(exp.id)}
                 class={`px-2 py-1 text-[11px] font-mono rounded-lg cursor-pointer transition-colors ${
                   activeExpId === exp.id
@@ -114,14 +102,12 @@ export default function SkillEvidenceMatrix({ skills, projects, experiences }: P
           </div>
         </div>
 
-        {/* Domain Filter Chips */}
-        <div class="flex flex-wrap gap-1.5" role="tablist" aria-label="Skill Domains">
+        <div class="flex flex-wrap gap-1.5" role="group" aria-label="Filter skills by domain">
           {DOMAINS.map((d) => (
             <button
               key={d.id}
               type="button"
-              role="tab"
-              aria-selected={activeDomain === d.id}
+              aria-pressed={activeDomain === d.id}
               onClick={() => setActiveDomain(d.id)}
               class={`px-2.5 py-1 text-xs font-mono rounded-lg cursor-pointer transition-colors ${
                 activeDomain === d.id
@@ -144,6 +130,7 @@ export default function SkillEvidenceMatrix({ skills, projects, experiences }: P
               <button
                 key={skill.id}
                 type="button"
+                aria-pressed={isSelected}
                 onClick={() => setSelectedSkillId(skill.id)}
                 class={`p-3 rounded-xl text-left transition-all border cursor-pointer flex items-center justify-between gap-2 ${
                   isSelected
