@@ -5,6 +5,12 @@ import { toPublicCatalog } from '../src/data/registry';
 
 const outputDir = path.resolve('public/og');
 fs.mkdirSync(outputDir, { recursive: true });
+const ogHostUrl = (() => {
+  const siteUrl = process.env.SITE_URL || 'https://pya-h.github.io';
+  const rawBase = process.env.BASE_PATH ?? '/portfolio';
+  const normalizedBase = rawBase === '/' ? '' : `/${rawBase.replace(/^\/+|\/+$/g, '')}`;
+  return `${new URL(siteUrl).host}${normalizedBase}`;
+})();
 
 function escapeXml(value: string): string {
   return value.replace(/[&<>"']/g, (char) => ({
@@ -54,7 +60,7 @@ function card(title: string, subtitle: string, eyebrow: string, accent = '#3558d
   ${subtitleMarkup}
   <line x1="96" y1="510" x2="1104" y2="510" stroke="#dcdad0" stroke-width="2"/>
   <text x="96" y="548" class="footer">PEDRAM MAKANPARAST · PaYa</text>
-  <text x="1104" y="548" text-anchor="end" class="url">pydea-rs.github.io/portfolio</text>
+  <text x="1104" y="548" text-anchor="end" class="url">${escapeXml(ogHostUrl)}</text>
   <style>
     .eyebrow{font:700 20px ui-monospace,SFMono-Regular,Menlo,monospace;letter-spacing:2px;fill:#55606c}
     .title{font:800 54px Inter,Arial,sans-serif;letter-spacing:-1.3px;fill:#1a2027}

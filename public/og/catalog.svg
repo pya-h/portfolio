@@ -15,7 +15,7 @@
 <text x="96" y="382" class="subtitle">across multiple accounts</text>
   <line x1="96" y1="510" x2="1104" y2="510" stroke="#dcdad0" stroke-width="2"/>
   <text x="96" y="548" class="footer">PEDRAM MAKANPARAST · PaYa</text>
-  <text x="1104" y="548" text-anchor="end" class="url">pydea-rs.github.io/portfolio</text>
+  <text x="1104" y="548" text-anchor="end" class="url">pya-h.github.io/portfolio</text>
   <style>
     .eyebrow{font:700 20px ui-monospace,SFMono-Regular,Menlo,monospace;letter-spacing:2px;fill:#55606c}
     .title{font:800 54px Inter,Arial,sans-serif;letter-spacing:-1.3px;fill:#1a2027}

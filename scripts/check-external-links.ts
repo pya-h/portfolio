@@ -2,7 +2,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 
 const DIST_DIR = path.resolve('dist');
-const SITE_ORIGIN = 'https://pydea-rs.github.io';
+const SITE_ORIGIN = process.env.SITE_URL || 'https://pya-h.github.io';
 const TEXT_EXTENSIONS = new Set(['.html', '.xml', '.json', '.webmanifest']);
 const LINK_ATTRIBUTE = /\b(?:href|src|poster|action)\s*=\s*(["'])(.*?)\1/g;
 const URL_PATTERN = /^https:\/\//i;
