@@ -1,79 +1,51 @@
 ---
 title: "Program Chronicle"
-tagline: "High-Speed Solana Transaction Indexer & Real-Time SSE Stream Pipeline"
+tagline: "A Rust indexer for Solana transaction history and live events"
 projectId: "program-chronicle"
 lane: "systems"
 scopeTier: "L3"
-year: 2024
-featuredMetrics:
-  - label: "Pipeline"
-    value: "Catchup + Stream"
-  - label: "Target"
-    value: "Solana SVM"
-  - label: "Latency"
-    value: "Sub-second SSE"
 technologies:
   - "Rust"
   - "Solana Client"
   - "Tokio"
   - "SSE"
   - "SQLite"
-publishedDate: "2024-09-01"
 ---
 import ArchitectureFigure from '../../components/astro/ArchitectureFigure.astro';
 
 <h2 id="glance">1. At a glance</h2>
 
-Program Chronicle is a specialized, lightweight blockchain indexer written in Rust for Solana (SVM) programs. It combines high-throughput historical transaction replay with real-time Server-Sent Events (SSE) streaming, allowing decentralized applications to track program account state changes with sub-second latency without relying on expensive centralized indexing SaaS.
+Program Chronicle is a Rust project for indexing Solana program activity. It combines historical RPC retrieval, live event handling, local state, and HTTP/SSE delivery. The repository is the source for implementation detail; this page makes no performance or test-count claims.
 
 <h2 id="why">2. Why it existed</h2>
 
-Solana's high transaction throughput (thousands of transactions per second) presents a unique data indexing challenge:
-- Standard RPC nodes restrict historical transaction queries and enforce strict rate limits.
-- Public WebSocket streams frequently drop packets under network spikes.
-- Full archive indexers require heavy database infrastructure (PostgreSQL clusters, Kafka) that are costly to deploy and operate for individual protocols.
+Applications that depend on on-chain program activity need to reconcile earlier transactions with new events. Chronicle explores a self-managed pipeline that handles historical retrieval and live updates in one project.
 
-Program Chronicle was built to provide an efficient, single-binary indexer that can run alongside application backends, syncing historical slots via batch RPC replay and maintaining a clean, queryable local state cache.
+<h2 id="contribution">3. Contribution</h2>
 
-<h2 id="contribution">3. Contribution & Ownership</h2>
+The public repository shows a Rust implementation connecting Solana client access, asynchronous processing, local storage, and an event interface. Individual contribution wording and performance claims are pending owner review.
 
-- **Sole Architect & Developer:** Conceived and implemented 100% of the indexer in Rust using Tokio async runtime and the Solana Client SDK.
-- **Reconciliation Engine:** Designed the catch-up mechanism that detects missing slot intervals and backfills transactions while concurrently processing real-time websocket updates.
-- **Streaming Pipeline:** Engineered the Server-Sent Events (SSE) broadcaster delivering parsed transaction logs to web and client consumers.
+<h2 id="system-shape">4. System Shape &amp; Architecture</h2>
 
-<h2 id="system-shape">4. System Shape & Architecture</h2>
+<ArchitectureFigure diagram="program-chronicle" caption="Historical RPC retrieval and live events flow into local state and an HTTP/SSE interface." />
 
-<ArchitectureFigure diagram="program-chronicle" caption="Program Chronicle pipeline combining historical batch RPC replay and live WebSocket slots into SQLite WAL + sub-second SSE fanout." />
+<h2 id="decisions">5. Technical Decisions &amp; Tradeoffs</h2>
 
-<h2 id="decisions">5. Technical Decisions & Tradeoffs</h2>
+The project uses SQLite for local persistence and Server-Sent Events for server-to-client updates. That keeps the deployment model self-contained while fitting clients that consume a stream of events.
 
-### Decision 1: SQLite Embedded Store vs. External Database Server
-- **Context:** Protocol front-ends need fast local query resolution without managing complex database clusters.
-- **Choice:** Selected embedded SQLite with WAL (Write-Ahead Logging) mode enabled.
-- **Tradeoff:** Limited to single-node deployments, but delivers zero-setup operation, microsecond read latencies, and trivial portability.
+<h2 id="verification">6. Verification &amp; Security</h2>
 
-### Decision 2: Server-Sent Events (SSE) vs. Custom WebSocket Server
-- **Context:** Client applications need real-time notification when target program transactions confirm on-chain.
-- **Choice:** Standardized on HTTP Server-Sent Events for outgoing broadcasts.
-- **Tradeoff:** Unidirectional (server-to-client only), which perfectly matches the indexing paradigm while eliminating WebSocket framing complexity and firewall traversal hurdles.
+The public repository contains tests for the project. Test totals and measured performance are omitted until tied to a reproducible, dated repository snapshot.
 
-<h2 id="verification">6. Verification & Security</h2>
+<h2 id="outcome">7. Outcome &amp; Metrics</h2>
 
-- **Slot Reorder Fuzzing:** Simulated out-of-order transaction receipts, network disconnections, and chain reorganizations to verify idempotency and state consistency.
-- **Zero-Copy Deserialization:** Benchmarked raw Solana account data parsing with Borsh, ensuring minimal CPU cycle allocation per indexed transaction.
-- **42 Automated Integration Tests:** Verifying catchup logic, backpressure handling, and SSE subscription filters.
+The repository demonstrates a Rust indexer that connects historical data retrieval, live updates, local persistence, and client delivery. No latency, memory, or test-count figures are claimed here.
 
-<h2 id="outcome">7. Outcome & Metrics</h2>
+<h2 id="reflection">8. Reflection &amp; Lessons Learned</h2>
 
-- **Sub-Second Streaming:** Emits parsed transaction events to subscribers within 150ms of validator confirmation.
-- **Lightweight Resource Usage:** Runs comfortably in memory-constrained environments (< 50MB RAM).
-- **Zero External SaaS:** Eliminates costly third-party indexing service dependencies for Solana programs.
+Historical and live data paths need a clear reconciliation boundary. Designing them together makes recovery and state consistency easier to reason about than treating them as unrelated services.
 
-<h2 id="reflection">8. Reflection & Lessons Learned</h2>
-
-Solana's transaction structure requires careful handling of inner instructions and transaction metadata. Building Program Chronicle demonstrated that a well-architected Rust asynchronous pipeline can outpace bulky multi-tier indexing stacks while maintaining absolute state fidelity.
-
-<h2 id="explore">9. Explore Source & Artifacts</h2>
+<h2 id="explore">9. Explore Source &amp; Artifacts</h2>
 
 - **GitHub Repository:** [github.com/pya-h/program-chronicle](https://github.com/pya-h/program-chronicle)
-- **Rust Architecture:** Tokio async runtime, Solana Client, SQLite WAL, SSE broadcast
+- **Architecture:** Rust, Tokio, Solana Client, SQLite, and SSE components are documented in the repository.

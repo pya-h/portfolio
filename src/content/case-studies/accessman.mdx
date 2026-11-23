@@ -1,0 +1,51 @@
+---
+title: "AccessMan"
+tagline: "Go authorization service and Preact/Vite administration client"
+projectId: "accessman"
+lane: "backend"
+scopeTier: "L3"
+technologies:
+  - "Go"
+  - "TypeScript"
+  - "Preact"
+  - "Vite"
+  - "PostgreSQL"
+---
+import ArchitectureFigure from '../../components/astro/ArchitectureFigure.astro';
+
+<h2 id="glance">1. At a glance</h2>
+
+AccessMan is an open-source access and policy management project. The repository pairs a Go service with a TypeScript and Preact/Vite administration client. Its public code is the reference for implementation and test-suite details; no test total is claimed here.
+
+<h2 id="why">2. Why it existed</h2>
+
+Applications need to make authorization decisions consistently and give operators a way to manage access policies. AccessMan explores a dedicated service and admin interface for those responsibilities.
+
+<h2 id="contribution">3. Contribution</h2>
+
+The public project is linked from the `pya-h` account. Review the repository and commit history for implementation detail. Personal ownership wording and test totals remain pending confirmation.
+
+<h2 id="system-shape">4. System Shape &amp; Architecture</h2>
+
+<ArchitectureFigure diagram="accessman" caption="A Go policy service connects application authorization requests with an administration client." />
+
+<h2 id="decisions">5. Technical Decisions &amp; Tradeoffs</h2>
+
+The project separates authorization service logic from its administration interface. That gives application integrations and operators distinct surfaces while keeping policy decisions in the service.
+
+<h2 id="verification">6. Verification &amp; Security</h2>
+
+The repository includes automated tests. A numeric total is omitted because the count and suite boundaries have not been verified in this review. Authentication and authorization behavior should be assessed from the current source and test commands.
+
+<h2 id="outcome">7. Outcome &amp; Metrics</h2>
+
+The repository demonstrates a Go access-management service with a web administration client. The project is open source; adoption and test-count metrics are not asserted here.
+
+<h2 id="reflection">8. Reflection &amp; Lessons Learned</h2>
+
+An authorization service needs clear policy semantics and a usable operator workflow. Keeping those concerns explicit makes it easier for applications to request decisions and for teams to review the rules behind them.
+
+<h2 id="explore">9. Explore Source &amp; Artifacts</h2>
+
+- **GitHub Repository:** [github.com/pya-h/accessman](https://github.com/pya-h/accessman)
+- **Implementation:** Go service and Preact/Vite administration client

@@ -1,14 +1,11 @@
 ---
-import { experiences } from '../../data/experience';
-import { projectsById } from '../../data/registry';
+import { toPublicExperiences } from '../../data/registry';
+
+const experiences = toPublicExperiences();
 ---
 
 <div class="space-y-5">
   {experiences.map((exp, idx) => {
-    const linkedProjects = exp.projectIds
-      .map((id) => projectsById.get(id))
-      .filter((p): p is NonNullable<typeof p> => Boolean(p));
-
     return (
       <div class="bento-card reveal-item rounded-2xl p-5 sm:p-6 relative overflow-hidden" style={`--stagger: ${idx};`}>
         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-2">
@@ -20,47 +17,11 @@ import { projectsById } from '../../data/registry';
               {exp.role}
             </h4>
           </div>
-          <span class="px-2.5 py-0.5 rounded-full bg-(--bg-canvas) border border-(--border-subtle) text-[11px] font-mono text-(--ink-secondary) tabular self-start sm:self-auto">
-            {exp.period}
-          </span>
-        </div>
-
-        <div class="text-xs font-mono text-(--accent-systems) font-semibold mb-3 pl-8">
-          {exp.company} <span class="text-(--ink-secondary) font-normal">&mdash; {exp.location} &bull; {exp.employmentType}</span>
         </div>
 
         <p class="text-xs sm:text-sm text-(--ink-secondary) leading-relaxed mb-4 pl-0 sm:pl-8">
           {exp.description}
         </p>
-
-        <ul class="space-y-1.5 text-xs text-(--ink-secondary) pl-0 sm:pl-8 mb-4">
-          {exp.highlights.map((h) => (
-            <li class="flex items-start gap-2 leading-relaxed">
-              <span class="text-(--accent-signal) mt-0.5 font-mono text-[10px]">&rsaquo;</span>
-              <span class="text-(--ink-primary)">{h}</span>
-            </li>
-          ))}
-        </ul>
-
-        {/* Linked Systems built during this role */}
-        {linkedProjects.length > 0 && (
-          <div class="pt-3 sm:ml-8 border-t border-(--border-subtle) flex flex-wrap items-center gap-2">
-            <span class="text-[10px] font-mono uppercase tracking-wider text-(--ink-secondary)">
-              Shipped Systems:
-            </span>
-            {linkedProjects.map((proj) => (
-              <a
-                href={proj.caseStudySlug ? `/projects/${proj.caseStudySlug}/` : proj.liveUrl || `/projects/?q=${encodeURIComponent(proj.title)}`}
-                target={!proj.caseStudySlug && proj.liveUrl ? '_blank' : undefined}
-                rel={!proj.caseStudySlug && proj.liveUrl ? 'noopener noreferrer' : undefined}
-                class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-(--bg-canvas) hover:bg-(--accent-signal-dim) text-(--ink-primary) hover:text-(--accent-signal) border border-(--border-subtle) hover:border-(--accent-signal)/40 text-[11px] font-mono transition-colors"
-              >
-                <span>{proj.title}</span>
-                <span class="text-[9px]">{proj.caseStudySlug ? '→' : '↗'}</span>
-              </a>
-            ))}
-          </div>
-        )}
       </div>
     );
   })}

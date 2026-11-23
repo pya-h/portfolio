@@ -99,14 +99,15 @@ export const ProjectSchema = z.object({
   evidenceTags: z.array(EvidenceTagSchema).default([]),
   visibility: ProjectVisibilitySchema,
   sourceVisibility: SourceVisibilitySchema,
-  ownership: z.string(),
-  teamContext: z.string(),
+  ownership: z.string().optional(),
+  teamContext: z.string().optional(),
   metrics: z
     .array(
       z.object({
         label: z.string(),
         value: z.string(),
         detail: z.string().optional(),
+        claimId: z.string().optional(),
       })
     )
     .default([]),
@@ -115,7 +116,7 @@ export const ProjectSchema = z.object({
   testCount: z.number().optional(),
   featured: z.boolean().default(false),
   featuredOrder: z.number().optional(),
-  year: z.number(),
+  year: z.number().optional(),
 });
 export type Project = z.infer<typeof ProjectSchema>;
 
@@ -126,6 +127,16 @@ export const ClaimRecordSchema = z.object({
   shortLabel: z.string(),
   context: z.string(),
   verificationMethod: z.string(),
+  scope: z.string().min(1),
+  period: z.string().min(1),
+  sourceType: z.enum([
+    'public-artifact',
+    'employer-approved',
+    'candidate-authored',
+    'internal-evidence',
+  ]),
+  sourceUrl: z.string().url().optional(),
+  reviewedAt: z.string().regex(/^\d{4}-\d{2}-\d{2}$/),
   projectIds: z.array(z.string()),
   approval: z.enum(['approved', 'pending-review', 'private']),
   visibility: z.enum(['public', 'private']),
@@ -173,7 +184,7 @@ export const ProfileSchema = z.object({
   taglines: z.array(z.string()),
   bio: z.string(),
   location: z.string(),
-  availability: z.string(),
+  availability: z.string().optional(),
   email: z.string().email(),
   links: z.record(z.string()),
   education: z.object({

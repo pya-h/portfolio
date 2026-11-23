@@ -1,6 +1,46 @@
 @import "tailwindcss";
 @import "./tokens.css";
 
+@font-face {
+  font-family: "Noto Sans";
+  src: url("../assets/fonts/noto-sans-regular.woff2") format("woff2");
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Noto Sans";
+  src: url("../assets/fonts/noto-sans-bold.woff2") format("woff2");
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Noto Sans Display";
+  src: url("../assets/fonts/noto-display-bold.woff2") format("woff2");
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "DejaVu Sans Mono";
+  src: url("../assets/fonts/dejavu-mono-regular.woff2") format("woff2");
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "DejaVu Sans Mono";
+  src: url("../assets/fonts/dejavu-mono-bold.woff2") format("woff2");
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+}
+
 @theme {
   --color-canvas: var(--bg-canvas);
   --color-surface: var(--bg-surface);
@@ -18,6 +58,7 @@
 
   --font-mono: var(--font-mono);
   --font-sans: var(--font-sans);
+  --font-display: var(--font-display);
 }
 
 /* Base Resets & Sharp Typography */
@@ -28,6 +69,12 @@ html {
   scroll-behavior: smooth;
   text-rendering: optimizeLegibility;
   -webkit-font-smoothing: antialiased;
+}
+
+h1,
+h2,
+h3 {
+  font-family: var(--font-display);
 }
 
 body {
@@ -344,6 +391,42 @@ body {
 /* Numeric alignment */
 .tabular {
   font-variant-numeric: tabular-nums;
+}
+
+.facet-picker {
+  position: relative;
+}
+
+.facet-picker[open] {
+  z-index: 20;
+}
+
+.facet-picker-options {
+  position: absolute;
+  inset-inline-start: 0;
+  top: calc(100% + 0.25rem);
+  z-index: 30;
+  width: min(20rem, calc(100vw - 2rem));
+  max-height: min(60vh, 20rem);
+  overflow: auto;
+}
+
+.filter-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.25rem 0.5rem;
+  border: 1px solid var(--border-subtle);
+  border-radius: 999px;
+  color: var(--ink-primary);
+  background: var(--bg-surface-muted);
+  font-size: 0.6875rem;
+  font-family: var(--font-mono);
+  cursor: pointer;
+}
+
+.filter-chip:hover {
+  border-color: var(--accent-signal);
 }
 
 code, kbd, samp, pre {

@@ -1,6 +1,7 @@
 ---
 import type { Project } from '../../utils/schema';
 import ProjectCardTabs from '../islands/ProjectCardTabs';
+import { withBase } from '../../utils/paths';
 
 interface Props {
   project: Project;
@@ -46,25 +47,26 @@ const style = laneStyles[project.primaryLane] || laneStyles.protocols;
     <!-- Metadata Badges -->
     <div class="flex items-center justify-between gap-2 mb-3.5">
       <div class="flex items-center gap-1.5 flex-wrap">
-        <a
-          href={`/focus/${project.primaryLane}/`}
-          class={`px-2 py-0.5 rounded-md text-[10px] font-mono font-bold uppercase border hover:opacity-80 transition-opacity ${style.badge}`}
-        >
-          {project.primaryLane}
-        </a>
-        <span class="px-2 py-0.5 rounded-md text-[10px] font-mono text-(--ink-secondary) bg-(--bg-surface-muted) border border-(--border-subtle)">
-          {scopeLabels[project.scopeTier] || project.scopeTier}
-        </span>
         {project.sourceVisibility === 'private-nda' && (
           <span class="px-2 py-0.5 rounded-md text-[10px] font-mono text-(--accent-status) bg-(--accent-status-dim) border border-(--accent-status)/30">
             NDA Boundary
           </span>
         )}
+        {project.sourceVisibility !== 'private-nda' && (
+          <>
+            <a
+              href={withBase(`/focus/${project.primaryLane}/`)}
+              class={`px-2 py-0.5 rounded-md text-[10px] font-mono font-bold uppercase border hover:opacity-80 transition-opacity ${style.badge}`}
+            >
+              {project.primaryLane}
+            </a>
+            <span class="px-2 py-0.5 rounded-md text-[10px] font-mono text-(--ink-secondary) bg-(--bg-surface-muted) border border-(--border-subtle)">
+              {scopeLabels[project.scopeTier] || project.scopeTier}
+            </span>
+          </>
+        )}
       </div>
 
-      <span class="text-xs font-mono text-(--ink-secondary) tabular">
-        {project.year}
-      </span>
     </div>
 
     <!-- Title & Tagline -->
@@ -72,7 +74,7 @@ const style = laneStyles[project.primaryLane] || laneStyles.protocols;
       <div>
         <h3 class="text-lg sm:text-xl font-extrabold text-(--ink-primary) tracking-tight">
           {project.caseStudySlug ? (
-            <a href={`/projects/${project.caseStudySlug}/`} class="hover:text-(--accent-signal) transition-colors">
+            <a href={withBase(`/projects/${project.caseStudySlug}/`)} class="hover:text-(--accent-signal) transition-colors">
               {project.title}
             </a>
           ) : (
@@ -96,6 +98,7 @@ const style = laneStyles[project.primaryLane] || laneStyles.protocols;
       metrics={project.metrics}
       testCount={project.testCount}
       hasTestSuite={project.hasTestSuite}
+      sourceVisibility={project.sourceVisibility}
     />
   </div>
 
@@ -104,7 +107,7 @@ const style = laneStyles[project.primaryLane] || laneStyles.protocols;
     <div class="flex items-center gap-2">
       {project.caseStudySlug ? (
         <a
-          href={`/projects/${project.caseStudySlug}/`}
+          href={withBase(`/projects/${project.caseStudySlug}/`)}
           class="btn-sheen inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-(--accent-signal-solid) text-white font-semibold hover:opacity-95 transition-opacity"
         >
           <span>Case Study</span>
@@ -112,7 +115,7 @@ const style = laneStyles[project.primaryLane] || laneStyles.protocols;
         </a>
       ) : (
         <a
-          href={`/projects/?q=${encodeURIComponent(project.title)}`}
+          href={withBase(`/projects/?q=${encodeURIComponent(project.title)}`)}
           class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-(--bg-surface-muted) text-(--ink-primary) hover:border-(--accent-signal) border border-(--border-subtle) transition-colors"
         >
           <span>Inspect in Catalog &rarr;</span>

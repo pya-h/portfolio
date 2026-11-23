@@ -7,9 +7,14 @@ import ExperienceList from '../components/astro/ExperienceList.astro';
 import ScrollNavRail from '../components/astro/ScrollNavRail.astro';
 import SkillEvidenceMatrix from '../components/islands/SkillEvidenceMatrix';
 import CopyEmailButton from '../components/islands/CopyEmailButton';
-import { getFeaturedProjects, skills, allProjects, experiences, focusLanes } from '../data/registry';
+import { getFeaturedProjects, toPublicSkills, toPublicCatalog, toPublicExperiences, focusLanes } from '../data/registry';
+import { withBase } from '../utils/paths';
 
 const featuredProjects = getFeaturedProjects();
+const publicProjects = toPublicCatalog();
+const publicSkills = toPublicSkills();
+const publicExperiences = toPublicExperiences();
+const catalogCount = publicProjects.length;
 const topFlagships = featuredProjects.slice(0, 2); // Pyron, DekantPM (wider Bento hero tiles)
 const secondaryFlagships = featuredProjects.slice(2); // Vela, OnlinePricerBot, AccessMan
 
@@ -26,7 +31,8 @@ const homeSections = [
 
 <BaseLayout
   title="Pedram Makanparast (PaYa) — Systems, Protocols & Backend Engineer"
-  description="Independent developer portfolio of Pedram Makanparast (PaYa). High-throughput blockchain protocols (SVM/EVM), AMM math, compiler systems in Rust, and resilient backend services."
+  description="Portfolio of Pedram Makanparast (PaYa), featuring blockchain protocols (SVM/EVM), AMM mathematics, Rust compiler systems, and backend services."
+  ogImage="/og/overview.svg"
 >
   <!-- Floating Live Scroll Progress & Section Jump Rail (Desktop XL+) -->
   <ScrollNavRail sections={homeSections} />
@@ -46,18 +52,18 @@ const homeSections = [
             03 // Flagship Engineering Showcase
           </div>
           <h2 class="text-2xl sm:text-3xl font-extrabold text-(--ink-primary) tracking-tight">
-            Featured Protocols, Compilers &amp; Production Backends
+            Featured Protocols, Compilers &amp; Backend Systems
           </h2>
           <p class="text-xs sm:text-sm text-(--ink-secondary) mt-1 max-w-2xl">
-            Every system below includes interactive Overview, Clickable Stack Tags (filtering the Catalog), and Ownership/Verification proof.
+            Each card includes an overview, stack links into the Catalog, and available public verification.
           </p>
         </div>
 
         <a
-          href="/projects/"
+          href={withBase('/projects/')}
           class="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl border border-(--border-strong) bg-(--bg-surface) text-xs font-mono font-semibold text-(--ink-primary) hover:border-(--accent-signal) transition-all hover:-translate-y-0.5 self-start sm:self-auto shrink-0"
         >
-          <span>Full 37-Repo Catalog</span>
+          <span>Full {catalogCount}-Project Catalog</span>
           <span>&rarr;</span>
         </a>
       </div>
@@ -81,7 +87,7 @@ const homeSections = [
             <span>pya-h / pydea-rs / pa-ya</span>
           </div>
           <h3 class="text-base sm:text-lg font-bold text-(--ink-primary)">
-            Explore 37 Curated Repositories &amp; the 8-Repo Continuous AMM Research Cluster
+            Explore {catalogCount} curated projects &amp; the 8-repository continuous market research cluster
           </h3>
           <p class="text-xs text-(--ink-secondary)">
             Filter across Web3, Web2 Backends, and Systems/Compilers; switch between Bento Grid and Matrix Table views; or inspect any repo inline.
@@ -89,13 +95,13 @@ const homeSections = [
         </div>
         <div class="flex flex-wrap gap-2.5 shrink-0">
           <a
-            href="/projects/dekant-pm/#system-shape"
+            href={withBase('/projects/dekant-pm/#system-shape')}
             class="px-3.5 py-2 rounded-xl text-xs font-mono font-semibold border border-(--border-strong) bg-(--bg-canvas) text-(--ink-primary) hover:border-(--accent-signal) transition-colors"
           >
             8-Repo AMM Cluster &rarr;
           </a>
           <a
-            href="/projects/"
+            href={withBase('/projects/')}
             class="btn-sheen px-4 py-2 rounded-xl text-xs font-mono font-bold bg-(--accent-signal-solid) text-white hover:opacity-95 transition-opacity"
           >
             Open Catalog Explorer &rarr;
@@ -117,7 +123,7 @@ const homeSections = [
             Three Core Engineering Disciplines
           </h2>
           <p class="text-xs sm:text-sm text-(--ink-secondary) mt-1 max-w-xl">
-            Curated deep-dives tailoring project order, proof metrics, and architecture stories per target engineering track.
+            Curated deep-dives tailoring project order, sourced evidence, and architecture stories per target engineering track.
           </p>
         </div>
       </div>
@@ -128,7 +134,7 @@ const homeSections = [
           const accent = accents[idx % accents.length];
           return (
             <a
-              href={`/focus/${lane.slug}/`}
+              href={withBase(`/focus/${lane.slug}/`)}
               class="bento-card bento-card-interactive reveal-item p-6 rounded-2xl flex flex-col justify-between text-decoration-none group relative overflow-hidden"
               style={`--stagger: ${idx};`}
             >
@@ -162,27 +168,27 @@ const homeSections = [
     <div class="max-w-6xl mx-auto px-4 sm:px-6 reveal-item">
       <SkillEvidenceMatrix
         client:visible
-        skills={skills}
-        projects={allProjects}
-        experiences={experiences}
+        skills={publicSkills}
+        projects={publicProjects}
+        experiences={publicExperiences}
       />
     </div>
   </section>
 
   <!-- 6. Linked Career Experience Timeline -->
-  <section id="experience" class="py-14 sm:py-18 border-b border-(--border-subtle) bg-(--bg-surface)/60 scroll-mt-16" aria-label="Work Experience & Shipped Systems">
+  <section id="experience" class="py-14 sm:py-18 border-b border-(--border-subtle) bg-(--bg-surface)/60 scroll-mt-16" aria-label="Experience Areas">
     <div class="max-w-5xl mx-auto px-4 sm:px-6">
       <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-8 pb-4 border-b border-(--border-subtle) reveal-item">
         <div>
           <div class="text-[11px] font-mono uppercase tracking-wider text-(--accent-status) font-bold mb-1">
-            06 // Career &amp; Ownership
+            06 // Career
           </div>
           <h2 class="text-2xl sm:text-3xl font-extrabold text-(--ink-primary) tracking-tight">
-            Production History &amp; Linked Deliverables
+            Experience Areas
           </h2>
         </div>
-        <a href="/about/" class="text-xs font-mono font-semibold text-(--accent-signal) hover:underline">
-          Control Systems Story &amp; Full Timeline &rarr;
+        <a href={withBase('/about/')} class="text-xs font-mono font-semibold text-(--accent-signal) hover:underline">
+          Background &amp; Public Projects &rarr;
         </a>
       </div>
 
@@ -191,19 +197,19 @@ const homeSections = [
   </section>
 
   <!-- 7. High-Craft Contact Portal -->
-  <section id="contact" class="py-16 sm:py-20 hero-ambient scroll-mt-16" aria-label="Contact and Availability">
+  <section id="contact" class="py-16 sm:py-20 hero-ambient scroll-mt-16" aria-label="Contact">
     <div class="max-w-4xl mx-auto px-4 sm:px-6 reveal-item">
       <div class="bento-card border-beam-card rounded-3xl p-8 sm:p-12 text-center relative overflow-hidden">
         <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-(--accent-systems-dim) text-(--accent-systems) font-mono text-xs font-semibold mb-4 border border-(--accent-systems)/20">
           <span class="w-1.5 h-1.5 rounded-full bg-(--accent-systems) animate-pulse-subtle"></span>
-          <span>Ready to Ship High-Impact Systems</span>
+          <span>Contact &amp; Engineering Roles</span>
         </div>
 
         <h2 class="text-2xl sm:text-4xl font-extrabold text-(--ink-primary) tracking-tight mb-3">
-          Let&rsquo;s Build Deterministic, Fast Software.
+          Let&rsquo;s Build Clear, Dependable Systems.
         </h2>
         <p class="text-sm text-(--ink-secondary) leading-relaxed mb-8 max-w-xl mx-auto">
-          Available for remote full-time protocol engineering, senior backend roles, and distributed systems architecture contracts worldwide.
+          Contact me about protocol engineering, backend systems, or compiler work.
         </p>
 
         <div class="flex flex-wrap items-center justify-center gap-3">
@@ -229,6 +235,22 @@ const homeSections = [
             class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs font-mono font-semibold border border-(--border-strong) bg-(--bg-canvas) text-(--ink-primary) hover:border-(--accent-signal) transition-colors"
           >
             <span>GitHub (@pya-h) ↗</span>
+          </a>
+          <a
+            href="https://github.com/pydea-rs"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs font-mono font-semibold border border-(--border-strong) bg-(--bg-canvas) text-(--ink-primary) hover:border-(--accent-signal) transition-colors"
+          >
+            <span>GitHub (@pydea-rs) ↗</span>
+          </a>
+          <a
+            href="https://github.com/pa-ya"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs font-mono font-semibold border border-(--border-strong) bg-(--bg-canvas) text-(--ink-primary) hover:border-(--accent-signal) transition-colors"
+          >
+            <span>GitHub (@pa-ya) ↗</span>
           </a>
         </div>
       </div>

@@ -1,14 +1,17 @@
 import { useState } from 'preact/hooks';
+import { withBase } from '../../utils/paths';
+import type { Project } from '../../utils/schema';
 
 interface Props {
   summary: string;
   stack: string[];
   languages: string[];
-  ownership: string;
-  teamContext: string;
+  ownership?: string;
+  teamContext?: string;
   metrics: { label: string; value: string; detail?: string }[];
   testCount?: number;
   hasTestSuite: boolean;
+  sourceVisibility?: Project['sourceVisibility'];
 }
 
 export default function ProjectCardTabs({
@@ -20,8 +23,18 @@ export default function ProjectCardTabs({
   metrics,
   testCount,
   hasTestSuite,
+  sourceVisibility,
 }: Props) {
   const [tab, setTab] = useState<'summary' | 'architecture' | 'ownership'>('summary');
+  const tabs = [
+    { id: 'summary' as const, label: 'Overview' },
+    ...(sourceVisibility === 'private-nda' || (!languages.length && !stack.length)
+      ? []
+      : [{ id: 'architecture' as const, label: 'Stack' }]),
+    ...(sourceVisibility === 'private-nda' || (!ownership && !teamContext && !metrics.length && !hasTestSuite)
+      ? []
+      : [{ id: 'ownership' as const, label: 'Proof' }]),
+  ];
 
   return (
     <div class="mt-4">
@@ -30,11 +43,7 @@ export default function ProjectCardTabs({
         class="inline-flex items-center gap-1 p-1 rounded-lg bg-(--bg-surface-muted) border border-(--border-subtle) mb-3"
         role="tablist"
       >
-        {[
-          { id: 'summary', label: 'Overview' },
-          { id: 'architecture', label: 'Stack' },
-          { id: 'ownership', label: 'Ownership & Proof' },
-        ].map((item) => {
+        {tabs.map((item) => {
           const isActive = tab === item.id;
           return (
             <button
@@ -71,6 +80,7 @@ export default function ProjectCardTabs({
                   >
                     <span class="text-(--ink-secondary)">{m.label}:</span>
                     <strong class="text-(--accent-signal) tabular">{m.value}</strong>
+                    {m.detail && <span class="sr-only">{m.detail}</span>}
                   </span>
                 ))}
               </div>
@@ -87,7 +97,7 @@ export default function ProjectCardTabs({
               {languages.map((l) => (
                 <a
                   key={l}
-                  href={`/projects/?q=${encodeURIComponent(l)}`}
+                  href={withBase(`/projects/?q=${encodeURIComponent(l)}`)}
                   class="px-2 py-0.5 rounded-md bg-(--accent-systems-dim) text-(--accent-systems) hover:ring-1 hover:ring-(--accent-systems) font-mono text-[11px] font-semibold transition-all"
                 >
                   {l}
@@ -96,7 +106,7 @@ export default function ProjectCardTabs({
               {stack.map((s) => (
                 <a
                   key={s}
-                  href={`/projects/?q=${encodeURIComponent(s.split(' ')[0])}`}
+                  href={withBase(`/projects/?q=${encodeURIComponent(s.split(' ')[0])}`)}
                   class="px-2 py-0.5 rounded-md bg-(--bg-canvas) text-(--ink-secondary) hover:text-(--ink-primary) font-mono text-[11px] border border-(--border-subtle) hover:border-(--accent-signal) transition-colors"
                 >
                   {s}
@@ -108,12 +118,13 @@ export default function ProjectCardTabs({
 
         {tab === 'ownership' && (
           <div class="space-y-1.5 text-xs text-(--ink-secondary) bg-(--bg-canvas) p-3 rounded-lg border border-(--border-subtle)">
-            <p>
+            {ownership && <p>
               <strong class="text-(--ink-primary)">Role:</strong> {ownership}
-            </p>
-            <p>
+            </p>}
+            {teamContext && <p>
               <strong class="text-(--ink-primary)">Team Context:</strong> {teamContext}
-            </p>
+            </p>}
+            {!ownership && !teamContext && <p>Project-specific role and team wording is pending owner review.</p>}
             {hasTestSuite && (
               <p>
                 <strong class="text-(--ink-primary)">Verification:</strong>{' '}

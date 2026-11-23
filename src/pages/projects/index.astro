@@ -2,13 +2,18 @@
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import CatalogExplorer from '../../components/islands/CatalogExplorer';
 import { toPublicCatalog } from '../../data/registry';
+import { withBase } from '../../utils/paths';
 
 const catalog = toPublicCatalog();
+const protocolCount = catalog.filter((project) => project.primaryLane === 'protocols').length;
+const backendCount = catalog.filter((project) => project.primaryLane === 'backend').length;
+const systemsCount = catalog.filter((project) => project.primaryLane === 'systems').length;
 ---
 
 <BaseLayout
   title="Project Catalog & Engineering Repository Directory — Pedram Makanparast"
-  description="Comprehensive catalog of 37 software engineering projects, protocols, and research simulations across pya-h, pydea-rs, and commercial systems."
+  description={`Curated catalog of ${catalog.length} software engineering projects across pya-h, pydea-rs, and commercial systems.`}
+  ogImage="/og/catalog.svg"
 >
   <div class="hero-ambient py-10 sm:py-14 border-b border-(--border-subtle)">
     <div class="max-w-6xl mx-auto px-4 sm:px-6">
@@ -23,7 +28,7 @@ const catalog = toPublicCatalog();
           Verifiable Systems <span class="text-gradient-signal">Catalog</span>
         </h1>
         <p class="text-sm sm:text-base text-(--ink-secondary) leading-relaxed">
-          37 curated repositories and production architectures spanning{' '}
+          {catalog.length} curated projects and production architectures spanning{' '}
           <a href="https://github.com/pya-h" target="_blank" rel="noopener noreferrer" class="text-(--ink-primary) underline decoration-(--accent-signal)">github.com/pya-h</a>,{' '}
           <a href="https://github.com/pydea-rs" target="_blank" rel="noopener noreferrer" class="text-(--ink-primary) underline decoration-(--accent-systems)">github.com/pydea-rs</a>,{' '}
           <a href="https://github.com/pa-ya" target="_blank" rel="noopener noreferrer" class="text-(--ink-primary) underline decoration-(--accent-violet)">github.com/pa-ya</a>, and commercial systems. Filter by language, scope tier, proof, or inspect any project dossier inline.
@@ -33,20 +38,20 @@ const catalog = toPublicCatalog();
       <!-- Interactive Quick Stats Summary Bar -->
       <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 mt-8 pt-6 border-t border-(--border-subtle)">
         <div class="bento-card p-3.5 rounded-xl">
-          <div class="text-[10px] font-mono text-(--ink-secondary) uppercase">Curated Total</div>
-          <div class="text-2xl font-extrabold font-mono text-(--ink-primary) tabular mt-0.5">37</div>
+          <div class="text-[10px] font-mono text-(--ink-secondary) uppercase">Curated Projects</div>
+          <div class="text-2xl font-extrabold font-mono text-(--ink-primary) tabular mt-0.5">{catalog.length}</div>
         </div>
         <div class="bento-card p-3.5 rounded-xl">
-          <div class="text-[10px] font-mono text-(--ink-secondary) uppercase">Web3 &amp; Protocols</div>
-          <div class="text-2xl font-extrabold font-mono text-(--accent-signal) tabular mt-0.5">15</div>
+          <div class="text-[10px] font-mono text-(--ink-secondary) uppercase">Protocols</div>
+          <div class="text-2xl font-extrabold font-mono text-(--accent-signal) tabular mt-0.5">{protocolCount}</div>
         </div>
         <div class="bento-card p-3.5 rounded-xl">
-          <div class="text-[10px] font-mono text-(--ink-secondary) uppercase">Web2 &amp; Backends</div>
-          <div class="text-2xl font-extrabold font-mono text-(--accent-systems) tabular mt-0.5">11</div>
+          <div class="text-[10px] font-mono text-(--ink-secondary) uppercase">Backend &amp; data</div>
+          <div class="text-2xl font-extrabold font-mono text-(--accent-systems) tabular mt-0.5">{backendCount}</div>
         </div>
         <div class="bento-card p-3.5 rounded-xl">
-          <div class="text-[10px] font-mono text-(--ink-secondary) uppercase">Systems &amp; Compilers</div>
-          <div class="text-2xl font-extrabold font-mono text-(--accent-status) tabular mt-0.5">11</div>
+          <div class="text-[10px] font-mono text-(--ink-secondary) uppercase">Systems &amp; tools</div>
+          <div class="text-2xl font-extrabold font-mono text-(--accent-status) tabular mt-0.5">{systemsCount}</div>
         </div>
       </div>
     </div>
@@ -67,7 +72,7 @@ const catalog = toPublicCatalog();
               <p class="text-xs text-(--ink-secondary) mt-1">{p.summary}</p>
               <div class="mt-2 text-xs font-mono">
                 {p.primaryRepository && <a href={p.primaryRepository.url} class="underline">View GitHub Repo</a>}
-                {p.caseStudySlug && <a href={`/projects/${p.caseStudySlug}/`} class="ml-3 underline">Read Case Study</a>}
+                {p.caseStudySlug && <a href={withBase(`/projects/${p.caseStudySlug}/`)} class="ml-3 underline">Read Case Study</a>}
               </div>
             </div>
           ))}

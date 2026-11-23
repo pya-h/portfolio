@@ -1,76 +1,50 @@
 ---
 title: "OnlinePricerBot"
-tagline: "High-Throughput Currency & Commodity Price Indexing Bot Serving 10,000+ Users"
+tagline: "Telegram price updates for currency, gold, and cryptocurrency markets"
 projectId: "online-pricer-bot"
 lane: "backend"
 scopeTier: "L3"
-year: 2021
-featuredMetrics:
-  - label: "Active Users"
-    value: "10,000+"
-  - label: "Throughput"
-    value: "2.5M / mo"
-  - label: "Uptime"
-    value: "99.8%"
 technologies:
   - "Python"
   - "MySQL"
   - "Telegram Bot API"
   - "AsyncIO"
-  - "Docker"
-publishedDate: "2021-08-01"
 ---
 import ArchitectureFigure from '../../components/astro/ArchitectureFigure.astro';
 
 <h2 id="glance">1. At a glance</h2>
 
-OnlinePricerBot is a high-volume financial rate indexing bot and notification service on Telegram. Solo-architected, developed, and maintained by Pedram Makanparast, the service provides real-time exchange rates, gold bullion prices, and cryptocurrency metrics to over **10,000 registered users**, processing upwards of **2.5 million query interactions monthly**.
+OnlinePricerBot is a Telegram service for currency, gold, and cryptocurrency price information. Usage and uptime figures, as well as individual ownership wording, are omitted pending owner confirmation of scope and source.
 
 <h2 id="why">2. Why it existed</h2>
 
-In high-inflation emerging markets, currency and gold prices fluctuate constantly throughout the trading day. Retail traders, business owners, and currency exchanges need immediate, reliable rate updates directly on their primary communication platform (Telegram) without navigation delays or website ads.
+The bot makes frequently changing market prices available through a familiar chat interface. It combines price ingestion and user-facing delivery in one small service.
 
-The technical challenge was building a system capable of handling thousands of concurrent user queries per minute while scraping and reconciling unstable external financial data feeds on a modest hardware budget.
+<h2 id="contribution">3. Contribution</h2>
 
-<h2 id="contribution">3. Contribution & Ownership</h2>
+The service uses Python and MySQL. The public bot link demonstrates the user-facing product; exact individual contributions, performance, and adoption claims are pending owner review.
 
-- **100% Solo Engineering & Operation:** Designed the complete architecture, authored all scraping and indexing microservices in Python, optimized database schemas, and managed server operations.
-- **Direct Database Optimization:** Replaced ORM abstractions with hand-tuned raw MySQL queries, connection pooling, and in-memory caches to sustain millions of requests without database deadlocks.
-- **Telegram Bot Framework:** Developed a declarative conversation state machine managing user subscriptions, rate alerts, and keyboard navigation.
+<h2 id="system-shape">4. System Shape &amp; Architecture</h2>
 
-<h2 id="system-shape">4. System Shape & Architecture</h2>
+<ArchitectureFigure diagram="online-pricer-bot" caption="High-level view of price ingestion, storage, and Telegram delivery. Performance characteristics are not represented." />
 
-<ArchitectureFigure diagram="online-pricer-bot" caption="Solo-operated ingestion, hot memory cache, compound-indexed MySQL persistence, and Telegram AsyncIO dispatcher serving 10,000+ users." />
+<h2 id="decisions">5. Technical Decisions &amp; Tradeoffs</h2>
 
-<h2 id="decisions">5. Technical Decisions & Tradeoffs</h2>
+The service uses Python for application logic and MySQL for persistence. Detailed query plans, caching behavior, measured latency, and infrastructure sizing are withheld until those details can be checked against a public artifact.
 
-### Decision 1: Direct MySQL Query Tuning vs. Heavy ORM
-- **Context:** Handling millions of queries per month on low-spec hardware caused significant CPU latency when using generic ORMs.
-- **Choice:** Switched to raw SQL queries utilizing compound indexing on `(ticker_id, created_at DESC)` and persistent connection pools.
-- **Tradeoff:** Required writing manual query migrations and sanitization, but slashed average query execution times from 45ms to under 2ms.
+<h2 id="verification">6. Verification &amp; Security</h2>
 
-### Decision 2: In-Memory Hot Cache with Write-Behind Persistence
-- **Context:** The vast majority of user queries request the current latest price for the same top 10 tickers.
-- **Choice:** Implemented an in-memory hot cache updated immediately upon scraper ingestion; historical persistence is written asynchronously.
-- **Tradeoff:** Users receive instant cache hits in under 10ms, while MySQL write load remains completely smooth and decoupled from read traffic.
+No test totals or uptime measurements are published on this page because a dated, reproducible source has not been confirmed.
 
-<h2 id="verification">6. Verification & Security</h2>
+<h2 id="outcome">7. Outcome &amp; Metrics</h2>
 
-- **Outlier Anomaly Detection:** Implemented automated sanity checks on external prices to discard anomalous data spikes before broadcasting to users.
-- **Rate-Limiting & Anti-Flood:** Built custom per-user token-bucket rate limiters preventing malicious users from degrading bot responsiveness for others.
-- **99.8% Production Uptime:** Maintained resilient operation across multiple years of production service.
+The result is a working Telegram product for market-price information. User counts, monthly query volume, uptime, and latency remain pending owner confirmation and are not shown.
 
-<h2 id="outcome">7. Outcome & Metrics</h2>
+<h2 id="reflection">8. Reflection &amp; Lessons Learned</h2>
 
-- **10,000+ Active Users:** Sustained broad community adoption without marketing spend.
-- **2.5M Monthly Queries:** High-throughput processing running cleanly with low CPU and memory utilization.
-- **99.8% Uptime:** High reliability through automated process monitoring and containerized deployment.
+Operating a data-driven bot requires dependable ingestion as well as clear user delivery. A future revision can add quantitative evidence if a reliable historical source is available.
 
-<h2 id="reflection">8. Reflection & Lessons Learned</h2>
+<h2 id="explore">9. Explore Source &amp; Artifacts</h2>
 
-Operating a production service at scale taught the true value of data pipeline resilience and database indexing. When external data feeds fail or change structure, graceful degradation and alert fallbacks are essential to preserving user trust.
-
-<h2 id="explore">9. Explore Source & Artifacts</h2>
-
-- **Live Telegram Bot:** [@online_pricer_bot](https://t.me/online_pricer_bot)
-- **Deployment Status:** Operating continuously since 2021
+- **Telegram Bot:** [@online_pricer_bot](https://t.me/online_pricer_bot)
+- **Source:** No public source repository is currently linked.

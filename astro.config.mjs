@@ -5,7 +5,8 @@ import sitemap from '@astrojs/sitemap';
 import tailwindcss from '@tailwindcss/vite';
 
 export default defineConfig({
-  site: 'https://pya-h.github.io',
+  site: 'https://pydea-rs.github.io',
+  base: '/portfolio',
   trailingSlash: 'always',
   integrations: [
     preact(),

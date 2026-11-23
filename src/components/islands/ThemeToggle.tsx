@@ -1,11 +1,11 @@
 import { useState, useEffect } from 'preact/hooks';
 
 export default function ThemeToggle() {
-  const [theme, setTheme] = useState<'light' | 'dark'>('dark');
+  const [theme, setTheme] = useState<'light' | 'dark'>('light');
   const [mounted, setMounted] = useState(false);
 
   useEffect(() => {
-    const current = (document.documentElement.getAttribute('data-theme') as 'light' | 'dark') || 'dark';
+    const current = (document.documentElement.getAttribute('data-theme') as 'light' | 'dark') || 'light';
     setTheme(current);
     setMounted(true);
   }, []);

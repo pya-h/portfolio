@@ -3,6 +3,10 @@ import SignalPathPreview from '../islands/SignalPathPreview';
 import HeroRoleSpotlight from '../islands/HeroRoleSpotlight';
 import HeroWaveCanvas from '../islands/HeroWaveCanvas';
 import CopyEmailButton from '../islands/CopyEmailButton';
+import { toPublicCatalog } from '../../data/registry';
+import { withBase } from '../../utils/paths';
+
+const projectCount = toPublicCatalog().length;
 ---
 
 <section id="hero" class="hero-ambient pt-10 pb-14 sm:pt-14 sm:pb-18 border-b border-(--border-subtle) relative overflow-hidden">
@@ -17,12 +21,10 @@ import CopyEmailButton from '../islands/CopyEmailButton';
           <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-(--accent-systems) opacity-70"></span>
           <span class="relative inline-flex rounded-full h-2 w-2 bg-(--accent-systems)"></span>
         </span>
-        <span>Available for Remote Protocol &amp; Senior Backend Roles</span>
+        <span>Protocol, Backend &amp; Systems Engineering</span>
       </span>
       <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-mono glass-panel text-(--ink-secondary) border border-(--border-subtle)">
-        <span>B.Sc. Control Systems (IUST)</span>
-        <span class="text-(--border-strong)">&bull;</span>
-        <span>9+ Years Shipping</span>
+        <span>Control Systems · IUST</span>
       </span>
     </div>
 
@@ -32,31 +34,22 @@ import CopyEmailButton from '../islands/CopyEmailButton';
       <div class="lg:col-span-7 flex flex-col justify-between py-1">
         <div>
           <h1 class="text-3xl sm:text-5xl lg:text-[3.35rem] font-extrabold tracking-tight text-(--ink-primary) leading-[1.06] mb-5">
-            Engineering <span class="text-gradient-signal">High-Throughput</span> Protocols, Backends &amp; Compilers.
+            Engineering <span class="text-gradient-signal">Solana &amp; EVM</span> Protocols, Backends &amp; Compilers.
           </h1>
           <p class="text-sm sm:text-base text-(--ink-secondary) leading-relaxed max-w-2xl mb-7">
-            I am <strong class="text-(--ink-primary)">Pedram Makanparast (PaYa)</strong>. I design end-to-end deterministic systems across Solana (SVM) and EVM, automated market maker (AMM) mathematics, custom compilers in Rust, and resilient Go/Python backend architectures spanning 37+ open-source and production deployments.
+            I am <strong class="text-(--ink-primary)">Pedram Makanparast (PaYa)</strong>. I work across Solana (SVM) and EVM protocols, automated market maker (AMM) mathematics, Rust compiler projects, and Go/Python backend systems.
           </p>
         </div>
 
         <!-- Primary Action Cluster -->
         <div class="flex flex-wrap items-center gap-2.5 sm:gap-3">
           <a
-            href="/projects/"
+            href={withBase('/projects/')}
             class="btn-sheen inline-flex items-center gap-2 px-4.5 py-2.5 rounded-xl text-xs font-mono font-bold bg-(--accent-signal-solid) text-white shadow-lg shadow-(--accent-signal-glow) hover:opacity-95 transition-all hover:-translate-y-0.5"
           >
-            <span>Explore Catalog (37 Repos)</span>
+            <span>Explore Catalog ({projectCount} Projects)</span>
             <span>&rarr;</span>
           </a>
-
-          <button
-            type="button"
-            onclick="window.dispatchEvent(new CustomEvent('open-command-palette'))"
-            class="inline-flex items-center gap-2 px-3.5 py-2.5 rounded-xl text-xs font-mono font-semibold border border-(--border-strong) glass-panel text-(--ink-primary) hover:border-(--accent-signal) transition-all hover:-translate-y-0.5 cursor-pointer"
-          >
-            <span>Quick Jump</span>
-            <kbd class="px-1.5 py-0.2 text-[10px] rounded bg-(--bg-surface-muted) border border-(--border-subtle) text-(--ink-secondary)">⌘K</kbd>
-          </button>
 
           <CopyEmailButton client:visible />
         </div>

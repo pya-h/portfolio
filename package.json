@@ -5,12 +5,14 @@
   "private": true,
   "scripts": {
     "dev": "ASTRO_TELEMETRY_DISABLED=1 astro dev",
-    "build": "pnpm validate:content && ASTRO_TELEMETRY_DISABLED=1 astro build && pnpm check:links",
+    "build": "pnpm generate:og && pnpm validate:content && ASTRO_TELEMETRY_DISABLED=1 astro build && pnpm check:links",
     "build:raw": "ASTRO_TELEMETRY_DISABLED=1 astro build",
     "preview": "astro preview",
-    "check": "ASTRO_TELEMETRY_DISABLED=1 astro check",
-    "validate:content": "tsx scripts/validate-content.ts",
-    "check:links": "tsx scripts/check-internal-links.ts",
+    "check": "ASTRO_TELEMETRY_DISABLED=1 astro check && tsc --noEmit",
+    "validate:content": "node --import tsx/esm scripts/validate-content.ts",
+    "generate:og": "node --import tsx/esm scripts/generate-og-cards.ts",
+    "check:links": "node --import tsx/esm scripts/check-internal-links.ts",
+    "check:external-links": "node --import tsx/esm scripts/check-external-links.ts",
     "test:unit": "vitest run"
   },
   "dependencies": {

@@ -5,9 +5,9 @@ export const focusLanes: FocusLane[] = [
     id: 'protocols',
     slug: 'protocols',
     title: 'Blockchain & Protocols',
-    headline: 'High-Throughput On-Chain Programs, DeFi Lending & AMM Mathematics',
+    headline: 'On-Chain Programs & AMM Mathematics',
     openingSummary:
-      'Designing and implementing resilient smart contract protocols on Solana (SVM) and EVM. From production isolated-margin lending (Pyron, $2.4M peak TVL, Zenith audited) to continuous prediction market AMM mathematics (DekantPM, Colosseum Radar Top 80, 275+ tests).',
+      'Solana (SVM) and EVM protocol engineering, continuous prediction market design, and automated market maker mathematics.',
     featuredProjectIds: ['pyron', 'dekant-pm', 'askaround', 'dekantpm'],
     recommendedProjectIds: [
       'bmmath',
@@ -27,7 +27,7 @@ export const focusLanes: FocusLane[] = [
     seo: {
       title: 'Blockchain & Protocol Engineering — Pedram Makanparast',
       description:
-        'Solana SVM and EVM protocol engineering, DeFi isolated lending, continuous prediction markets, and mathematical AMM models by Pedram Makanparast.',
+        'Solana SVM and EVM protocol systems, continuous prediction markets, and mathematical AMM models by Pedram Makanparast.',
     },
     enabled: true,
   },
@@ -37,7 +37,7 @@ export const focusLanes: FocusLane[] = [
     title: 'Backend & Data Systems',
     headline: 'High-Concurrency Services, Low-Latency APIs & Financial Indexing',
     openingSummary:
-      'Architecting resilient distributed backend microservices, real-time event streaming pipelines, and high-load database indexing. From solo-operated bots serving 10,000+ users (OnlinePricerBot, 2.5M monthly queries) to enterprise RBAC authorization engines (AccessMan, 220+ tests).',
+      'Backend services, real-time event delivery, database-backed applications, messaging bots, and role-based authorization systems.',
     featuredProjectIds: ['accessman', 'online-pricer-bot', 'pythpal', 'ai-clinic'],
     recommendedProjectIds: ['stress-test-on-prediction-market', 'winmore', 'cryptracker'],
     featuredClaimIds: ['onlinepricer-users', 'onlinepricer-queries', 'accessman-tests'],
@@ -45,7 +45,7 @@ export const focusLanes: FocusLane[] = [
     seo: {
       title: 'Backend & Data Systems Engineering — Pedram Makanparast',
       description:
-        'Resilient Go, Python, and TypeScript backend engineering, low-latency SSE proxies, RBAC systems, and high-throughput databases by Pedram Makanparast.',
+        'Go, Python, and TypeScript backend engineering, SSE interfaces, RBAC systems, and database-backed services by Pedram Makanparast.',
     },
     enabled: true,
   },

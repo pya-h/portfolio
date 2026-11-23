@@ -1,4 +1,5 @@
 import { useState } from 'preact/hooks';
+import { withBase } from '../../utils/paths';
 
 type LensId = 'protocols' | 'backend' | 'systems';
 
@@ -8,7 +9,7 @@ interface LensSpec {
   accent: string;
   title: string;
   pitch: string;
-  metrics: { label: string; value: string }[];
+  highlights: { label: string; value: string }[];
   stack: string[];
   flagshipTitle: string;
   flagshipHref: string;
@@ -21,10 +22,10 @@ const LENSES: LensSpec[] = [
     label: 'Protocols',
     accent: 'var(--accent-signal)',
     title: 'Solana SVM, EVM & AMM Math',
-    pitch: 'Production DeFi lending cores, continuous prediction markets, fixed-point U64F64 arithmetic, and Zenith-audited Solana programs.',
-    metrics: [
-      { label: 'Pyron Peak TVL', value: '$2.4M' },
-      { label: 'Colosseum Radar', value: 'Top 80 / 2,857' },
+    pitch: 'Solana program engineering, fixed-point mathematics, and continuous prediction market research.',
+    highlights: [
+      { label: 'Protocol work', value: 'Solana SVM' },
+      { label: 'Research', value: 'Continuous markets' },
     ],
     stack: ['Rust', 'Solana', 'Anchor', 'Solidity', 'Fixed-Point'],
     flagshipTitle: 'Pyron Case Study',
@@ -36,10 +37,10 @@ const LENSES: LensSpec[] = [
     label: 'Backend',
     accent: 'var(--accent-systems)',
     title: 'High-Concurrency APIs & Data',
-    pitch: 'Resilient Go & Python microservices, raw MySQL optimization at scale, hierarchical RBAC engines, and real-time SSE proxies.',
-    metrics: [
-      { label: 'OnlinePricerBot', value: '2.5M / mo' },
-      { label: 'AccessMan Suite', value: '220+ Tests' },
+    pitch: 'Go and Python services, data-backed products, policy engines, and real-time APIs.',
+    highlights: [
+      { label: 'Service languages', value: 'Go · Python' },
+      { label: 'Core themes', value: 'Data · APIs' },
     ],
     stack: ['Go', 'Python', 'PostgreSQL', 'MySQL', 'Redis', 'SSE'],
     flagshipTitle: 'OnlinePricerBot Study',
@@ -51,10 +52,10 @@ const LENSES: LensSpec[] = [
     label: 'Systems',
     accent: 'var(--accent-status)',
     title: 'Compilers, Indexers & Low-Level',
-    pitch: 'Dependency-free Rust compiler targeting C11/WASM, Tokio slot-replay SVM indexers, and Linux /proc memory monitors.',
-    metrics: [
-      { label: 'Vela Verification', value: '110+ Tests' },
-      { label: 'Chronicle Sync', value: '< 150ms SSE' },
+    pitch: 'Compiler pipelines, blockchain indexing, and systems tools built around Rust and C.',
+    highlights: [
+      { label: 'Compiler project', value: 'Rust → C11' },
+      { label: 'Data systems', value: 'Indexing · streaming' },
     ],
     stack: ['Rust', 'C11', 'WASM', 'Tokio', 'C++', 'Linux'],
     flagshipTitle: 'Vela Compiler Study',
@@ -76,7 +77,7 @@ export default function HeroRoleSpotlight() {
             <span>Interactive Role Lens</span>
           </span>
           <span class="text-[10px] font-mono text-(--accent-systems)">
-            3-Sec Fit Scan
+            Quick Role Fit
           </span>
         </div>
 
@@ -119,7 +120,7 @@ export default function HeroRoleSpotlight() {
           </div>
 
           <div class="grid grid-cols-2 gap-2">
-            {active.metrics.map((m) => (
+            {active.highlights.map((m) => (
               <div
                 key={m.label}
                 class="p-2.5 rounded-xl bg-(--bg-canvas) border border-(--border-subtle)"
@@ -138,7 +139,7 @@ export default function HeroRoleSpotlight() {
             {active.stack.map((tech) => (
               <a
                 key={tech}
-                href={`/projects/?q=${encodeURIComponent(tech)}`}
+                href={withBase(`/projects/?q=${encodeURIComponent(tech)}`)}
                 class="px-2 py-0.5 rounded-md text-[10px] font-mono bg-(--bg-surface-muted) text-(--ink-secondary) hover:text-(--ink-primary) border border-(--border-subtle) hover:border-(--accent-signal) transition-colors"
                 title={`Filter Catalog by ${tech}`}
               >
@@ -152,14 +153,14 @@ export default function HeroRoleSpotlight() {
       {/* Connected Actions */}
       <div class="pt-4 mt-4 border-t border-(--border-subtle) flex items-center justify-between gap-2 text-xs font-mono">
         <a
-          href={active.flagshipHref}
+          href={withBase(active.flagshipHref)}
           class="text-(--accent-signal) font-semibold hover:underline inline-flex items-center gap-1"
         >
           <span>{active.flagshipTitle}</span>
           <span>&rarr;</span>
         </a>
         <a
-          href={active.laneHref}
+          href={withBase(active.laneHref)}
           class="px-2.5 py-1 rounded-lg bg-(--bg-surface-muted) hover:bg-(--accent-signal-dim) hover:text-(--accent-signal) text-(--ink-primary) text-[11px] transition-colors"
         >
           Enter Lane &rarr;

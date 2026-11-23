@@ -5,11 +5,10 @@ export const profile: Profile = ProfileSchema.parse({
   handle: 'pya-h',
   taglines: [
     'Systems, Protocols & Backend Engineer',
-    'Specializing in High-Throughput SVM/EVM Protocols & Compiler Systems',
+    'SVM/EVM Protocols & Rust Compiler Systems',
   ],
-  bio: 'Systems, protocols, and backend engineer with 9+ years of hands-on software development experience (programming since 2015). Holds a B.Sc. in Electrical Engineering (Control Systems) from Iran University of Science & Technology (IUST). Expert in high-throughput blockchain protocols (SVM/Solana, EVM), automated market maker (AMM) mathematics, custom compiler pipelines in Rust, and production backend services in Go and Python.',
-  location: 'Tehran (Remote Worldwide / Open to Relocation)',
-  availability: 'Available for Remote Full-Time Protocol Engineering & Senior Backend Roles',
+  bio: 'Systems, protocols, and backend engineer. Holds a B.Sc. in Electrical Engineering (Control Systems) from Iran University of Science & Technology (IUST). Works across Solana and EVM protocols, automated market maker mathematics, compiler pipelines in Rust, and backend services in Go and Python.',
+  location: 'Tehran',
   email: 'pedram.mpaya@gmail.com',
   links: {
     github: 'https://github.com/pya-h',

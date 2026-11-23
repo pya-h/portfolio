@@ -1,23 +1,30 @@
 ---
 import ThemeToggle from '../islands/ThemeToggle';
-import CommandPalette, { type CommandItem } from '../islands/CommandPalette';
-import { toPublicCatalog, focusLanes, skills } from '../../data/registry';
+import { toPublicCatalog } from '../../data/registry';
+import { withBase } from '../../utils/paths';
 
 interface Props {
   currentPath?: string;
 }
 
 const { currentPath = Astro.url.pathname } = Astro.props;
+const basePath = import.meta.env.BASE_URL.replace(/\/$/, '');
+const normalizedPath = basePath && currentPath.startsWith(basePath)
+  ? currentPath.slice(basePath.length) || '/'
+  : currentPath;
+const catalogCount = toPublicCatalog().length;
 
 const isActive = (path: string) => {
-  if (path === '/') return currentPath === '/';
-  return currentPath.startsWith(path);
+  if (path === '/') return normalizedPath === '/';
+  return normalizedPath.startsWith(path);
 };
 
-const primaryNav = [
+const primaryNav: { href: string; label: string; badge?: string; hideBelowXL?: boolean }[] = [
   { href: '/', label: 'Overview' },
-  { href: '/projects/', label: 'Catalog', badge: '37' },
+  { href: '/projects/', label: 'Catalog', badge: String(catalogCount) },
+  { href: '/about/#timeline', label: 'Experience', hideBelowXL: true },
   { href: '/about/', label: 'About' },
+  { href: '/#contact', label: 'Contact', hideBelowXL: true },
 ];
 
 const lensNav = [
@@ -26,73 +33,13 @@ const lensNav = [
   { href: '/focus/systems/', label: 'Systems', dot: 'bg-(--accent-status)' },
 ];
 
-// Build canonical Command Palette index at build time
-const publicProjects = toPublicCatalog();
-const commandItems: CommandItem[] = [
-  {
-    id: 'page-home',
-    title: 'Overview & Signal Path',
-    subtitle: 'Executive summary, flagship Bento showcase, and system architecture',
-    category: 'Page',
-    href: '/',
-    keywords: 'home overview hero metrics signal path',
-  },
-  {
-    id: 'page-catalog',
-    title: 'Multi-Account Project Catalog (37 Repos)',
-    subtitle: 'Filter by Web3/Web2/Systems, scope tier L4–L1, language, and tests',
-    category: 'Page',
-    href: '/projects/',
-    keywords: 'catalog directory projects repos pya-h pydea-rs',
-  },
-  {
-    id: 'page-about',
-    title: 'Career Timeline, IUST & Live Products',
-    subtitle: 'UmbraLabs, Coyab/CoinIran (Omenium iOS), Control Systems story',
-    category: 'Page',
-    href: '/about/',
-    keywords: 'about experience timeline umbralabs coyab omenium iust',
-  },
-  ...focusLanes.map((l) => ({
-    id: `lane-${l.id}`,
-    title: `${l.title} Focus Lens`,
-    subtitle: l.headline,
-    category: 'Focus Lane' as const,
-    href: `/focus/${l.slug}/`,
-    keywords: `${l.slug} ${l.title} focus lane`,
-  })),
-  ...publicProjects.map((p) => {
-    const isCaseStudy = Boolean(p.caseStudySlug);
-    const targetHref = isCaseStudy
-      ? `/projects/${p.caseStudySlug}/`
-      : p.primaryRepository?.url ?? p.liveUrl ?? `/projects/?q=${encodeURIComponent(p.title)}`;
-    const isExternal = !isCaseStudy && Boolean(p.primaryRepository?.url || p.liveUrl);
-    return {
-      id: `proj-${p.id}`,
-      title: p.title,
-      subtitle: `${p.scopeTier} · ${p.tagline}`,
-      category: (isCaseStudy ? 'Case Study' : 'Repository') as CommandItem['category'],
-      href: targetHref,
-      external: isExternal,
-      keywords: `${p.languages.join(' ')} ${p.stack.join(' ')} ${p.devAreas.join(' ')} ${p.account}`,
-    };
-  }),
-  ...skills.map((s) => ({
-    id: `skill-${s.id}`,
-    title: s.name,
-    subtitle: `Verified (${s.evidenceLevel}) across ${s.projectIds.length} projects`,
-    category: 'Skill' as const,
-    href: `/projects/?q=${encodeURIComponent(s.name.split(' ')[0])}`,
-    keywords: `${s.domain} ${s.evidenceLevel} skill`,
-  })),
-];
 ---
 
 <header class="sticky top-0 z-40 w-full border-b border-(--border-subtle) glass-panel">
   <div class="max-w-6xl mx-auto px-4 sm:px-6 h-15 flex items-center justify-between gap-3">
     <!-- Left: Brand Identity -->
     <div class="flex items-center gap-4 lg:gap-6">
-      <a href="/" class="flex items-center gap-2.5 group text-decoration-none shrink-0">
+      <a href={withBase('/')} class="flex items-center gap-2.5 group text-decoration-none shrink-0">
         <span class="relative w-7 h-7 rounded-lg bg-(--ink-primary) text-(--bg-canvas) font-mono text-xs font-extrabold flex items-center justify-center transition-transform group-hover:scale-105 shadow-xs">
           P
           <span class="absolute -top-0.5 -right-0.5 w-2 h-2 rounded-full bg-(--accent-systems) ring-2 ring-(--bg-canvas)"></span>
@@ -110,11 +57,11 @@ const commandItems: CommandItem[] = [
       <!-- Main Nav -->
       <nav class="hidden md:flex items-center gap-1" aria-label="Main navigation">
         {primaryNav.map((item) => {
-          const active = isActive(item.href);
+          const active = !item.href.includes('#') && isActive(item.href);
           return (
             <a
-              href={item.href}
-              class={`inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium rounded-lg transition-colors ${
+              href={withBase(item.href)}
+              class={`${item.hideBelowXL ? 'hidden xl:inline-flex' : 'inline-flex'} items-center gap-1.5 px-3 py-1.5 text-xs font-medium rounded-lg transition-colors ${
                 active
                   ? 'bg-(--accent-signal-dim) text-(--accent-signal) font-semibold border border-(--accent-signal)/30'
                   : 'text-(--ink-secondary) hover:text-(--ink-primary) hover:bg-(--bg-surface-muted)'
@@ -141,7 +88,7 @@ const commandItems: CommandItem[] = [
               const active = isActive(item.href);
               return (
                 <a
-                  href={item.href}
+                  href={withBase(item.href)}
                   class={`inline-flex items-center gap-1.5 px-2.5 py-1 text-[11px] font-mono rounded-md transition-colors ${
                     active
                       ? 'bg-(--bg-surface) text-(--ink-primary) font-semibold shadow-xs'
@@ -159,10 +106,8 @@ const commandItems: CommandItem[] = [
       </nav>
     </div>
 
-    <!-- Right: Command Palette, GitHub, Theme Toggle -->
+    <!-- Right: GitHub and Theme Toggle -->
     <div class="flex items-center gap-2">
-      <CommandPalette client:load items={commandItems} />
-
       <a
         href="https://github.com/pya-h"
         target="_blank"
@@ -184,10 +129,10 @@ const commandItems: CommandItem[] = [
   <!-- Mobile subnav row -->
   <div class="md:hidden border-t border-(--border-subtle) bg-(--bg-surface)/90 px-4 py-1.5 flex items-center gap-1.5 overflow-x-auto text-xs">
     {[...primaryNav, ...lensNav].map((item) => {
-      const active = isActive(item.href);
+      const active = !item.href.includes('#') && isActive(item.href);
       return (
         <a
-          href={item.href}
+          href={withBase(item.href)}
           class={`px-2.5 py-1 rounded-md whitespace-nowrap font-mono text-[11px] ${
             active
               ? 'bg-(--accent-signal-dim) text-(--accent-signal) font-semibold'

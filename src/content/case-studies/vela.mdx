@@ -1,82 +1,50 @@
 ---
 title: "Vela Programming Language"
-tagline: "Statically Typed Systems Programming Language Compiling to C11 and WebAssembly"
+tagline: "A Rust compiler project with C11 output and an in-repository WebAssembly IDE"
 projectId: "vela"
 lane: "systems"
 scopeTier: "L4"
-year: 2023
-featuredMetrics:
-  - label: "Target"
-    value: "C11 & WASM"
-  - label: "Architecture"
-    value: "Recursive Descent"
-  - label: "Test Suite"
-    value: "110+ tests"
 technologies:
   - "Rust"
   - "C11"
   - "WebAssembly"
   - "Compiler Architecture"
-  - "JavaScript"
-publishedDate: "2023-10-15"
 ---
 import ArchitectureFigure from '../../components/astro/ArchitectureFigure.astro';
 
 <h2 id="glance">1. At a glance</h2>
 
-Vela is a statically typed, compiled systems programming language engineered from scratch in Rust. It compiles Vela source code directly into portable C11 and WebAssembly, featuring strong type inference, zero-cost abstractions, pattern matching, and a memory model designed for embedded and low-latency environments.
-
-The project includes a complete compiler frontend (lexer, recursive descent parser, AST generator, type checker), code emission pipelines, and an interactive in-repo WebAssembly IDE (unhosted).
+Vela is a programming-language compiler project written in Rust. Its public repository contains compiler code, C11 output support, and a WebAssembly IDE that is included in the repository but is not hosted as a public service. Test totals are omitted until they can be confirmed against a reproducible repository snapshot.
 
 <h2 id="why">2. Why it existed</h2>
 
-Modern systems programming often forces a compromise between low-level performance (C/C++) and ergonomic safety features (Rust, Modern TypeScript). Vela was built to investigate:
-- How to achieve strict static typing and clean algebraic data types while retaining an ultra-small compiler runtime footprint.
-- Leveraging C11 as an intermediate representation (IR) to inherit mature compiler optimization passes (GCC/Clang) and universal hardware architecture support without building a heavy LLVM dependency.
+The project explores how to build a small compiler pipeline and use C as a portable compilation target. It is a practical study in language design, parsing, semantic analysis, and code generation.
 
-<h2 id="contribution">3. Contribution & Ownership</h2>
+<h2 id="contribution">3. Contribution</h2>
 
-- **Sole Architect & Developer:** Conceived, designed, and implemented 100% of the language specification, lexer, AST parser, semantic analyzer, and C11 emission pipeline in Rust.
-- **WASM Tooling:** Compiled the compiler core into WebAssembly to power an in-browser syntax highlighter, live editor, and execution sandbox.
-- **Verification:** Formulated 110+ end-to-end compiler test cases covering syntax permutations, edge-case type checking, and emitted C program execution.
+The public repository contains the Rust compiler front end and C11 emission path. Individual ownership wording and exact feature or test-count claims remain pending review against a source snapshot.
 
-<h2 id="system-shape">4. System Shape & Architecture</h2>
+<h2 id="system-shape">4. System Shape &amp; Architecture</h2>
 
-The Vela compiler pipeline processes code through five deterministic phases:
+<ArchitectureFigure diagram="vela" caption="Compiler pipeline from source text through parsing and semantic analysis to generated C11." />
 
-<ArchitectureFigure diagram="vela" caption="Vela five-stage deterministic compiler pipeline emitting portable C11 and WebAssembly without LLVM bloat." />
+<h2 id="decisions">5. Technical Decisions &amp; Tradeoffs</h2>
 
-<h2 id="decisions">5. Technical Decisions & Tradeoffs</h2>
+Using C11 as an output target makes the generated program inspectable and leaves final native code generation to an existing C compiler. The tradeoff is that language features must map cleanly to the semantics available in the target language.
 
-### Decision 1: C11 Emission as Backend Target vs. Direct LLVM IR
-- **Context:** Building with LLVM increases compilation times and adds massive library dependencies (gigabytes in toolchain dependencies).
-- **Choice:** Chose clean C11 as the target intermediate representation.
-- **Tradeoff:** Retains 100% portability to every platform that has a C compiler (from microcontrollers to modern servers) and allows inspecting generated code directly.
+<h2 id="verification">6. Verification &amp; Security</h2>
 
-### Decision 2: Hand-Crafted Recursive Descent vs. Parser Generators (e.g. Yacc/Pest)
-- **Context:** Automated parser generators often produce opaque error messages when syntax errors occur.
-- **Choice:** Hand-wrote the entire recursive descent parser with Pratt parsing for operator precedence.
-- **Tradeoff:** Required more manual code, but resulted in descriptive, human-readable compiler error diagnostics with exact file, line, and column coordinates.
+The project includes tests in its public repository. A numeric total is not published here because the exact count and suite boundaries have not been confirmed.
 
-<h2 id="verification">6. Verification & Security</h2>
+<h2 id="outcome">7. Outcome &amp; Metrics</h2>
 
-The compiler verification suite contains **110+ automated tests**:
-- **Grammar & Parsing Tests:** Verifying precedence rules, nested control blocks, and struct layouts.
-- **Type Checker Negative Tests:** Ensuring invalid type assignments, uninitialized variables, and missing return paths fail compilation cleanly with informative error messages.
-- **End-to-End Execution Tests:** Compiling sample Vela programs into C11, building them via `gcc`, executing the binary, and verifying stdout against expected fixtures.
+The repository demonstrates a working compiler project and an in-repository WebAssembly interface. The IDE is not hosted publicly, and no test-count claim is made on this page.
 
-<h2 id="outcome">7. Outcome & Metrics</h2>
+<h2 id="reflection">8. Reflection &amp; Lessons Learned</h2>
 
-- **Full Language Lifecycle:** Successfully compiles arithmetic, structs, control flow, functions, and memory references.
-- **110+ Automated Tests:** High coverage across every stage of the pipeline.
-- **Self-Contained Rust Binary:** Blazing fast compilation with zero third-party C runtime bloat.
+Building a compiler makes language semantics concrete: every syntax choice eventually becomes a parser rule, a type rule, and a code-generation decision. Keeping the target representation simple helps make each stage easier to inspect.
 
-<h2 id="reflection">8. Reflection & Lessons Learned</h2>
-
-Building an entire compiler pipeline provided profound insight into memory layouts, symbol resolution, and compiler optimizations. The decision to emit C11 demonstrated that treating C as a universal intermediate representation enables rapid language experimentation while benefiting from decades of compiler optimization research in GCC and Clang.
-
-<h2 id="explore">9. Explore Source & Artifacts</h2>
+<h2 id="explore">9. Explore Source &amp; Artifacts</h2>
 
 - **GitHub Repository:** [github.com/pya-h/vela](https://github.com/pya-h/vela)
-- **Compiler Implementation:** Rust source code in `src/`
-- **WASM IDE:** The interactive WebAssembly IDE is bundled directly in the repository (not hosted publicly yet).
+- **WASM IDE:** Included in the repository; not hosted publicly.

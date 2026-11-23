@@ -3,12 +3,14 @@ import BaseLayout from '../../layouts/BaseLayout.astro';
 import ProjectCard from '../../components/astro/ProjectCard.astro';
 import {
   focusLanes,
-  projectsById,
-  claimsById,
-  experiences,
+  toPublicClaims,
+  toPublicCatalog,
+  toPublicExperiences,
   getProjectsByLane,
 } from '../../data/registry';
 import type { FocusLane } from '../../utils/schema';
+import { withBase } from '../../utils/paths';
+import { resolveFocusLane } from '../../utils/resolve-content';
 
 export function getStaticPaths() {
   return focusLanes.map((lane) => ({
@@ -23,21 +25,19 @@ interface Props {
 
 const { lane } = Astro.props;
 
-const featuredProjects = lane.featuredProjectIds
-  .map((id) => projectsById.get(id))
-  .filter((p): p is NonNullable<typeof p> => Boolean(p));
-
-const recommendedProjects = lane.recommendedProjectIds
-  .map((id) => projectsById.get(id))
-  .filter((p): p is NonNullable<typeof p> => Boolean(p));
-
-const laneClaims = lane.featuredClaimIds
-  .map((id) => claimsById.get(id))
-  .filter((c): c is NonNullable<typeof c> => Boolean(c));
-
-const laneExperiences = experiences.filter((e) =>
-  lane.experienceHighlightIds.includes(e.id)
-);
+const publicExperienceIds: Record<string, string> = {
+  umbralabs: 'experience-area-1',
+  coyab: 'experience-area-2',
+  freelance: 'experience-area-3',
+};
+const publicLane = {
+  ...lane,
+  experienceHighlightIds: lane.experienceHighlightIds
+    .map((id) => publicExperienceIds[id])
+    .filter((id): id is string => Boolean(id)),
+};
+const resolvedLane = resolveFocusLane(publicLane, toPublicCatalog(), toPublicClaims(), toPublicExperiences());
+const { featuredProjects, recommendedProjects, featuredClaims: laneClaims, highlightedExperiences: laneExperiences } = resolvedLane;
 
 const totalLaneProjects = getProjectsByLane(lane.id);
 
@@ -59,13 +59,13 @@ const laneThemes: Record<string, { badge: string; accent: string }> = {
 const currentTheme = laneThemes[lane.id] || laneThemes.protocols;
 ---
 
-<BaseLayout title={lane.seo.title} description={lane.seo.description}>
+<BaseLayout title={lane.seo.title} description={lane.seo.description} ogImage={`/og/focus-${lane.slug}.svg`}>
   <!-- Hero Section -->
   <div class="hero-ambient py-10 sm:py-14 border-b border-(--border-subtle)">
     <div class="max-w-6xl mx-auto px-4 sm:px-6">
       <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-7">
         <nav class="flex items-center gap-2 text-xs font-mono text-(--ink-secondary)" aria-label="Breadcrumb">
-          <a href="/" class="hover:text-(--ink-primary) transition-colors">Overview</a>
+          <a href={withBase('/')} class="hover:text-(--ink-primary) transition-colors">Overview</a>
           <span>/</span>
           <span class="text-(--ink-secondary)">Focus Lanes</span>
           <span>/</span>
@@ -78,7 +78,7 @@ const currentTheme = laneThemes[lane.id] || laneThemes.protocols;
             const isCurrent = sibling.id === lane.id;
             return (
               <a
-                href={`/focus/${sibling.slug}/`}
+                href={withBase(`/focus/${sibling.slug}/`)}
                 class={`px-3 py-1 rounded-lg text-xs font-mono transition-colors ${
                   isCurrent
                     ? 'bg-(--accent-signal-solid) text-white font-bold shadow-xs'
@@ -126,6 +126,10 @@ const currentTheme = laneThemes[lane.id] || laneThemes.protocols;
               <div class="text-[11px] text-(--ink-secondary) mt-1 line-clamp-2">
                 {claim.context}
               </div>
+              <div class="text-[10px] text-(--ink-secondary) mt-2">
+                {claim.scope} · {claim.period}
+              </div>
+              {claim.sourceUrl && <a href={claim.sourceUrl} target="_blank" rel="noopener noreferrer" class="text-[10px] text-(--accent-signal) underline mt-1 inline-block">Source ↗</a>}
             </div>
           ))}
         </div>
@@ -142,11 +146,11 @@ const currentTheme = laneThemes[lane.id] || laneThemes.protocols;
             Flagship Systems in {lane.title}
           </h2>
           <p class="text-xs text-(--ink-secondary) mt-1">
-            Core production implementations, interactive micro-tabs, and automated verification proof.
+            Selected systems, interactive summaries, and available public verification.
           </p>
         </div>
         <a
-          href={`/projects/?lane=${lane.id}`}
+          href={withBase(`/projects/?lane=${lane.id}`)}
           class="text-xs font-mono font-semibold text-(--accent-signal) hover:underline"
         >
           View all {totalLaneProjects.length} repos in this lane &rarr;
@@ -191,7 +195,7 @@ const currentTheme = laneThemes[lane.id] || laneThemes.protocols;
 
               <div class="pt-3 mt-4 border-t border-(--border-subtle) flex items-center justify-between text-xs font-mono">
                 <a
-                  href={`/projects/?q=${encodeURIComponent(p.title)}`}
+                  href={withBase(`/projects/?q=${encodeURIComponent(p.title)}`)}
                   class="text-(--ink-secondary) hover:text-(--ink-primary)"
                 >
                   Inspect in Catalog &rarr;
@@ -218,7 +222,7 @@ const currentTheme = laneThemes[lane.id] || laneThemes.protocols;
       <section class="space-y-6 reveal-item">
         <div class="pb-3 border-b border-(--border-subtle)">
           <h2 class="text-xl sm:text-2xl font-extrabold text-(--ink-primary) tracking-tight">
-            Production Roles in {lane.title}
+            Experience Areas in {lane.title}
           </h2>
         </div>
 
@@ -227,9 +231,8 @@ const currentTheme = laneThemes[lane.id] || laneThemes.protocols;
             <div class="bento-card p-5 sm:p-6 rounded-2xl">
               <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-1 mb-1">
                 <h3 class="text-base font-bold text-(--ink-primary)">
-                  {exp.role} &mdash; <span class="text-(--accent-signal)">{exp.company}</span>
+                  {exp.role}
                 </h3>
-                <span class="text-xs font-mono text-(--ink-secondary) tabular">{exp.period}</span>
               </div>
               <p class="text-xs sm:text-sm text-(--ink-secondary) leading-relaxed mt-2">
                 {exp.description}
@@ -246,11 +249,11 @@ const currentTheme = laneThemes[lane.id] || laneThemes.protocols;
         Explore Every Repository in {lane.title}
       </h3>
       <p class="text-xs sm:text-sm text-(--ink-secondary) max-w-lg mx-auto">
-        Open the pre-filtered 37-repository Catalog to inspect stack tags, test suites, and companion math repositories.
+        Open the pre-filtered Catalog to inspect {totalLaneProjects.length} projects in this lane, their stack tags, and companion repositories.
       </p>
       <div class="pt-2">
         <a
-          href={`/projects/?lane=${lane.id}`}
+          href={withBase(`/projects/?lane=${lane.id}`)}
           class="btn-sheen inline-flex items-center gap-2 px-5 py-2.5 rounded-xl text-xs font-mono font-bold bg-(--accent-signal-solid) text-white shadow-lg shadow-(--accent-signal-glow) hover:opacity-95 transition-opacity"
         >
           <span>Filter Catalog: {totalLaneProjects.length} {lane.title} Repos &rarr;</span>

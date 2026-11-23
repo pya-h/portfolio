@@ -2,16 +2,18 @@
 import BaseLayout from '../layouts/BaseLayout.astro';
 import ExperienceList from '../components/astro/ExperienceList.astro';
 import CopyEmailButton from '../components/islands/CopyEmailButton';
+import { withBase } from '../utils/paths';
 ---
 
 <BaseLayout
-  title="About Pedram Makanparast (PaYa) — Engineering Background, Story & Timeline"
-  description="Systems, Protocols & Backend Engineer with 9+ years of experience and B.Sc. in Control Systems from IUST. Detailed career history, engineering philosophy, and live products."
+  title="About Pedram Makanparast (PaYa) — Engineering Background & Story"
+  description="Systems, Protocols & Backend Engineer with a Control Systems background from IUST. Engineering approach and public project links."
+  ogImage="/og/about.svg"
 >
   <div class="hero-ambient py-10 sm:py-14 border-b border-(--border-subtle)">
     <div class="max-w-4xl mx-auto px-4 sm:px-6">
       <nav class="flex items-center gap-2 text-xs font-mono text-(--ink-secondary) mb-6" aria-label="Breadcrumb">
-        <a href="/" class="hover:text-(--ink-primary) transition-colors">Overview</a>
+        <a href={withBase('/')} class="hover:text-(--ink-primary) transition-colors">Overview</a>
         <span>/</span>
         <span class="text-(--ink-primary) font-semibold">About &amp; Experience</span>
       </nav>
@@ -27,7 +29,7 @@ import CopyEmailButton from '../components/islands/CopyEmailButton';
         Control Systems Thinking Meets <span class="text-gradient-signal">Production Code</span>.
       </h1>
       <p class="text-sm sm:text-base text-(--ink-secondary) leading-relaxed">
-        I am <strong class="text-(--ink-primary)">Pedram Makanparast (PaYa)</strong>, a systems, protocols, and backend engineer coding continuously since 2015. My work unites formal electrical control theory with deterministic Solana/EVM smart contracts, continuous AMM mathematics, Rust compiler engineering, and high-concurrency Go/Python backend architectures.
+        I am <strong class="text-(--ink-primary)">Pedram Makanparast (PaYa)</strong>, a systems, protocols, and backend engineer. My technical interests include control theory, deterministic Solana/EVM smart contracts, continuous AMM mathematics, Rust compiler engineering, and Go/Python backend systems.
       </p>
     </div>
   </div>
@@ -39,14 +41,14 @@ import CopyEmailButton from '../components/islands/CopyEmailButton';
         <div class="flex items-center gap-2.5">
           <span class="w-2 h-2 rounded-full bg-(--accent-systems)"></span>
           <h2 class="text-xl sm:text-2xl font-extrabold text-(--ink-primary) tracking-tight">
-            How IUST Control Systems Shapes My Architecture
+            How Control Systems Shapes My Architecture
           </h2>
         </div>
-        <span class="text-xs font-mono text-(--ink-secondary) hidden sm:inline">IUST B.Sc. 2015&ndash;2021</span>
+        <span class="text-xs font-mono text-(--ink-secondary) hidden sm:inline">IUST · Control Systems</span>
       </div>
 
       <p class="text-sm sm:text-base text-(--ink-secondary) leading-relaxed">
-        Holding a B.Sc. in Electrical Engineering (<strong class="text-(--ink-primary)">Control Systems</strong>) from <strong class="text-(--ink-primary)">Iran University of Science and Technology (IUST)</strong> taught me to treat complex distributed software as mathematical dynamical systems that must remain stable under adversarial load and unpredictable inputs:
+        My studies in <strong class="text-(--ink-primary)">Control Systems</strong> at <strong class="text-(--ink-primary)">Iran University of Science and Technology (IUST)</strong> inform how I approach complex software systems:
       </p>
 
       <div class="grid grid-cols-1 md:grid-cols-3 gap-4 pt-2">
@@ -59,7 +61,7 @@ import CopyEmailButton from '../components/islands/CopyEmailButton';
             Dynamic AMM &amp; Interest Curves
           </h3>
           <p class="text-xs text-(--ink-secondary) leading-relaxed">
-            In <a href="/projects/pyron/" class="text-(--accent-signal) underline">Pyron</a> and <a href="/projects/dekant-pm/" class="text-(--accent-signal) underline">DekantPM</a>, lending utilization rates and continuous probability bins act as closed-loop feedback controllers stabilizing liquidity.
+            Continuous probability bins in <a href={withBase('/projects/dekant-pm/')} class="text-(--accent-signal) underline">DekantPM</a> illustrate how mathematical models can shape market behavior. Pyron-specific technical detail is omitted pending disclosure review.
           </p>
         </div>
 
@@ -72,7 +74,7 @@ import CopyEmailButton from '../components/islands/CopyEmailButton';
             Deterministic State Machines
           </h3>
           <p class="text-xs text-(--ink-secondary) leading-relaxed">
-            Modeling accounts and indexers as strict discrete state transitions guarantees atomic reentrancy protection and exact slot catch-up in <a href="/projects/program-chronicle/" class="text-(--accent-systems) underline">Program Chronicle</a>.
+            Modeling accounts and indexers as strict discrete state transitions guarantees atomic reentrancy protection and exact slot catch-up in <a href={withBase('/projects/program-chronicle/')} class="text-(--accent-systems) underline">Program Chronicle</a>.
           </p>
         </div>
 
@@ -85,22 +87,21 @@ import CopyEmailButton from '../components/islands/CopyEmailButton';
             Fixed-Point Math &amp; Proofs
           </h3>
           <p class="text-xs text-(--ink-secondary) leading-relaxed">
-            Eliminating floating-point drift using U64F64 fixed-point invariants verified by 275+ tests in DekantPM and 220+ in AccessMan.
+            Applying fixed-point arithmetic and explicit invariants in protocol engineering. Public repository test counts are shown only with a direct source.
           </p>
         </div>
       </div>
     </section>
 
     <!-- Section 2: Career History & Linked Deliverables -->
-    <section class="space-y-6 reveal-item">
+    <section id="timeline" class="space-y-6 reveal-item scroll-mt-20">
       <div class="flex items-center justify-between pb-2.5 border-b border-(--border-subtle)">
         <div class="flex items-center gap-2.5">
           <span class="w-2 h-2 rounded-full bg-(--accent-signal)"></span>
           <h2 class="text-xl sm:text-2xl font-extrabold text-(--ink-primary) tracking-tight">
-            Production Timeline &amp; Ownership
+            Professional Experience
           </h2>
         </div>
-        <span class="text-xs font-mono text-(--ink-secondary)">2017 &ndash; Present</span>
       </div>
 
       <ExperienceList />
@@ -111,7 +112,7 @@ import CopyEmailButton from '../components/islands/CopyEmailButton';
       <div class="flex items-center gap-2.5 pb-2.5 border-b border-(--border-subtle)">
         <span class="w-2 h-2 rounded-full bg-(--accent-status)"></span>
         <h2 class="text-xl sm:text-2xl font-extrabold text-(--ink-primary) tracking-tight">
-          Live Production Systems &amp; Public Artifacts
+          Live Products &amp; Public Demos
         </h2>
       </div>
 
@@ -129,7 +130,7 @@ import CopyEmailButton from '../components/islands/CopyEmailButton';
             </span>
           </div>
           <p class="text-xs text-(--ink-secondary) mt-2 leading-relaxed">
-            Isolated-market lending on Solana (SVM) deployed on Fogo. Reached $2.4M peak TVL, 6,000+ wallets, Zenith audited.
+            Public product link. Project relationship and further details are pending owner review.
           </p>
         </a>
 
@@ -146,7 +147,7 @@ import CopyEmailButton from '../components/islands/CopyEmailButton';
             </span>
           </div>
           <p class="text-xs text-(--ink-secondary) mt-2 leading-relaxed">
-            First mobile client engineered at Coyab/CoinIran. Live on the Apple App Store with real-time order books.
+            Native iOS trading client with a public Apple App Store listing.
           </p>
         </a>
 
@@ -163,7 +164,7 @@ import CopyEmailButton from '../components/islands/CopyEmailButton';
             </span>
           </div>
           <p class="text-xs text-(--ink-secondary) mt-2 leading-relaxed">
-            Solo-built Python &amp; direct MySQL financial bot serving 10,000+ active users and 2.5M queries/month.
+            Telegram service for currency, gold, and cryptocurrency price updates.
           </p>
         </a>
 
@@ -180,9 +181,57 @@ import CopyEmailButton from '../components/islands/CopyEmailButton';
             </span>
           </div>
           <p class="text-xs text-(--ink-secondary) mt-2 leading-relaxed">
-            Hierarchical access &amp; policy engine with Preact/Vite admin panel backed by 220+ automated tests.
+            Open-source role-based access and policy engine with a Preact/Vite admin interface.
           </p>
         </a>
+
+        {[
+          {
+            title: 'Course Booklet Bot',
+            href: 'https://t.me/Persian_collegebot',
+            label: 'Telegram Live',
+            description: 'Telegram bot for course booklet discovery and delivery.',
+          },
+          {
+            title: 'MathTer',
+            href: 'https://github.com/pya-h/MathTer',
+            label: 'GitHub',
+            description: 'Android math application; repository provides the public project record.',
+          },
+          {
+            title: 'LNCtrl',
+            href: 'https://pya-h.github.io/lnctrl',
+            label: 'Live Demo',
+            description: 'Interactive control-systems learning application.',
+          },
+          {
+            title: 'T3D',
+            href: 'https://pya-h.github.io/t3d',
+            label: 'Live Demo',
+            description: 'Browser demo for a multiplayer 3D tic-tac-toe project.',
+          },
+          {
+            title: 'NgForms',
+            href: 'https://pydea-rs.github.io/ng-forms-app',
+            label: 'Live Demo',
+            description: 'Angular user-management client demo.',
+          },
+        ].map((item) => (
+          <a
+            href={item.href}
+            target="_blank"
+            rel="noopener noreferrer"
+            class="bento-card bento-card-interactive p-4 sm:p-5 rounded-2xl block text-decoration-none group"
+          >
+            <div class="flex items-center justify-between text-xs font-bold text-(--ink-primary)">
+              <span class="group-hover:text-(--accent-systems) transition-colors">{item.title}</span>
+              <span class="text-[10px] font-mono px-2 py-0.5 rounded bg-(--accent-systems-dim) text-(--accent-systems)">
+                {item.label} ↗
+              </span>
+            </div>
+            <p class="text-xs text-(--ink-secondary) mt-2 leading-relaxed">{item.description}</p>
+          </a>
+        ))}
       </div>
     </section>
 
@@ -201,13 +250,13 @@ import CopyEmailButton from '../components/islands/CopyEmailButton';
             handle: 'pya-h',
             url: 'https://github.com/pya-h',
             catalogFilter: '/projects/?account=pya-h',
-            desc: 'Primary engineering footprint: protocols, Vela compiler, production bots, fullstack apps.',
+            desc: 'Public repositories include protocol projects, a compiler project, bots, and full-stack applications.',
           },
           {
             handle: 'pydea-rs',
             url: 'https://github.com/pydea-rs',
             catalogFilter: '/projects/?account=pydea-rs',
-            desc: 'Quantitative research org: continuous AMM math cores (dekantpm, bmmath, LmsrVsBmmSim).',
+            desc: 'Public repositories include continuous AMM mathematics projects and simulations.',
           },
           {
             handle: 'pa-ya',
@@ -222,7 +271,7 @@ import CopyEmailButton from '../components/islands/CopyEmailButton';
               <span class="text-(--ink-secondary)"> &mdash; {acc.desc}</span>
             </div>
             <div class="flex items-center gap-3 shrink-0">
-              <a href={acc.catalogFilter} class="text-(--accent-systems) hover:underline">
+              <a href={withBase(acc.catalogFilter)} class="text-(--accent-systems) hover:underline">
                 Filter Catalog &rarr;
               </a>
               <a href={acc.url} target="_blank" rel="noopener noreferrer" class="text-(--accent-signal) hover:underline">
@@ -235,12 +284,12 @@ import CopyEmailButton from '../components/islands/CopyEmailButton';
     </section>
 
     <!-- Section 5: Direct Contact -->
-    <section class="bento-card border-beam-card p-8 sm:p-10 rounded-3xl text-center space-y-4 reveal-item">
+    <section id="contact" class="bento-card border-beam-card p-8 sm:p-10 rounded-3xl text-center space-y-4 reveal-item scroll-mt-20">
       <h2 class="text-2xl font-extrabold text-(--ink-primary)">
-        Open for Remote Contracts &amp; Protocol Engineering Roles
+        Contact about engineering roles and collaborations
       </h2>
       <p class="text-xs sm:text-sm text-(--ink-secondary) max-w-xl mx-auto leading-relaxed">
-        Available worldwide for full-time senior protocol, distributed backend, or systems compiler engineering. Open to relocation for strong engineering teams.
+        Use email or LinkedIn to discuss a role, project, or technical collaboration.
       </p>
 
       <div class="flex flex-wrap items-center justify-center gap-3 pt-2">

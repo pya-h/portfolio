@@ -1,29 +1,131 @@
-import type { Project, Ecosystem, MacroLane, ScopeTier } from './schema';
+import type {
+  DevArea,
+  Ecosystem,
+  EvidenceTag,
+  MacroLane,
+  Project,
+  ProjectStage,
+  ScopeTier,
+} from './schema';
+
+export type CatalogSort = 'curated' | 'scope-desc' | 'alpha-asc';
+export type CatalogView = 'grouped' | 'table';
 
 export interface CatalogFilterCriteria {
   query: string;
   ecosystem: 'all' | Ecosystem;
-  lane: 'all' | MacroLane;
-  scopeTier: 'all' | ScopeTier;
-  account: 'all' | 'pya-h' | 'pydea-rs' | 'pa-ya' | 'commercial';
-  evidence: string[];
-  language: string;
-  sort: 'curated' | 'scope-desc' | 'year-desc' | 'alpha-asc';
+  lane: MacroLane[];
+  devArea: DevArea[];
+  scopeTier: ScopeTier[];
+  account: Project['account'][];
+  evidence: EvidenceTag[];
+  language: string[];
+  stack: string[];
+  stage: ProjectStage[];
+  sort: CatalogSort;
 }
 
 export const defaultFilterCriteria: CatalogFilterCriteria = {
   query: '',
   ecosystem: 'all',
-  lane: 'all',
-  scopeTier: 'all',
-  account: 'all',
+  lane: [],
+  devArea: [],
+  scopeTier: [],
+  account: [],
   evidence: [],
-  language: 'all',
+  language: [],
+  stack: [],
+  stage: [],
   sort: 'curated',
 };
 
-export function normalizeSearchString(str: string): string {
-  return str
+const allowed = {
+  ecosystem: ['web3', 'web2', 'systems-native'],
+  lane: ['protocols', 'backend', 'systems'],
+  devArea: [
+    'blockchain-defi',
+    'amm-quant-math',
+    'backend-data',
+    'systems-compilers',
+    'fullstack-web',
+    'bots-automation',
+    'applied-ml-data',
+    'devops-testing',
+    'desktop-mobile-lowlevel',
+  ],
+  scopeTier: ['L4', 'L3', 'L2', 'L1'],
+  account: ['pya-h', 'pydea-rs', 'pa-ya', 'commercial'],
+  evidence: ['case-study', 'live-product', 'test-suite', 'benchmark', 'diagram', 'paper', 'audit'],
+  stage: [
+    'production',
+    'company-team',
+    'client-freelance',
+    'hackathon',
+    'open-source',
+    'research-simulation',
+    'prototype',
+    'archived',
+  ],
+  sort: ['curated', 'scope-desc', 'alpha-asc'],
+  view: ['grouped', 'table'],
+} as const;
+
+function readList<T extends string>(params: URLSearchParams, key: string, options: readonly T[]): T[] {
+  const values = params.getAll(key).flatMap((value) => value.split(','));
+  return [...new Set(values.filter((value): value is T => options.includes(value as T)))];
+}
+
+export function parseCatalogParams(params: URLSearchParams): {
+  criteria: CatalogFilterCriteria;
+  view: CatalogView;
+} {
+  const ecosystem = params.get('eco');
+  const sort = params.get('sort');
+  const view = params.get('view');
+
+  return {
+    criteria: {
+      ...defaultFilterCriteria,
+      query: params.get('q') ?? '',
+      ecosystem: allowed.ecosystem.includes(ecosystem as (typeof allowed.ecosystem)[number])
+        ? ecosystem as Ecosystem
+        : 'all',
+      lane: readList(params, 'lane', allowed.lane),
+      devArea: readList(params, 'area', allowed.devArea),
+      scopeTier: readList(params, 'scope', allowed.scopeTier),
+      account: readList(params, 'account', allowed.account),
+      evidence: readList(params, 'evidence', allowed.evidence),
+      language: [...new Set(params.getAll('lang').flatMap((value) => value.split(',')).filter(Boolean))],
+      stack: [...new Set(params.getAll('stack').flatMap((value) => value.split(',')).filter(Boolean))],
+      stage: readList(params, 'stage', allowed.stage),
+      sort: allowed.sort.includes(sort as CatalogSort) ? sort as CatalogSort : 'curated',
+    },
+    view: allowed.view.includes(view as CatalogView) ? view as CatalogView : 'grouped',
+  };
+}
+
+export function serializeCatalogParams(
+  criteria: CatalogFilterCriteria,
+  view: CatalogView,
+): URLSearchParams {
+  const params = new URLSearchParams();
+  if (criteria.query) params.set('q', criteria.query);
+  if (criteria.ecosystem !== 'all') params.set('eco', criteria.ecosystem);
+  if (criteria.lane.length) params.set('lane', criteria.lane.join(','));
+  if (criteria.devArea.length) params.set('area', criteria.devArea.join(','));
+  if (criteria.scopeTier.length) params.set('scope', criteria.scopeTier.join(','));
+  if (criteria.account.length) params.set('account', criteria.account.join(','));
+  if (criteria.evidence.length) params.set('evidence', criteria.evidence.join(','));
+  if (criteria.language.length) params.set('lang', criteria.language.join(','));
+  if (criteria.stack.length) params.set('stack', criteria.stack.join(','));
+  if (criteria.stage.length) params.set('stage', criteria.stage.join(','));
+  if (criteria.sort !== 'curated') params.set('sort', criteria.sort);
+  if (view !== 'grouped') params.set('view', view);
+  return params;
+}
+
+export function normalizeSearchString(value: string): string {
+  return value
     .toLowerCase()
     .replace(/c\+\+/g, 'cpp')
     .replace(/c#/g, 'csharp')
@@ -31,106 +133,58 @@ export function normalizeSearchString(str: string): string {
     .replace(/[^a-z0-9]/g, '');
 }
 
+function matchesAny<T>(selected: T[], values: T[]): boolean {
+  return selected.length === 0 || selected.some((value) => values.includes(value));
+}
+
 export function filterProjects(
   projects: Project[],
-  criteria: CatalogFilterCriteria
+  criteria: CatalogFilterCriteria,
 ): Project[] {
-  const normQuery = normalizeSearchString(criteria.query);
-
+  const normalizedQuery = normalizeSearchString(criteria.query);
   const filtered = projects.filter((project) => {
-    // 1. Text Query Filter
-    if (normQuery) {
+    if (normalizedQuery) {
       const corpus = [
         project.title,
         project.tagline,
         project.summary,
+        project.account,
+        project.stage,
+        project.scopeTier,
         ...project.languages,
         ...project.stack,
         ...project.devAreas,
+        ...project.signalLayers,
         project.ownership,
       ].join(' ');
-      const normCorpus = normalizeSearchString(corpus);
-      if (!normCorpus.includes(normQuery)) {
-        return false;
-      }
+      if (!normalizeSearchString(corpus).includes(normalizedQuery)) return false;
     }
 
-    // 2. Ecosystem Filter
-    if (criteria.ecosystem !== 'all' && project.ecosystem !== criteria.ecosystem) {
-      return false;
-    }
-
-    // 3. Macro Lane Filter
-    if (criteria.lane !== 'all') {
-      const inLane =
-        project.primaryLane === criteria.lane ||
-        project.secondaryLanes.includes(criteria.lane);
-      if (!inLane) return false;
-    }
-
-    // 4. Scope Tier Filter
-    if (criteria.scopeTier !== 'all' && project.scopeTier !== criteria.scopeTier) {
-      return false;
-    }
-
-    // 5. Account Filter
-    if (criteria.account !== 'all' && project.account !== criteria.account) {
-      return false;
-    }
-
-    // 6. Language Filter
-    if (criteria.language !== 'all') {
-      const hasLang = project.languages.some(
-        (l) => l.toLowerCase() === criteria.language.toLowerCase()
-      );
-      if (!hasLang) return false;
-    }
-
-    // 7. Evidence Tags Filter
-    if (criteria.evidence.length > 0) {
-      const hasEvidence = criteria.evidence.every((ev) =>
-        project.evidenceTags.includes(ev as any)
-      );
-      if (!hasEvidence) return false;
-    }
-
+    if (criteria.ecosystem !== 'all' && project.ecosystem !== criteria.ecosystem) return false;
+    if (!matchesAny(criteria.lane, [project.primaryLane, ...project.secondaryLanes])) return false;
+    if (!matchesAny(criteria.devArea, project.devAreas)) return false;
+    if (!matchesAny(criteria.scopeTier, [project.scopeTier])) return false;
+    if (!matchesAny(criteria.account, [project.account])) return false;
+    if (!matchesAny(criteria.evidence, project.evidenceTags)) return false;
+    if (!matchesAny(criteria.language.map((value) => value.toLowerCase()), project.languages.map((value) => value.toLowerCase()))) return false;
+    if (!matchesAny(criteria.stack.map((value) => value.toLowerCase()), project.stack.map((value) => value.toLowerCase()))) return false;
+    if (!matchesAny(criteria.stage, [project.stage])) return false;
     return true;
   });
 
-  // Scope tier weights for sorting
-  const scopeWeights: Record<ScopeTier, number> = {
-    L4: 4,
-    L3: 3,
-    L2: 2,
-    L1: 1,
-  };
-
+  const scopeWeights: Record<ScopeTier, number> = { L4: 4, L3: 3, L2: 2, L1: 1 };
   return filtered.sort((a, b) => {
     switch (criteria.sort) {
-      case 'curated': {
-        if (a.featured !== b.featured) {
-          return a.featured ? -1 : 1;
-        }
+      case 'curated':
+        if (a.featured !== b.featured) return a.featured ? -1 : 1;
         if (a.featured && b.featured) {
           return (a.featuredOrder ?? 99) - (b.featuredOrder ?? 99);
         }
-        const weightDiff = scopeWeights[b.scopeTier] - scopeWeights[a.scopeTier];
-        if (weightDiff !== 0) return weightDiff;
-        return b.year - a.year;
-      }
-      case 'scope-desc': {
-        const weightDiff = scopeWeights[b.scopeTier] - scopeWeights[a.scopeTier];
-        if (weightDiff !== 0) return weightDiff;
-        return b.year - a.year;
-      }
-      case 'year-desc': {
-        const yearDiff = b.year - a.year;
-        if (yearDiff !== 0) return yearDiff;
+        return scopeWeights[b.scopeTier] - scopeWeights[a.scopeTier] || a.title.localeCompare(b.title);
+      case 'scope-desc':
+        return scopeWeights[b.scopeTier] - scopeWeights[a.scopeTier] || a.title.localeCompare(b.title);
+      case 'alpha-asc':
         return a.title.localeCompare(b.title);
-      }
-      case 'alpha-asc': {
-        return a.title.localeCompare(b.title);
-      }
     }
   });
 }

@@ -1,5 +1,9 @@
 ---
+import { withBase } from '../../utils/paths';
+import { toPublicCatalog } from '../../data/registry';
+
 const currentYear = new Date().getFullYear();
+const catalogCount = toPublicCatalog().length;
 ---
 
 <footer class="mt-auto border-t border-(--border-subtle) bg-(--bg-surface) text-(--ink-secondary) text-xs relative overflow-hidden">
@@ -17,13 +21,9 @@ const currentYear = new Date().getFullYear();
           </span>
         </div>
         <p class="text-xs leading-relaxed max-w-md text-(--ink-secondary)">
-          Systems, Protocols & Backend Engineer. High-throughput Solana SVM & EVM smart contracts,
-          continuous AMM mathematics, Rust compiler pipelines, and production microservices.
+          Systems, Protocols & Backend Engineer. Solana SVM & EVM smart contracts,
+          continuous AMM mathematics, Rust compiler pipelines, and backend services.
         </p>
-        <div class="inline-flex items-center gap-2 px-2.5 py-1 rounded-full bg-(--accent-systems-dim) border border-(--accent-systems)/20 text-[11px] font-mono text-(--accent-systems)">
-          <span class="w-1.5 h-1.5 rounded-full bg-(--accent-systems) animate-pulse-subtle"></span>
-          <span>Available for Remote Protocol & Senior Systems Roles</span>
-        </div>
       </div>
 
       <!-- Col 2: Routes -->
@@ -32,9 +32,9 @@ const currentYear = new Date().getFullYear();
           Routes
         </h3>
         <ul class="space-y-2 text-xs">
-          <li><a href="/" class="hover:text-(--accent-signal) transition-colors">Overview</a></li>
-          <li><a href="/projects/" class="hover:text-(--accent-signal) transition-colors">Catalog (37)</a></li>
-          <li><a href="/about/" class="hover:text-(--accent-signal) transition-colors">Career & About</a></li>
+          <li><a href={withBase('/')} class="hover:text-(--accent-signal) transition-colors">Overview</a></li>
+          <li><a href={withBase('/projects/')} class="hover:text-(--accent-signal) transition-colors">Catalog ({catalogCount})</a></li>
+          <li><a href={withBase('/about/')} class="hover:text-(--accent-signal) transition-colors">Career & About</a></li>
         </ul>
       </div>
 
@@ -44,9 +44,9 @@ const currentYear = new Date().getFullYear();
           Focus Lenses
         </h3>
         <ul class="space-y-2 text-xs">
-          <li><a href="/focus/protocols/" class="hover:text-(--accent-signal) transition-colors">Protocols & AMMs</a></li>
-          <li><a href="/focus/backend/" class="hover:text-(--accent-systems) transition-colors">Backend & Data</a></li>
-          <li><a href="/focus/systems/" class="hover:text-(--accent-status) transition-colors">Systems & Compilers</a></li>
+          <li><a href={withBase('/focus/protocols/')} class="hover:text-(--accent-signal) transition-colors">Protocols & AMMs</a></li>
+          <li><a href={withBase('/focus/backend/')} class="hover:text-(--accent-systems) transition-colors">Backend & Data</a></li>
+          <li><a href={withBase('/focus/systems/')} class="hover:text-(--accent-status) transition-colors">Systems & Compilers</a></li>
         </ul>
       </div>
 
@@ -89,8 +89,6 @@ const currentYear = new Date().getFullYear();
         &copy; {currentYear} Pedram Makanparast (PaYa).
       </div>
       <div class="flex flex-wrap items-center gap-3 text-(--ink-secondary)">
-        <span>Press <kbd class="px-1.5 py-0.5 rounded bg-(--bg-surface-muted) border border-(--border-subtle) text-[10px]">⌘K</kbd> to jump anywhere</span>
-        <span>•</span>
         <span>100% Static Build</span>
         <span>•</span>
         <span>Zero Tracking</span>

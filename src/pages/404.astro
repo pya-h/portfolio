@@ -1,8 +1,12 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
+import { withBase } from '../utils/paths';
+import { toPublicCatalog } from '../data/registry';
+
+const catalogCount = toPublicCatalog().length;
 ---
 
-<BaseLayout title="404 — Route Not Found" description="The requested route does not exist in this static portfolio.">
+<BaseLayout title="404 — Route Not Found" description="The requested route does not exist in this static portfolio." ogImage="/og/not-found.svg">
   <div class="max-w-xl mx-auto px-4 py-24 text-center">
     <div class="bento-card rounded-3xl p-8 sm:p-12">
       <div class="inline-flex items-center justify-center w-14 h-14 rounded-2xl bg-(--accent-status-dim) text-(--accent-status) border border-(--accent-status)/30 font-mono font-extrabold text-base mb-6">
@@ -12,21 +16,21 @@ import BaseLayout from '../layouts/BaseLayout.astro';
         Signal Terminated // Route Not Found
       </h1>
       <p class="text-xs sm:text-sm text-(--ink-secondary) mb-8 max-w-md mx-auto leading-relaxed">
-        The requested route does not exist in this static build. Jump back to the Overview, browse the 37-repository Catalog, or press <kbd class="px-1.5 py-0.5 rounded bg-(--bg-surface-muted) border border-(--border-subtle) text-[11px]">⌘K</kbd> to navigate directly.
+        The requested route does not exist in this static build. Return to the Overview or browse the project Catalog.
       </p>
 
       <div class="flex flex-wrap items-center justify-center gap-3">
         <a
-          href="/"
+          href={withBase('/')}
           class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs font-mono font-bold bg-(--accent-signal-solid) text-white hover:opacity-95 transition-opacity"
         >
           <span>Return to Overview</span>
         </a>
         <a
-          href="/projects/"
+          href={withBase('/projects/')}
           class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs font-mono font-semibold border border-(--border-strong) bg-(--bg-canvas) text-(--ink-primary) hover:border-(--accent-signal) transition-colors"
         >
-          <span>Explore Catalog (37)</span>
+          <span>Explore Catalog ({catalogCount})</span>
         </a>
       </div>
     </div>

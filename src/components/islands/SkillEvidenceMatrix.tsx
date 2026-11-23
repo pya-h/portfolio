@@ -1,5 +1,7 @@
-import { useState } from 'preact/hooks';
+import { useMemo, useState } from 'preact/hooks';
 import type { SkillRecord, Project, Experience } from '../../utils/schema';
+import { withBase } from '../../utils/paths';
+import { buildSkillEvidenceMaps } from '../../utils/resolve-content';
 
 interface Props {
   skills: SkillRecord[];
@@ -18,6 +20,10 @@ const DOMAINS: { id: string; label: string }[] = [
 ];
 
 export default function SkillEvidenceMatrix({ skills, projects, experiences }: Props) {
+  const evidenceMaps = useMemo(
+    () => buildSkillEvidenceMaps(skills, projects, experiences),
+    [skills, projects, experiences],
+  );
   const [activeDomain, setActiveDomain] = useState<string>('all');
   const [activeExpId, setActiveExpId] = useState<string>('all');
   const [selectedSkillId, setSelectedSkillId] = useState<string>(skills[0]?.id || '');
@@ -29,13 +35,9 @@ export default function SkillEvidenceMatrix({ skills, projects, experiences }: P
   });
 
   const selectedSkill =
-    skills.find((s) => s.id === selectedSkillId) || filteredSkills[0] || skills[0];
-  const verifyingProjects = selectedSkill
-    ? projects.filter((p) => selectedSkill.projectIds.includes(p.id))
-    : [];
-  const verifyingExperiences = selectedSkill
-    ? experiences.filter((e) => selectedSkill.experienceIds.includes(e.id))
-    : [];
+    filteredSkills.find((s) => s.id === selectedSkillId) || filteredSkills[0];
+  const verifyingProjects = selectedSkill ? evidenceMaps.projectsBySkill.get(selectedSkill.id) ?? [] : [];
+  const verifyingExperiences = selectedSkill ? evidenceMaps.experiencesBySkill.get(selectedSkill.id) ?? [] : [];
 
   const getEvidenceBadge = (level: SkillRecord['evidenceLevel']) => {
     switch (level) {
@@ -77,13 +79,13 @@ export default function SkillEvidenceMatrix({ skills, projects, experiences }: P
               Skills Mapped to Production Evidence
             </h3>
             <p class="text-xs text-(--ink-secondary) mt-1">
-              Filter by domain or workplace role, then select any capability to inspect proving codebases.
+              Filter by domain or experience area, then select a capability to inspect related public codebases.
             </p>
           </div>
 
-          {/* Role Filter Pills */}
+          {/* Experience Area Filter Pills */}
           <div class="flex flex-wrap items-center gap-1.5" role="group" aria-label="Filter by Experience">
-            <span class="text-[10px] font-mono uppercase text-(--ink-secondary) mr-1">Role:</span>
+            <span class="text-[10px] font-mono uppercase text-(--ink-secondary) mr-1">Area:</span>
             <button
               type="button"
               onClick={() => setActiveExpId('all')}
@@ -106,7 +108,7 @@ export default function SkillEvidenceMatrix({ skills, projects, experiences }: P
                     : 'bg-(--bg-surface-muted) text-(--ink-secondary) hover:text-(--ink-primary)'
                 }`}
               >
-                {exp.company.split('(')[0].trim()}
+              {exp.role}
               </button>
             ))}
           </div>
@@ -196,15 +198,15 @@ export default function SkillEvidenceMatrix({ skills, projects, experiences }: P
                   verifyingExperiences.map((e) => (
                     <a
                       key={e.id}
-                      href="/about/"
+                      href={withBase('/about/')}
                       class="px-2.5 py-1 rounded-lg bg-(--bg-surface) border border-(--border-subtle) hover:border-(--accent-systems) text-[11px] font-mono text-(--ink-primary) transition-colors"
                     >
-                      {e.company} <span class="text-(--ink-secondary)">({e.period})</span>
+                    {e.role}
                     </a>
                   ))
                 ) : (
                   <span class="text-[11px] text-(--ink-secondary) italic">
-                    Independent open-source systems builds
+                    Role and project attribution pending owner review.
                   </span>
                 )}
               </div>
@@ -227,7 +229,7 @@ export default function SkillEvidenceMatrix({ skills, projects, experiences }: P
                     </div>
                     {p.caseStudySlug ? (
                       <a
-                        href={`/projects/${p.caseStudySlug}/`}
+                        href={withBase(`/projects/${p.caseStudySlug}/`)}
                         class="text-[11px] font-mono text-(--accent-signal) font-semibold hover:underline shrink-0"
                       >
                         Case Study &rarr;
@@ -252,7 +254,7 @@ export default function SkillEvidenceMatrix({ skills, projects, experiences }: P
             {/* Deep link into Catalog */}
             <div class="pt-2 border-t border-(--border-subtle)">
               <a
-                href={`/projects/?q=${encodeURIComponent(searchTermForCatalog)}`}
+                href={withBase(`/projects/?q=${encodeURIComponent(searchTermForCatalog)}`)}
                 class="w-full inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-lg text-xs font-mono font-semibold bg-(--bg-surface-muted) hover:bg-(--accent-signal-dim) text-(--ink-primary) hover:text-(--accent-signal) border border-(--border-subtle) transition-colors"
               >
                 <span>Filter Catalog by "{searchTermForCatalog}"</span>

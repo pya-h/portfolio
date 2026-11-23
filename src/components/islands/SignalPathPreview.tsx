@@ -1,4 +1,5 @@
 import { useState, useEffect } from 'preact/hooks';
+import { withBase } from '../../utils/paths';
 
 interface LayerInfo {
   id: 'program' | 'indexer' | 'api' | 'product';
@@ -22,24 +23,18 @@ const LAYERS: LayerInfo[] = [
     metricBadge: 'Compute & Math Bound',
     accentColor: 'var(--accent-signal)',
     tech: ['Rust', 'Solana SVM', 'Anchor', 'Solidity', 'Fixed-Point Math'],
-    constraints: 'Deterministic compute-budget limits, zero-copy deserialization, atomic reentrancy guards, U64F64 fixed-point AMM rounding.',
+    constraints: 'Program constraints shape deterministic arithmetic, account state, and transaction behavior.',
     catalogHref: '/focus/protocols/',
     shipped: [
       {
-        title: 'Pyron Protocol',
-        tag: '$2.4M Peak TVL',
-        desc: 'Isolated-margin lending on Solana (SVM), Zenith security audited.',
-        href: '/projects/pyron/',
-      },
-      {
         title: 'DekantPM',
-        tag: 'Top 80 / 2,857',
-        desc: '17-instruction continuous prediction market across 256 dynamic bins.',
+        tag: 'Solana Frontier project',
+        desc: 'Continuous prediction market work with implementation evidence in the public repository.',
         href: '/projects/dekant-pm/',
       },
       {
         title: 'Vela Language',
-        tag: '110+ Compiler Tests',
+        tag: 'Rust compiler project',
         desc: 'Dependency-free Rust compiler emitting portable C11 & WASM.',
         href: '/projects/vela/',
       },
@@ -50,10 +45,10 @@ const LAYERS: LayerInfo[] = [
     step: '02',
     shortTitle: 'Indexer',
     role: 'Slot Replay & Event Ingestion',
-    metricBadge: '< 150ms State Sync',
+    metricBadge: 'Historical data + live events',
     accentColor: 'var(--accent-systems)',
     tech: ['Rust', 'Tokio', 'SQLite WAL', 'Batch RPC Replay', 'SSE'],
-    constraints: 'Chain reorg recovery, historical slot catchup seamlessly merging into live WebSocket streams without dropped events.',
+    constraints: 'Historical catch-up and live event ingestion must reconcile into a consistent view of chain state.',
     catalogHref: '/projects/program-chronicle/',
     shipped: [
       {
@@ -64,14 +59,14 @@ const LAYERS: LayerInfo[] = [
       },
       {
         title: 'DekantPM Indexer',
-        tag: '256-Bin Density',
+        tag: 'Continuous market state',
         desc: 'Reconstructs continuous market curves directly from slot deltas.',
         href: '/projects/dekant-pm/',
       },
       {
         title: 'OnlinePricer Scraper',
-        tag: '99.8% Uptime',
-        desc: 'Fault-tolerant ingestion daemon with outlier sanity checks.',
+        tag: 'Price ingestion',
+        desc: 'Telegram price service with Python and MySQL components.',
         href: '/projects/online-pricer-bot/',
       },
     ],
@@ -80,16 +75,16 @@ const LAYERS: LayerInfo[] = [
     id: 'api',
     step: '03',
     shortTitle: 'API & Service',
-    role: 'Low-Latency Proxies & Backends',
-    metricBadge: '2.5M+ Monthly Req',
+    role: 'APIs, Proxies & Backends',
+    metricBadge: 'Go and Python services',
     accentColor: 'var(--accent-violet)',
     tech: ['Go', 'Python AsyncIO', 'TypeScript', 'PostgreSQL', 'MySQL', 'Redis'],
-    constraints: 'Sub-millisecond cache fanout, raw SQL indexing without ORM overhead, strict RBAC policy evaluation, and rate-limiting.',
+    constraints: 'Service design spans database access, policy evaluation, caching, and event delivery.',
     catalogHref: '/focus/backend/',
     shipped: [
       {
         title: 'AccessMan',
-        tag: '220+ Tests',
+        tag: 'RBAC & policy engine',
         desc: 'Hierarchical RBAC & policy engine verified with strict test suite.',
         href: '/projects/?q=AccessMan',
       },
@@ -101,8 +96,8 @@ const LAYERS: LayerInfo[] = [
       },
       {
         title: 'OnlinePricerBot API',
-        tag: '< 2ms MySQL',
-        desc: 'Hand-tuned query engine powering 2.5M requests per month.',
+        tag: 'Python · MySQL',
+        desc: 'A price information service delivered through Telegram.',
         href: '/projects/online-pricer-bot/',
       },
     ],
@@ -112,29 +107,29 @@ const LAYERS: LayerInfo[] = [
     step: '04',
     shortTitle: 'Product',
     role: 'Web, Mobile & Bot Interfaces',
-    metricBadge: '10,000+ Live Users',
+    metricBadge: 'Web, mobile and messaging interfaces',
     accentColor: 'var(--accent-status)',
     tech: ['Preact / React', 'Swift (iOS)', 'Tailwind v4', 'WebGL', 'Telegram API'],
-    constraints: 'Zero-flicker hydration, responsive client-side state updates, real-time WebSocket order books, accessible dual themes.',
+    constraints: 'Product work connects responsive interfaces with backend and service behavior.',
     catalogHref: '/projects/',
     shipped: [
       {
         title: 'Omenium iOS App',
         tag: 'App Store Live',
-        desc: 'Native Swift trading client engineered at Coyab / CoinIran.',
+        desc: 'Native Swift trading client with a public App Store listing.',
         href: 'https://apps.apple.com/ro/app/omenium/id6474731194',
         external: true,
       },
       {
         title: 'OnlinePricerBot UI',
-        tag: '10,000+ Users',
-        desc: 'High-concurrency Telegram bot for live currency and gold rates.',
+        tag: 'Telegram product',
+        desc: 'Price information for currencies, gold, and cryptocurrency.',
         href: '/projects/online-pricer-bot/',
       },
       {
         title: 'Pyron Interface',
-        tag: '6,000+ Wallets',
-        desc: 'Production DeFi lending dashboard on Fogo/Solana.',
+        tag: 'Public product',
+        desc: 'Public product reference. Project relationship and further details are pending owner review.',
         href: 'https://pyron.fi',
         external: true,
       },
@@ -201,7 +196,7 @@ export default function SignalPathPreview() {
           </button>
 
           <a
-            href={current.catalogHref}
+            href={withBase(current.catalogHref)}
             class="text-[11px] font-mono text-(--accent-signal) hover:underline inline-flex items-center gap-1"
           >
             <span>Inspect {current.shortTitle}</span>
@@ -332,7 +327,7 @@ export default function SignalPathPreview() {
             {current.tech.map((t) => (
               <a
                 key={t}
-                href={`/projects/?q=${encodeURIComponent(t.split(' ')[0])}`}
+                href={withBase(`/projects/?q=${encodeURIComponent(t.split(' ')[0])}`)}
                 class="text-[10px] font-mono px-2 py-0.5 rounded-md bg-(--bg-surface) text-(--ink-secondary) hover:text-(--ink-primary) border border-(--border-subtle) hover:border-(--accent-signal) transition-colors"
                 title={`Filter catalog by ${t}`}
               >
@@ -346,7 +341,7 @@ export default function SignalPathPreview() {
           {current.shipped.map((item) => (
             <a
               key={item.title}
-              href={item.href}
+              href={withBase(item.href)}
               target={item.external ? '_blank' : undefined}
               rel={item.external ? 'noopener noreferrer' : undefined}
               class="p-3.5 rounded-xl bg-(--bg-surface) border border-(--border-subtle) hover:border-(--accent-signal) transition-all group block text-decoration-none hover:-translate-y-0.5 hover:shadow-md"

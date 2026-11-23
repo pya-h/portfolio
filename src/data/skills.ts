@@ -7,7 +7,7 @@ export const skills: SkillRecord[] = [
     name: 'Rust (Systems & Solana SVM)',
     domain: 'blockchain',
     evidenceLevel: 'production',
-    projectIds: ['pyron', 'dekant-pm', 'program-chronicle', 'vela', 'dekantpm', 'bmmath'],
+    projectIds: ['dekant-pm', 'program-chronicle', 'vela', 'dekantpm', 'bmmath'],
     experienceIds: ['umbralabs'],
   },
   {
@@ -15,7 +15,7 @@ export const skills: SkillRecord[] = [
     name: 'Solana SVM & Anchor Framework',
     domain: 'blockchain',
     evidenceLevel: 'production',
-    projectIds: ['pyron', 'dekant-pm', 'program-chronicle', 'scratch-binary-market'],
+    projectIds: ['dekant-pm', 'program-chronicle', 'scratch-binary-market'],
     experienceIds: ['umbralabs'],
   },
   {
@@ -28,11 +28,11 @@ export const skills: SkillRecord[] = [
   },
   {
     id: 'defi-lending',
-    name: 'DeFi Lending & Isolated Margin Markets',
+    name: 'DeFi Protocol Engineering',
     domain: 'blockchain',
-    evidenceLevel: 'production',
-    projectIds: ['pyron'],
-    experienceIds: ['umbralabs'],
+    evidenceLevel: 'substantial-build',
+    projectIds: ['dekant-pm', 'askaround', 'tayadex-backend'],
+    experienceIds: ['coyab'],
   },
   {
     id: 'amm-math',

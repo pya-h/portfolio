@@ -1,67 +1,72 @@
-/* Default: Obsidian Blueprint (High-Contrast Dark Architecture Theme) */
+/* Field Notes Paper is the default theme. */
 :root,
+:root[data-theme="light"] {
+  color-scheme: light;
+  --bg-canvas: #f5f4ef;
+  --bg-surface: #ffffff;
+  --bg-surface-muted: #eceae1;
+  --bg-glass: rgba(255, 255, 255, 0.88);
+  --border-subtle: #dcdad0;
+  --border-strong: #bdbab0;
+  --border-highlight: rgba(255, 255, 255, 0.9);
+  --ink-primary: #1a2027;
+  --ink-secondary: #55606c;
+
+  --accent-signal: #3558d4;
+  --accent-signal-solid: #2f50c3;
+  --accent-signal-dim: rgba(53, 88, 212, 0.11);
+  --accent-signal-glow: rgba(53, 88, 212, 0.14);
+
+  --accent-systems: #106d62;
+  --accent-systems-dim: rgba(19, 119, 107, 0.11);
+  --accent-systems-glow: rgba(19, 119, 107, 0.13);
+
+  /* Keep amber decoration while using a darker text color for AA contrast. */
+  --accent-status: #80500f;
+  --accent-status-visual: #c87a19;
+  --accent-status-dim: rgba(200, 122, 25, 0.13);
+
+  --accent-violet: #6d36c5;
+  --accent-violet-dim: rgba(109, 54, 197, 0.1);
+
+  --grid-dot: rgba(26, 32, 39, 0.1);
+  --hero-aura-1: rgba(53, 88, 212, 0.1);
+  --hero-aura-2: rgba(19, 119, 107, 0.08);
+
+  --font-mono: "DejaVu Sans Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  --font-sans: "Noto Sans", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
+  --font-display: "Noto Sans Display", var(--font-sans);
+}
+
 :root[data-theme="dark"] {
-  --bg-canvas: #07090f;
-  --bg-surface: #0d121d;
-  --bg-surface-muted: #131a29;
-  --bg-glass: rgba(13, 18, 29, 0.78);
-  --border-subtle: rgba(148, 163, 184, 0.13);
-  --border-strong: rgba(148, 163, 184, 0.28);
+  color-scheme: dark;
+  --bg-canvas: #0b0e14;
+  --bg-surface: #121722;
+  --bg-surface-muted: #181f2e;
+  --bg-glass: rgba(18, 23, 34, 0.86);
+  --border-subtle: rgba(255, 255, 255, 0.1);
+  --border-strong: rgba(255, 255, 255, 0.2);
   --border-highlight: rgba(255, 255, 255, 0.07);
-  --ink-primary: #f1f5f9;
+  --ink-primary: #e6edf3;
   --ink-secondary: #94a3b8;
 
-  --accent-signal: #60a5fa;
-  --accent-signal-solid: #3b82f6;
-  --accent-signal-dim: rgba(96, 165, 250, 0.14);
-  --accent-signal-glow: rgba(59, 130, 246, 0.22);
+  --accent-signal: #5882fa;
+  --accent-signal-solid: #315bd8;
+  --accent-signal-dim: rgba(88, 130, 250, 0.16);
+  --accent-signal-glow: rgba(88, 130, 250, 0.22);
 
   --accent-systems: #2dd4bf;
   --accent-systems-dim: rgba(45, 212, 191, 0.14);
   --accent-systems-glow: rgba(45, 212, 191, 0.18);
 
   --accent-status: #f59e0b;
-  --accent-status-dim: rgba(245, 158, 11, 0.14);
+  --accent-status-visual: #f59e0b;
+  --accent-status-dim: rgba(245, 158, 11, 0.15);
 
-  --accent-violet: #a78bfa;
-  --accent-violet-dim: rgba(167, 139, 250, 0.14);
+  --accent-violet: #b49aff;
+  --accent-violet-dim: rgba(180, 154, 255, 0.16);
 
   --grid-dot: rgba(148, 163, 184, 0.14);
-  --hero-aura-1: rgba(59, 130, 246, 0.16);
-  --hero-aura-2: rgba(45, 212, 191, 0.10);
-
-  --font-mono: ui-monospace, SFMono-Regular, "JetBrains Mono", Menlo, Monaco, Consolas, monospace;
-  --font-sans: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
-}
-
-/* Optional Toggle: Daylight Schematic (Studio Light Theme) */
-:root[data-theme="light"] {
-  --bg-canvas: #f6f7fb;
-  --bg-surface: #ffffff;
-  --bg-surface-muted: #ebeff7;
-  --bg-glass: rgba(255, 255, 255, 0.84);
-  --border-subtle: rgba(15, 23, 42, 0.09);
-  --border-strong: rgba(15, 23, 42, 0.20);
-  --border-highlight: rgba(255, 255, 255, 0.9);
-  --ink-primary: #0f172a;
-  --ink-secondary: #475569;
-
-  --accent-signal: #2563eb;
-  --accent-signal-solid: #1d4ed8;
-  --accent-signal-dim: rgba(37, 99, 235, 0.10);
-  --accent-signal-glow: rgba(37, 99, 235, 0.14);
-
-  --accent-systems: #0d9488;
-  --accent-systems-dim: rgba(13, 148, 136, 0.10);
-  --accent-systems-glow: rgba(13, 148, 136, 0.14);
-
-  --accent-status: #d97706;
-  --accent-status-dim: rgba(217, 119, 6, 0.12);
-
-  --accent-violet: #7c3aed;
-  --accent-violet-dim: rgba(124, 58, 237, 0.10);
-
-  --grid-dot: rgba(15, 23, 42, 0.08);
-  --hero-aura-1: rgba(37, 99, 235, 0.09);
-  --hero-aura-2: rgba(13, 148, 136, 0.07);
+  --hero-aura-1: rgba(88, 130, 250, 0.16);
+  --hero-aura-2: rgba(45, 212, 191, 0.1);
 }

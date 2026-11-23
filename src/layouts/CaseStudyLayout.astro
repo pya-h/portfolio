@@ -1,20 +1,23 @@
 ---
 import BaseLayout from './BaseLayout.astro';
 import CaseStudyNav from '../components/astro/CaseStudyNav.astro';
-import type { MacroLane, ScopeTier } from '../utils/schema';
+import type { MacroLane, ScopeTier, SourceVisibility } from '../utils/schema';
+import { withBase } from '../utils/paths';
+import { toPublicCatalog } from '../data/registry';
 
 interface Props {
   title: string;
   tagline: string;
   lane: MacroLane;
   scopeTier: ScopeTier;
-  year: number;
   technologies: string[];
   featuredMetrics: { label: string; value: string }[];
   sourceUrl?: string | null;
   liveUrl?: string | null;
   ownership?: string;
   teamContext?: string;
+  slug: string;
+  sourceVisibility?: SourceVisibility;
 }
 
 const {
@@ -22,14 +25,17 @@ const {
   tagline,
   lane,
   scopeTier,
-  year,
   technologies,
   featuredMetrics = [],
   sourceUrl,
   liveUrl,
   ownership,
   teamContext,
+  slug,
+  sourceVisibility,
 } = Astro.props;
+const catalogCount = toPublicCatalog().length;
+const disclosurePending = sourceVisibility === 'private-nda';
 
 const laneColors: Record<MacroLane, string> = {
   protocols: 'text-(--accent-signal) bg-(--accent-signal-dim) border-(--accent-signal)/30',
@@ -42,6 +48,7 @@ const laneColors: Record<MacroLane, string> = {
   title={`${title} — Architecture Case Study | Pedram Makanparast`}
   description={`${title}: ${tagline}. Architectural analysis, technical decisions, and verification by Pedram Makanparast.`}
   type="article"
+  ogImage={`/og/project-${slug}.svg`}
 >
   <article>
     <!-- Hero Header Banner -->
@@ -49,18 +56,26 @@ const laneColors: Record<MacroLane, string> = {
       <div class="max-w-4xl mx-auto px-4 sm:px-6">
         <!-- Breadcrumb -->
         <nav class="flex items-center gap-2 text-xs font-mono text-(--ink-secondary) mb-6" aria-label="Breadcrumb">
-          <a href="/" class="hover:text-(--ink-primary) transition-colors">Overview</a>
+          <a href={withBase('/')} class="hover:text-(--ink-primary) transition-colors">Overview</a>
           <span>/</span>
-          <a href="/projects/" class="hover:text-(--ink-primary) transition-colors">Catalog</a>
+          <a href={withBase('/projects/')} class="hover:text-(--ink-primary) transition-colors">Catalog</a>
           <span>/</span>
-          <a href={`/focus/${lane}/`} class="hover:text-(--ink-primary) transition-colors capitalize">{lane}</a>
-          <span>/</span>
+          {!disclosurePending && <>
+            <a href={withBase(`/focus/${lane}/`)} class="hover:text-(--ink-primary) transition-colors capitalize">{lane}</a>
+            <span>/</span>
+          </>}
           <span class="text-(--ink-primary) font-semibold">{title}</span>
         </nav>
 
         <div class="flex flex-wrap items-center gap-2 mb-4">
+          {disclosurePending ? (
+            <span class="px-2.5 py-0.5 rounded-md text-xs font-mono text-(--accent-status) bg-(--accent-status-dim) border border-(--accent-status)/30">
+              NDA details pending owner review
+            </span>
+          ) : (
+            <>
           <a
-            href={`/focus/${lane}/`}
+            href={withBase(`/focus/${lane}/`)}
             class={`px-2.5 py-0.5 rounded-md text-xs font-mono font-bold uppercase border hover:opacity-80 transition-opacity ${laneColors[lane]}`}
           >
             {lane}
@@ -68,9 +83,8 @@ const laneColors: Record<MacroLane, string> = {
           <span class="px-2.5 py-0.5 rounded-md text-xs font-mono text-(--ink-secondary) bg-(--bg-surface) border border-(--border-subtle)">
             Scope: {scopeTier}
           </span>
-          <span class="text-xs font-mono text-(--ink-secondary) ml-auto tabular">
-            Year: {year}
-          </span>
+            </>
+          )}
         </div>
 
         <h1 class="text-3xl sm:text-5xl font-extrabold text-(--ink-primary) tracking-tight mb-3">
@@ -80,7 +94,7 @@ const laneColors: Record<MacroLane, string> = {
           {tagline}
         </p>
 
-        <!-- Key Metrics Row -->
+        <!-- Reviewed public evidence row -->
         {featuredMetrics.length > 0 && (
           <div class="grid grid-cols-2 sm:grid-cols-3 gap-3 mb-6">
             {featuredMetrics.map((m) => (
@@ -106,7 +120,7 @@ const laneColors: Record<MacroLane, string> = {
           <div class="flex flex-wrap gap-1.5">
             {technologies.map((t) => (
               <a
-                href={`/projects/?q=${encodeURIComponent(t.split(' ')[0])}`}
+                href={withBase(`/projects/?q=${encodeURIComponent(t.split(' ')[0])}`)}
                 class="px-2.5 py-1 text-xs font-mono rounded-lg bg-(--bg-surface) text-(--ink-secondary) hover:text-(--ink-primary) border border-(--border-subtle) hover:border-(--accent-signal) transition-colors"
                 title={`Filter Catalog by ${t}`}
               >
@@ -159,18 +173,18 @@ const laneColors: Record<MacroLane, string> = {
       <!-- Case Study Footer Navigation -->
       <footer class="mt-16 pt-8 border-t border-(--border-subtle) flex flex-col sm:flex-row items-center justify-between gap-4 font-mono text-xs">
         <a
-          href="/projects/"
+          href={withBase('/projects/')}
           class="inline-flex items-center gap-2 px-4 py-2 rounded-xl border border-(--border-strong) bg-(--bg-surface) text-(--ink-primary) hover:border-(--accent-signal) transition-colors font-semibold"
         >
-          <span>&larr; Return to 37-Repo Catalog</span>
+          <span>&larr; Return to {catalogCount}-Project Catalog</span>
         </a>
 
-        <a
-          href={`/focus/${lane}/`}
+        {!disclosurePending && <a
+          href={withBase(`/focus/${lane}/`)}
           class="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-(--accent-signal-dim) text-(--accent-signal) hover:underline font-semibold"
         >
           <span>More Systems in {lane} Lane &rarr;</span>
-        </a>
+        </a>}
       </footer>
     </div>
   </article>

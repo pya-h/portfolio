@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://pya-h.github.io/sitemap-index.xml
+Sitemap: https://pydea-rs.github.io/portfolio/sitemap-index.xml

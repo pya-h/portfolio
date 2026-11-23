@@ -3,9 +3,13 @@ import {
   normalizeSearchString,
   filterProjects,
   defaultFilterCriteria,
+  parseCatalogParams,
+  serializeCatalogParams,
+  type CatalogFilterCriteria,
 } from '../../src/utils/catalog-filter';
 import { allProjects } from '../../src/data/projects';
 import { toPublicCatalog, toPublicClaims } from '../../src/data/registry';
+import { claims } from '../../src/data/claims';
 
 describe('Catalog Filter & Normalization', () => {
   it('normalizes programming language and search punctuation', () => {
@@ -22,8 +26,14 @@ describe('Catalog Filter & Normalization', () => {
       query: 'Solana',
     });
     expect(results.length).toBeGreaterThan(0);
-    expect(results.some((p) => p.id === 'pyron')).toBe(true);
+    expect(results.some((p) => p.id === 'pyron')).toBe(false);
     expect(results.some((p) => p.id === 'dekant-pm')).toBe(true);
+
+    const protocolResults = filterProjects(allProjects, {
+      ...defaultFilterCriteria,
+      query: 'protocol',
+    });
+    expect(protocolResults.some((p) => p.id === 'pyron')).toBe(true);
   });
 
   it('filters projects by ecosystem', () => {
@@ -45,7 +55,7 @@ describe('Catalog Filter & Normalization', () => {
   it('filters projects by macro lane', () => {
     const protocolProjects = filterProjects(allProjects, {
       ...defaultFilterCriteria,
-      lane: 'protocols',
+      lane: ['protocols'],
     });
     expect(
       protocolProjects.every(
@@ -57,7 +67,7 @@ describe('Catalog Filter & Normalization', () => {
   it('filters projects by scope tier', () => {
     const l4Projects = filterProjects(allProjects, {
       ...defaultFilterCriteria,
-      scopeTier: 'L4',
+      scopeTier: ['L4'],
     });
     expect(l4Projects.every((p) => p.scopeTier === 'L4')).toBe(true);
     expect(l4Projects.some((p) => p.id === 'pyron')).toBe(true);
@@ -68,7 +78,7 @@ describe('Catalog Filter & Normalization', () => {
   it('filters projects by account provenance', () => {
     const pydeaProjects = filterProjects(allProjects, {
       ...defaultFilterCriteria,
-      account: 'pydea-rs',
+      account: ['pydea-rs'],
     });
     expect(pydeaProjects.every((p) => p.account === 'pydea-rs')).toBe(true);
     expect(pydeaProjects.some((p) => p.id === 'dekantpm')).toBe(true);
@@ -96,6 +106,32 @@ describe('Catalog Filter & Normalization', () => {
       expect(sorted[i].title.localeCompare(sorted[i + 1].title)).toBeLessThanOrEqual(0);
     }
   });
+
+  it('round-trips multi-select facets through URL parameters', () => {
+    const criteria: CatalogFilterCriteria = {
+      ...defaultFilterCriteria,
+      query: 'fixed point',
+      lane: ['protocols', 'systems'],
+      scopeTier: ['L4', 'L3'],
+      language: ['Rust', 'TypeScript'],
+      stack: ['Solana SVM', 'Anchor'],
+    };
+    const parsed = parseCatalogParams(serializeCatalogParams(criteria, 'table'));
+    expect(parsed.criteria).toEqual(criteria);
+    expect(parsed.view).toBe('table');
+  });
+
+  it('combines facets with AND and selected values within a facet with OR', () => {
+    const results = filterProjects(allProjects, {
+      ...defaultFilterCriteria,
+      lane: ['protocols', 'systems'],
+      language: ['Rust'],
+      stage: ['hackathon'],
+    });
+    expect(results.length).toBeGreaterThan(0);
+    expect(results.every((project) => project.languages.includes('Rust'))).toBe(true);
+    expect(results.every((project) => project.stage === 'hackathon')).toBe(true);
+  });
 });
 
 describe('Registry Projections & Privacy Safeguards', () => {
@@ -111,5 +147,39 @@ describe('Registry Projections & Privacy Safeguards', () => {
         (c) => c.visibility === 'public' && c.approval === 'approved'
       )
     ).toBe(true);
+  });
+
+  it('keeps all unapproved project years, ownership details, counts, and claim values out of the catalog projection', () => {
+    const catalog = toPublicCatalog();
+    const publicJson = JSON.stringify(catalog);
+    const pendingClaims = claims.filter((claim) => claim.approval !== 'approved' || claim.visibility !== 'public');
+    const pendingIds = new Set(pendingClaims.map((claim) => claim.id));
+
+    expect(catalog.every((project) => project.year === undefined)).toBe(true);
+    expect(catalog.every((project) => project.ownership === undefined && project.teamContext === undefined)).toBe(true);
+    expect(catalog.every((project) => project.testCount === undefined)).toBe(true);
+    expect(catalog.every((project) => project.claimIds.every((id) => !pendingIds.has(id)))).toBe(true);
+    for (const claim of pendingClaims) expect(publicJson).not.toContain(claim.metric);
+  });
+
+  it('removes unapproved metric claims and counts from the public catalog', () => {
+    const catalog = toPublicCatalog();
+    const pyron = catalog.find((project) => project.id === 'pyron');
+    const dekant = catalog.find((project) => project.id === 'dekant-pm');
+    expect(pyron?.metrics).toEqual([]);
+    expect(pyron?.testCount).toBeUndefined();
+    expect(pyron?.claimIds).toEqual([]);
+    expect(pyron?.year).toBeUndefined();
+    expect(pyron?.ownership).toBeUndefined();
+    expect(pyron?.teamContext).toBeUndefined();
+    expect(pyron?.hasTestSuite).toBe(false);
+    expect(pyron?.languages).toEqual([]);
+    expect(pyron?.stack).toEqual([]);
+    expect(pyron?.secondaryRepositories).toEqual([]);
+    expect(pyron?.signalLayers).toEqual(['product']);
+    expect(pyron?.evidenceTags).not.toContain('audit');
+    expect(dekant?.metrics).toEqual([]);
+    expect(dekant?.testCount).toBeUndefined();
+    expect(catalog.every((project) => project.claimIds.every((id) => toPublicClaims().some((claim) => claim.id === id)))).toBe(true);
   });
 });

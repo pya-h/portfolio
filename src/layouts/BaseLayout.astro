@@ -3,6 +3,7 @@ import '../styles/global.css';
 import { ClientRouter } from 'astro:transitions';
 import SiteHeader from '../components/astro/SiteHeader.astro';
 import SiteFooter from '../components/astro/SiteFooter.astro';
+import { withBase } from '../utils/paths';
 
 interface Props {
   title?: string;
@@ -15,21 +16,26 @@ interface Props {
 const {
   title = 'Pedram Makanparast (PaYa) — Systems, Protocols & Backend Engineer',
   description = 'Independent portfolio of Pedram Makanparast (PaYa). High-throughput blockchain protocols (SVM/EVM), AMM math, compiler systems, and resilient backend services.',
-  canonicalUrl = Astro.url.href,
-  ogImage = '/og/default.png',
+  canonicalUrl: canonicalUrlProp,
+  ogImage = '/og/overview.svg',
   type = 'website',
 } = Astro.props;
 
 const siteTitle = title.includes('Pedram Makanparast') ? title : `${title} | Pedram Makanparast (PaYa)`;
+const siteOrigin = Astro.site ?? Astro.url;
+const canonicalUrl = canonicalUrlProp ?? new URL(withBase(Astro.url.pathname), siteOrigin).href;
+const resolvedOgImage = /^https?:\/\//i.test(ogImage)
+  ? ogImage
+  : new URL(withBase(ogImage), siteOrigin).href;
 ---
 
 <!doctype html>
-<html lang="en" data-theme="dark">
+<html lang="en" data-theme="light">
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-    <link rel="sitemap" href="/sitemap-index.xml" />
+    <link rel="icon" type="image/svg+xml" href={withBase('/favicon.svg')} />
+    <link rel="sitemap" href={withBase('/sitemap-index.xml')} />
     <meta name="generator" content={Astro.generator} />
 
     <!-- Primary Meta Tags -->
@@ -43,14 +49,16 @@ const siteTitle = title.includes('Pedram Makanparast') ? title : `${title} | Ped
     <meta property="og:url" content={canonicalUrl} />
     <meta property="og:title" content={siteTitle} />
     <meta property="og:description" content={description} />
-    <meta property="og:image" content={ogImage} />
+    <meta property="og:image" content={resolvedOgImage} />
+    <meta property="og:image:type" content="image/svg+xml" />
+    <meta property="og:image:alt" content={`Portfolio of ${siteTitle}`} />
 
     <!-- Twitter -->
     <meta property="twitter:card" content="summary_large_image" />
     <meta property="twitter:url" content={canonicalUrl} />
     <meta property="twitter:title" content={siteTitle} />
     <meta property="twitter:description" content={description} />
-    <meta property="twitter:image" content={ogImage} />
+    <meta property="twitter:image" content={resolvedOgImage} />
 
     <!-- Seamless Page-to-Page View Transitions -->
     <ClientRouter />
@@ -61,13 +69,13 @@ const siteTitle = title.includes('Pedram Makanparast') ? title : `${title} | Ped
         function applyTheme() {
           try {
             var stored = localStorage.getItem('theme');
-            var theme = stored === 'light' ? 'light' : 'dark';
+            var theme = stored === 'dark' ? 'dark' : 'light';
             document.documentElement.setAttribute('data-theme', theme);
             if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
               document.documentElement.classList.add('js-enabled');
             }
           } catch (e) {
-            document.documentElement.setAttribute('data-theme', 'dark');
+            document.documentElement.setAttribute('data-theme', 'light');
           }
         }
         applyTheme();
