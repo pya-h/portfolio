@@ -32,30 +32,30 @@ Sole creator and architect across the Solidity contracts, Base Sepolia Gnosis CT
 
 <ArchitectureFigure diagram="askaround" caption="The web client connects market interactions to Gnosis Conditional Tokens on Base Sepolia." />
 
-<h2 id="story">5. The development story</h2>
+<h2 id="story">5. The project story</h2>
 
-The prototype evolved across three coordinated repositories connecting testnet token primitives to interactive trade execution.
+AskAround was built to explore how binary and multi-outcome EVM prediction markets behave when market creation, collateral locking, and oracle-driven settlement rely directly on Gnosis Conditional Tokens instead of custom monolithic vaults.
 
 <div class="story-timeline">
   <article class="story-stage">
     <span class="story-stage__node">01</span>
     <div class="story-stage__content">
-      <h3>Base Sepolia Gnosis CTF deployment</h3>
-      <p>Configured and deployed the Conditional Tokens Framework contracts onto Base Sepolia (<a href="https://github.com/pya-h/gnosis-ctf-to-base-sepolia" target="_blank" rel="noopener noreferrer">gnosis-ctf-to-base-sepolia ↗</a>) to anchor ERC-1155 outcome positions.</p>
+      <h3>Anchoring ERC-1155 outcome primitives on Base Sepolia</h3>
+      <p>The foundation started with deploying and configuring the Gnosis Conditional Tokens Framework on Base Sepolia so every market question could mint verifiable ERC-1155 outcome positions backed by testnet collateral.</p>
     </div>
   </article>
   <article class="story-stage">
     <span class="story-stage__node">02</span>
     <div class="story-stage__content">
-      <h3>Custom prediction market &amp; settlement contracts</h3>
-      <p>Built the core market registry and dual settlement logic in Solidity inside <a href="https://github.com/pya-h/AskAroundPredictionMarket" target="_blank" rel="noopener noreferrer">AskAroundPredictionMarket ↗</a>, wrapping CTF position minting, payouts, and condition IDs.</p>
+      <h3>Authoring market creation and dual settlement rules</h3>
+      <p>Custom Solidity market contracts were layered on top to handle question lifecycles, liquidity flows, and flexible settlement mechanisms cleanly without re-inventing outcome-token accounting.</p>
     </div>
   </article>
   <article class="story-stage">
     <span class="story-stage__node">03</span>
     <div class="story-stage__content">
-      <h3>Next.js &amp; Wagmi trading interface</h3>
-      <p>Connected wallet state, contract ABI reads/writes, and position settlement flows in <a href="https://github.com/pya-h/NextPredictionMarketClient" target="_blank" rel="noopener noreferrer">NextPredictionMarketClient ↗</a>.</p>
+      <h3>Building an intuitive trading web flow</h3>
+      <p>To test the contracts under realistic user journeys, a Next.js and Wagmi web client brought wallet connection, position splitting, outcome purchases, and payout claims into one streamlined browser flow.</p>
     </div>
   </article>
 </div>

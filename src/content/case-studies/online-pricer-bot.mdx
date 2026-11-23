@@ -31,30 +31,30 @@ Sole creator, backend developer, and operator responsible for scheduled price in
 
 <ArchitectureFigure diagram="online-pricer-bot" caption="High-level view of price ingestion, storage, and Telegram delivery. Performance characteristics are not represented." />
 
-<h2 id="story">5. The development story</h2>
+<h2 id="story">5. The project story</h2>
 
-The service evolved from a single polling script into a resilient asynchronous ingestion and response pipeline built for continuous Telegram usage.
+Traders and everyday users tracking currency exchange rates, gold prices, and cryptocurrencies needed rapid quotes directly inside Telegram without waiting for bloated web dashboards to load. OnlinePricerBot started as a small utility and grew into a continuously operating price-indexing service.
 
 <div class="story-timeline">
   <article class="story-stage">
     <span class="story-stage__node">01</span>
     <div class="story-stage__content">
-      <h3>Normalized market rate ingestion</h3>
-      <p>Built scheduled fetchers normalizing heterogeneous fiat, precious-metal, and cryptocurrency feed schemas into consistent MySQL tables.</p>
+      <h3>Unifying fragmented market feeds</h3>
+      <p>Early work focused on normalizing inconsistent fiat, gold, and crypto data providers into a single reliable internal quote model that never breaks when one upstream source changes format.</p>
     </div>
   </article>
   <article class="story-stage">
     <span class="story-stage__node">02</span>
     <div class="story-stage__content">
-      <h3>Indexed MySQL snapshots &amp; history</h3>
-      <p>Separated latest-quote lookups from historical snapshots so repeated Telegram queries read pre-normalized records instead of hammering upstream price APIs.</p>
+      <h3>Moving quotes onto indexed MySQL snapshots</h3>
+      <p>As usage scaled, storing normalized quotes and short histories in MySQL insulated users from upstream latency and allowed instant lookups without repeated external HTTP calls.</p>
     </div>
   </article>
   <article class="story-stage">
     <span class="story-stage__node">03</span>
     <div class="story-stage__content">
-      <h3>AsyncIO Telegram delivery</h3>
-      <p>Migrated request handling onto non-blocking Python AsyncIO handlers with Dockerized service supervision for reliable continuous availability.</p>
+      <h3>Containerized AsyncIO operation</h3>
+      <p>Moving request dispatch to Python AsyncIO under Dockerized supervision kept Telegram command and inline replies crisp even during sharp market swings and traffic spikes.</p>
     </div>
   </article>
 </div>

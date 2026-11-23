@@ -16,9 +16,12 @@ export default function HeroWaveCanvas() {
     let animationFrame = 0;
     let width = 0;
     let height = 0;
+    let rectLeft = 0;
+    let rectWidth = 0;
     let pointerX = 0.52;
     let targetPointerX = 0.52;
     let time = 0;
+    let lastDrawTime = 0;
 
     const getPalette = () => {
       const isLight = document.documentElement.getAttribute('data-theme') === 'light';
@@ -100,7 +103,9 @@ export default function HeroWaveCanvas() {
 
     const resize = () => {
       const rect = region.getBoundingClientRect();
-      const ratio = Math.min(window.devicePixelRatio || 1, 2);
+      const ratio = Math.min(window.devicePixelRatio || 1, 1.5);
+      rectLeft = rect.left;
+      rectWidth = rect.width;
       width = rect.width;
       height = rect.height;
       canvas.width = Math.floor(width * ratio);
@@ -110,11 +115,14 @@ export default function HeroWaveCanvas() {
     };
 
     const shouldAnimate = () => isInView && isPageVisible && !prefersReducedMotion;
-    const animate = () => {
+    const animate = (now: number) => {
       animationFrame = 0;
       if (!shouldAnimate()) return;
-      time += 0.016;
-      drawFrame();
+      if (now - lastDrawTime >= 32) {
+        lastDrawTime = now;
+        time += 0.032;
+        drawFrame();
+      }
       animationFrame = window.requestAnimationFrame(animate);
     };
     const updateAnimation = () => {
@@ -128,8 +136,7 @@ export default function HeroWaveCanvas() {
     };
 
     const onPointerMove = (event: PointerEvent) => {
-      const rect = canvas.getBoundingClientRect();
-      const relativeX = rect.width > 0 ? (event.clientX - rect.left) / rect.width : -1;
+      const relativeX = rectWidth > 0 ? (event.clientX - rectLeft) / rectWidth : -1;
       if (relativeX >= 0 && relativeX <= 1) targetPointerX = 0.2 + relativeX * 0.6;
     };
     const onVisibilityChange = () => {

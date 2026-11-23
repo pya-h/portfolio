@@ -32,30 +32,30 @@ Authored the Rust architecture connecting async Solana RPC retrieval, Tokio coor
 
 <ArchitectureFigure diagram="program-chronicle" caption="Historical RPC retrieval and live events flow into local state and an HTTP/SSE interface." />
 
-<h2 id="story">5. The development story</h2>
+<h2 id="story">5. The project story</h2>
 
-Development progressed from reliable signature retrieval toward idempotent storage and real-time event fanout.
+On-chain services on Solana often juggle heavyweight external databases or brittle polling scripts just to reconstruct past transactions alongside live slot activity. Program Chronicle was created to unify historical synchronization, local SQLite durability, and live Server-Sent Events in one self-contained Rust process.
 
 <div class="story-timeline">
   <article class="story-stage">
     <span class="story-stage__node">01</span>
     <div class="story-stage__content">
-      <h3>Cursor-driven historical signature backfill</h3>
-      <p>Started by walking program transaction signatures backward via Solana RPC into structured local storage, establishing deterministic replay order before attaching live streams.</p>
+      <h3>Reconstructing historical transaction history</h3>
+      <p>Chronicle started as a deterministic signature walker that pages backward through RPC history for target programs, establishing reliable ordering before live event listeners ever attach.</p>
     </div>
   </article>
   <article class="story-stage">
     <span class="story-stage__node">02</span>
     <div class="story-stage__content">
-      <h3>Idempotent SQLite checkpointing</h3>
-      <p>Added transactional SQLite persistence and cursor checkpoints so restarting the binary resumes indexing without duplicating already-processed transactions.</p>
+      <h3>Adding crash-safe local checkpointing</h3>
+      <p>Persisting indexed state and cursor boundaries in SQLite allowed the indexer to restart cleanly after RPC timeouts or deployments without losing slot alignment or duplicating records.</p>
     </div>
   </article>
   <article class="story-stage">
     <span class="story-stage__node">03</span>
     <div class="story-stage__content">
-      <h3>Concurrent live tailing &amp; HTTP/SSE broadcast</h3>
-      <p>Paired Tokio async worker loops with an HTTP API and Server-Sent Events stream so downstream services receive normalized updates as new slots settle.</p>
+      <h3>Streaming live updates to clients</h3>
+      <p>Wrapping Tokio ingestion workers with HTTP endpoints and Server-Sent Events turned local on-chain indexing into a zero-broker real-time stream ready for downstream frontends and trading bots.</p>
     </div>
   </article>
 </div>

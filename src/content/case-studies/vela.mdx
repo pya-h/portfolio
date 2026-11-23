@@ -31,37 +31,37 @@ Designed and authored the Rust compiler frontend (lexer, recursive-descent parse
 
 <ArchitectureFigure diagram="vela" caption="Compiler pipeline from source text through parsing and semantic analysis to generated C11." />
 
-<h2 id="story">5. The development story</h2>
+<h2 id="story">5. The project story</h2>
 
-The compiler grew stage by stage so every language rule stayed inspectable at each layer before lowering to C11 and bundling into WebAssembly.
+Vela began as a deep exploration into building a clean, predictable systems language where compiled artifacts stay transparent enough to inspect directly in standard C11 toolchains—and interactive enough to experiment with inside the browser.
 
 <div class="story-timeline">
   <article class="story-stage">
     <span class="story-stage__node">01</span>
     <div class="story-stage__content">
-      <h3>Lexer, recursive-descent parser &amp; AST</h3>
-      <p>Established clear source tokens, operator precedence rules, and diagnostic spans so syntax errors report exact source context rather than failing opaquely later in the pipeline.</p>
+      <h3>Designing explicit syntax and diagnostics</h3>
+      <p>The project opened by shaping a lexer, recursive-descent parser, and structured AST with exact source spans so syntax mistakes produce immediate, actionable error messages instead of cryptic downstream failures.</p>
     </div>
   </article>
   <article class="story-stage">
     <span class="story-stage__node">02</span>
     <div class="story-stage__content">
-      <h3>Semantic validation &amp; symbol scopes</h3>
-      <p>Layered lexical scope tables, symbol resolution, and static validation checks before touching target code emission.</p>
+      <h3>Enforcing scopes and static semantics</h3>
+      <p>Lexical symbol tables and static type checks were layered over the AST to catch invalid bindings, mismatched signatures, and unreachable constructs prior to code emission.</p>
     </div>
   </article>
   <article class="story-stage">
     <span class="story-stage__node">03</span>
     <div class="story-stage__content">
-      <h3>Portable C11 emission</h3>
-      <p>Implemented the C11 code generator so Vela constructs map cleanly onto inspectable C declarations, control flow, and standard toolchain compilation.</p>
+      <h3>Targeting portable C11</h3>
+      <p>Rather than tying programs to a single opaque VM bytecode, the backend lowers verified Vela programs into idiomatic C11—making generated control flow inspectable and compilable via standard GCC/Clang toolchains.</p>
     </div>
   </article>
   <article class="story-stage">
     <span class="story-stage__node">04</span>
     <div class="story-stage__content">
-      <h3>In-repository WebAssembly IDE</h3>
-      <p>Compiled the Rust frontend diagnostics and emitter to WebAssembly so source code, compiler feedback, and lowered output run client-side inside the repository workspace.</p>
+      <h3>Bringing compilation into the browser</h3>
+      <p>To shorten the feedback loop when testing language ideas, the core compiler pipeline was packaged into WebAssembly so users can write Vela code and inspect diagnostics and emitted C side by side without local installation.</p>
     </div>
   </article>
 </div>

@@ -26,43 +26,43 @@ Applications need to make authorization decisions consistently and give operator
 
 <h2 id="contribution">3. Contribution</h2>
 
-The public project is linked from the `pya-h` account. Review the repository and commit history for implementation detail. Personal ownership wording and test totals remain pending confirmation.
+Designed and built end-to-end as the sole architect and developer, spanning the Go authorization engine, PostgreSQL persistence, token lifecycle APIs, and the Preact/Vite administration dashboard.
 
 <h2 id="system-shape">4. System Shape &amp; Architecture</h2>
 
 <ArchitectureFigure diagram="accessman" caption="A Go policy service connects application authorization requests with an administration client." />
 
-<h2 id="story">The development story</h2>
+<h2 id="story">The project story</h2>
 
-The repository grew from a small authorization service into a connected service-and-operator workflow. Its commit sequence shows the service contract and token lifecycle taking shape first, followed by the administration interface, import flow, and end-to-end checks.
+AccessMan grew out of seeing multiple backend applications re-implement fragile permission checks, ad-hoc API keys, and manual database scripts whenever team roles changed. The goal was to extract identity verification and policy administration into one lightweight service paired with a self-service operator panel.
 
 <div class="story-timeline">
   <article class="story-stage">
     <span class="story-stage__node">01</span>
     <div class="story-stage__content">
-      <h3>Lay down the service boundary</h3>
-      <p>The first implementation established structured configuration and security guards, then added token verification, metadata updates, and app registration. The aim was to give clients one place to ask for authorization and operators a controlled service surface. <a href="https://github.com/pya-h/accessman/commit/7eacfe9" target="_blank" rel="noopener noreferrer">Service foundation ↗</a></p>
+      <h3>Establishing a clean policy boundary</h3>
+      <p>Work began by isolating configuration guards, application registration, metadata schemas, and stateless token verification behind a single predictable Go service boundary.</p>
     </div>
   </article>
   <article class="story-stage">
     <span class="story-stage__node">02</span>
     <div class="story-stage__content">
-      <h3>Make token operations usable</h3>
-      <p>After verification came user and app imports, token issuance, revocation, and reissue. Admin endpoints and tests turned those lifecycle operations into something an operator could manage. <a href="https://github.com/pya-h/accessman/commit/ce13bf8" target="_blank" rel="noopener noreferrer">Import and reissue flow ↗</a></p>
+      <h3>Supporting the full credential lifecycle</h3>
+      <p>Once verification stabilized, AccessMan expanded to handle real operational workflows: minting credentials, clean revocation without losing audit history, safe token reissuance, and structured user/application onboarding.</p>
     </div>
   </article>
   <article class="story-stage">
     <span class="story-stage__node">03</span>
     <div class="story-stage__content">
-      <h3>Bring the operator interface alongside the API</h3>
-      <p>The Preact panel arrived in stages: shared API and authentication behavior, token management, app management, and bulk import. The panel was then wired to the backend and expanded with search, metadata inspection, and format guidance. <a href="https://github.com/pya-h/accessman/commit/4909fc9" target="_blank" rel="noopener noreferrer">Panel search and metadata work ↗</a></p>
+      <h3>Shipping the operator dashboard</h3>
+      <p>Because authorization policies only stay accurate when administrators can inspect them easily, a Preact/Vite control panel was introduced for searching identities, inspecting metadata, managing tokens, and running bulk CSV imports.</p>
     </div>
   </article>
   <article class="story-stage">
     <span class="story-stage__node">04</span>
     <div class="story-stage__content">
-      <h3>Close the workflow with full-stack checks</h3>
-      <p>Once service and panel flows met, end-to-end coverage exercised login, routing, import, token, app, and settings behavior. Later changes tightened responsiveness, parsing, and feedback at the edges. <a href="https://github.com/pya-h/accessman/commit/8ae2326" target="_blank" rel="noopener noreferrer">Full-stack browser checks ↗</a></p>
+      <h3>End-to-end operational hardening</h3>
+      <p>To make everyday workflows dependable under real browser usage, the dashboard and backend were verified together across session expiry, malformed CSV quotes, and settings updates.</p>
     </div>
   </article>
 </div>

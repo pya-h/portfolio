@@ -295,13 +295,6 @@ export default function CatalogExplorer({ initialProjects }: Props) {
       criteria.language, criteria.stack, criteria.stage].some((values) => values.length > 0)) ||
     criteria.sort !== 'curated';
 
-  const handleCardSpotlight = (e: PointerEvent) => {
-    const el = e.currentTarget as HTMLElement;
-    const rect = el.getBoundingClientRect();
-    el.style.setProperty('--mouse-x', `${e.clientX - rect.left}px`);
-    el.style.setProperty('--mouse-y', `${e.clientY - rect.top}px`);
-  };
-
   return (
     <div class="space-y-6">
       {/* Catalog controls and accessible multi-select filters */}
@@ -483,7 +476,6 @@ export default function CatalogExplorer({ initialProjects }: Props) {
                   {laneProjects.map((p) => (
                     <div
                       key={p.id}
-                      onPointerMove={handleCardSpotlight}
                       class="bento-card bento-card-interactive rounded-2xl p-4 sm:p-5 flex flex-col justify-between relative overflow-hidden group"
                     >
                       <div
@@ -494,19 +486,19 @@ export default function CatalogExplorer({ initialProjects }: Props) {
                       <div>
                         <div class="flex items-center justify-between gap-2 mb-2.5">
                           <div class="flex items-center gap-1.5 flex-wrap">
+                            {p.scopeTier && (
+                              <span class="px-1.5 py-0.5 rounded text-[10px] font-mono font-bold text-(--ink-primary) bg-(--bg-surface-muted) border border-(--border-subtle)">
+                                {p.scopeTier}
+                              </span>
+                            )}
                             {p.sourceVisibility === 'private-nda' ? (
                               <span class="px-1.5 py-0.5 rounded text-[10px] font-mono text-(--accent-status) bg-(--accent-status-dim)">
-                                NDA Boundary
+                                Source Private (NDA)
                               </span>
                             ) : (
-                              <>
-                                <span class="px-1.5 py-0.5 rounded text-[10px] font-mono font-bold text-(--ink-primary) bg-(--bg-surface-muted) border border-(--border-subtle)">
-                                  {p.scopeTier}
-                                </span>
-                                <span class="px-1.5 py-0.5 rounded text-[10px] font-mono text-(--accent-systems) bg-(--accent-systems-dim)">
-                                  {p.account}
-                                </span>
-                              </>
+                              <span class="px-1.5 py-0.5 rounded text-[10px] font-mono text-(--accent-systems) bg-(--accent-systems-dim)">
+                                {p.account}
+                              </span>
                             )}
                             {p.hasTestSuite && (
                               <span class="px-1.5 py-0.5 rounded text-[10px] font-mono text-(--accent-signal) bg-(--accent-signal-dim)">

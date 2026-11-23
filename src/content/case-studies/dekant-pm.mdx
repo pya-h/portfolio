@@ -38,37 +38,37 @@ Architected and implemented nearly the entire project from scratch for the four-
 
 <AmmClusterBlock />
 
-<h2 id="story">The development story</h2>
+<h2 id="story">The project story</h2>
 
-The commit history shows a project that expanded in layers: first a market model and on-chain instruction surface, then math and trade paths, and finally the supporting service, interface, and operating tools. Repeated review and correction work kept those layers aligned as the product grew.
+DekantPM started from a frustration with how conventional binary prediction markets compress real-world uncertainty into rigid yes/no thresholds. Building for the Colosseum Solana Frontier Hackathon gave us an opportunity to ask what an automated market maker looks like when traders can express continuous belief distributions across price intervals on Solana.
 
 <div class="story-timeline">
   <article class="story-stage">
     <span class="story-stage__node">01</span>
     <div class="story-stage__content">
-      <h3>Define the market state and instruction surface</h3>
-      <p>Development opened with market-state definitions, creation and administration instructions, and the first trading operations. This set the account model that the later math and product flows had to respect. <a href="https://github.com/pya-h/dekant-pm/commit/8f51de8" target="_blank" rel="noopener noreferrer">Market-state definitions ↗</a></p>
+      <h3>Designing a fixed-point market foundation</h3>
+      <p>The initial build focused strictly on core market-state accounts, administrative lifecycle instructions, and deterministic bin accounting under Solana's tight account size and compute constraints.</p>
     </div>
   </article>
   <article class="story-stage">
     <span class="story-stage__node">02</span>
     <div class="story-stage__content">
-      <h3>Turn the continuous model into trade paths</h3>
-      <p>The math moved from market definitions into AMM behavior. The formulas were revised against the reference model, and the trading API grew to support buy and sell operations that move the market toward a requested price. <a href="https://github.com/pya-h/dekant-pm/commit/51303e7" target="_blank" rel="noopener noreferrer">Trade-to-price path ↗</a></p>
+      <h3>Translating continuous distributions into live trades</h3>
+      <p>Once the state layout held, mathematical research from companion prototypes matured into executable buy, sell, and trade-to-price AMM curves—turning belief updates across multiple bins into atomic swaps.</p>
     </div>
   </article>
   <article class="story-stage">
     <span class="story-stage__node">03</span>
     <div class="story-stage__content">
-      <h3>Connect the program to services and a client</h3>
-      <p>A backend and indexer were added around the program, followed by market discovery, detail views, and binary, multi-choice, and continuous trading flows. A developer toolkit gave operators a direct way to exercise program operations. <a href="https://github.com/pya-h/dekant-pm/commit/975a1c7" target="_blank" rel="noopener noreferrer">Trading execution flow ↗</a></p>
+      <h3>Connecting indexers, tooling, and trading flows</h3>
+      <p>To make the protocol operable end-to-end, an off-chain indexer, operator CLI toolkit, and web interface grew around the program to support market creation, discovery, binary, multi-choice, and continuous range trading.</p>
     </div>
   </article>
   <article class="story-stage">
     <span class="story-stage__node">04</span>
     <div class="story-stage__content">
-      <h3>Refine the math, recovery paths, and product feedback</h3>
-      <p>Later passes added simulations and expanded verification while addressing numerical boundaries, indexer recovery, authorization, and client behavior. The work shifted from feature breadth toward making edge cases predictable across the program, service, and interface. <a href="https://github.com/pya-h/dekant-pm/commit/85209a4" target="_blank" rel="noopener noreferrer">Cross-layer review and fixes ↗</a></p>
+      <h3>Hardening numerical bounds and edge behavior</h3>
+      <p>As realistic simulation workloads hit extreme tail ranges and wide multi-bin spreads, the focus shifted from feature breadth to numerical stability, overflow guards, indexer recovery, and transparent client failure reporting.</p>
     </div>
   </article>
 </div>

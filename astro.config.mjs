@@ -13,6 +13,10 @@ export default defineConfig({
   site: siteUrl,
   base: normalizedBase,
   trailingSlash: 'always',
+  prefetch: {
+    prefetchAll: true,
+    defaultStrategy: 'hover',
+  },
   integrations: [
     preact(),
     mdx(),

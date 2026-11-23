@@ -112,10 +112,9 @@ body {
   position: fixed;
   pointer-events: none;
   border-radius: 9999px;
-  filter: blur(90px);
+  filter: blur(56px);
   z-index: 0;
-  opacity: 0.42;
-  will-change: transform;
+  opacity: 0.36;
   animation: aurora-drift 18s ease-in-out infinite;
 }
 
@@ -246,8 +245,8 @@ body {
 
 .glass-panel {
   background-color: var(--bg-glass);
-  backdrop-filter: blur(18px) saturate(165%);
-  -webkit-backdrop-filter: blur(18px) saturate(165%);
+  backdrop-filter: blur(8px) saturate(140%);
+  -webkit-backdrop-filter: blur(8px) saturate(140%);
 }
 
 /* Shimmer / Gradient Display Highlight */
@@ -371,21 +370,18 @@ body {
   animation-play-state: paused;
 }
 
-/* Choreographed Scroll Reveal Utilities with Blur-to-Focus & Stagger */
+/* Choreographed Scroll Reveal Utilities */
 .js-enabled .reveal-item {
   opacity: 0;
-  transform: translateY(22px) scale(0.985);
-  filter: blur(4px);
-  transition: opacity 560ms cubic-bezier(0.16, 1, 0.3, 1),
-              transform 560ms cubic-bezier(0.16, 1, 0.3, 1),
-              filter 560ms cubic-bezier(0.16, 1, 0.3, 1);
-  transition-delay: calc(var(--stagger, 0) * 75ms);
+  transform: translate3d(0, 14px, 0);
+  transition: opacity 380ms cubic-bezier(0.2, 0.85, 0.25, 1),
+              transform 380ms cubic-bezier(0.2, 0.85, 0.25, 1);
+  transition-delay: min(calc(var(--stagger, 0) * 45ms), 220ms);
 }
 
 .js-enabled .reveal-item.is-visible {
   opacity: 1;
-  transform: translateY(0) scale(1);
-  filter: blur(0);
+  transform: translate3d(0, 0, 0);
 }
 
 /* Numeric alignment */
@@ -529,8 +525,8 @@ body::before {
   z-index: 40;
   border-bottom: 1px solid var(--border-subtle);
   background: var(--header-glass);
-  backdrop-filter: blur(18px) saturate(150%);
-  -webkit-backdrop-filter: blur(18px) saturate(150%);
+  backdrop-filter: blur(10px) saturate(140%);
+  -webkit-backdrop-filter: blur(10px) saturate(140%);
 }
 
 .site-header__inner {
@@ -1439,7 +1435,7 @@ body::before {
   border-radius: 1rem;
   background: var(--bg-glass);
   box-shadow: 0 14px 36px -28px var(--ink-primary);
-  backdrop-filter: blur(14px);
+  backdrop-filter: blur(8px);
   pointer-events: auto;
 }
 
@@ -1535,37 +1531,37 @@ body::before {
 }
 
 ::view-transition-old(root) {
-  animation: page-leave 180ms ease both;
+  animation: page-leave 100ms ease both;
 }
 
 ::view-transition-new(root) {
-  animation: page-enter 320ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
+  animation: page-enter 190ms cubic-bezier(0.2, 0.85, 0.25, 1) both;
 }
 
 ::view-transition-old(page-title) {
-  animation: title-leave 140ms ease both;
+  animation: title-leave 90ms ease both;
 }
 
 ::view-transition-new(page-title) {
-  animation: title-enter 280ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
+  animation: title-enter 180ms cubic-bezier(0.2, 0.85, 0.25, 1) both;
 }
 
 @keyframes page-leave {
-  to { opacity: 0; transform: translateY(-0.35rem); }
+  to { opacity: 0; transform: translate3d(0, -0.25rem, 0); }
 }
 
 @keyframes page-enter {
-  from { opacity: 0; transform: translateY(0.65rem); }
-  to { opacity: 1; transform: translateY(0); }
+  from { opacity: 0; transform: translate3d(0, 0.45rem, 0); }
+  to { opacity: 1; transform: translate3d(0, 0, 0); }
 }
 
 @keyframes title-leave {
-  to { opacity: 0; transform: translateY(-0.2rem); }
+  to { opacity: 0; }
 }
 
 @keyframes title-enter {
-  from { opacity: 0; transform: translateY(0.35rem); }
-  to { opacity: 1; transform: translateY(0); }
+  from { opacity: 0; transform: translate3d(0, 0.25rem, 0); }
+  to { opacity: 1; transform: translate3d(0, 0, 0); }
 }
 
 @keyframes orbit-turn {
@@ -1573,15 +1569,15 @@ body::before {
 }
 
 @keyframes atlas-scroll-in {
-  from { opacity: 0.45; transform: translateY(1rem); }
-  to { opacity: 1; transform: translateY(0); }
+  from { opacity: 0.45; transform: translate3d(0, 0.85rem, 0); }
+  to { opacity: 1; transform: translate3d(0, 0, 0); }
 }
 
 @supports (animation-timeline: view()) {
-  .scroll-enter {
+  .scroll-enter:not(.reveal-item) {
     animation: atlas-scroll-in linear both;
     animation-timeline: view(block);
-    animation-range: entry 0% entry 45%;
+    animation-range: entry 0% entry 35%;
   }
 }
 

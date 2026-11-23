@@ -33,12 +33,18 @@ export default function CommandPalette({ items }: Props) {
     };
 
     const onOpenEvent = () => setOpen(true);
+    const onBeforeSwap = () => {
+      setOpen(false);
+      document.body.style.overflow = '';
+    };
 
     window.addEventListener('keydown', onKeyDown);
     window.addEventListener('open-command-palette', onOpenEvent);
+    document.addEventListener('astro:before-swap', onBeforeSwap);
     return () => {
       window.removeEventListener('keydown', onKeyDown);
       window.removeEventListener('open-command-palette', onOpenEvent);
+      document.removeEventListener('astro:before-swap', onBeforeSwap);
     };
   }, [open]);
 
@@ -86,6 +92,8 @@ export default function CommandPalette({ items }: Props) {
       e.preventDefault();
       const target = listRef.current?.querySelectorAll<HTMLAnchorElement>('a')[selectedIndex];
       if (target) {
+        setOpen(false);
+        document.body.style.overflow = '';
         target.click();
       }
     }
