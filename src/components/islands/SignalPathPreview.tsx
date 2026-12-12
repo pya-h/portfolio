@@ -121,9 +121,9 @@ const LAYERS: LayerInfo[] = [
         external: true,
       },
       {
-        title: 'Omenium iOS App',
+        title: 'Omenium App',
         tag: 'App Store Live',
-        desc: 'Native Swift trading client with a public App Store listing.',
+        desc: 'Crypto price-prediction game at Coyab (React Native client by the mobile team); backend and APIs built by Pedram.',
         href: 'https://apps.apple.com/ro/app/omenium/id6474731194',
         external: true,
       },

@@ -23,7 +23,7 @@ export const skills: SkillRecord[] = [
     name: 'Solidity & EVM Smart Contracts',
     domain: 'blockchain',
     evidenceLevel: 'substantial-build',
-    projectIds: ['askaround', 'tayadex-backend'],
+    projectIds: ['askaround', 'omenarena', 'tayadex-backend'],
     experienceIds: ['coyab'],
   },
   {
@@ -57,8 +57,8 @@ export const skills: SkillRecord[] = [
     name: 'Go (Golang)',
     domain: 'backend',
     evidenceLevel: 'production',
-    projectIds: ['pythpal', 'accessman'],
-    experienceIds: ['coyab'],
+    projectIds: ['pythpal', 'anyshape', 'telebot-kitchen'],
+    experienceIds: ['umbralabs', 'coyab'],
   },
   {
     id: 'python',
@@ -145,9 +145,9 @@ export const skills: SkillRecord[] = [
     experienceIds: ['umbralabs', 'freelance'],
   },
   {
-    id: 'swift-ios',
-    name: 'Swift & SwiftUI (iOS)',
-    domain: 'frontend',
+    id: 'mobile-backend',
+    name: 'Mobile App Backends (APIs for React Native clients)',
+    domain: 'backend',
     evidenceLevel: 'production',
     projectIds: ['omenium-ios'],
     experienceIds: ['coyab'],

@@ -18,7 +18,6 @@ const pendingTestCounts = [
   ['hide-n-seed-tests', 'hide-n-seed', '28 tests', 'Hide-n-Seed test suite'],
   ['anyshape-tests', 'anyshape', '34 tests', 'Anyshape test suite'],
   ['telebot-kitchen-tests', 'telebot-kitchen', '26 tests', 'Telebot Kitchen test suite'],
-  ['omenium-ios-tests', 'omenium-ios', '30 tests', 'Omenium iOS test suite'],
   ['winmore-tests', 'winmore', '40 tests', 'Winmore test suite'],
   ['lnctrl-tests', 'lnctrl', '18 tests', 'lnctrl test suite'],
   ['ng-forms-tests', 'ng-forms-app', '24 tests', 'ng-forms-app test suite'],
