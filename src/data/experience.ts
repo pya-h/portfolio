@@ -13,11 +13,12 @@ export const experiences: Experience[] = [
     highlights: [
       'Engineered Pyron (pyron.fi) protocol modules, backend indexing pipelines, TypeScript SDKs, and frontend integrations across Rust/Anchor, NestJS, and PostgreSQL (source code under NDA).',
       'Architected DekantPM end-to-end across its Solana program, AMM math logic, backend services, frontend MVP, and trading UI for the Colosseum Solana Frontier Hackathon.',
-      'Built Program Chronicle in Rust as a real-time multi-program Solana VM indexer backed by PostgreSQL, and the unified Pyth price service (PythPal, Go) and early-access token service (AccessMan) used by Pyron.',
+      'Built Program Chronicle in Rust as a real-time multi-program SVM indexer backed by SQLite, serving account state and events over HTTP + SSE.',
+      'Built the public versions of Pyron supporting services: the unified Pyth price service (PythPal, Go) and the early-access access-manager service (AccessMan, TypeScript).',
       'Built dashboards, admin panels, and service frontends with Next.js, React, and HTMX.',
     ],
     projectIds: ['pyron', 'dekant-pm', 'program-chronicle', 'pythpal', 'accessman'],
-    claimIds: ['dekant-instructions', 'dekant-tests', 'accessman-tests'],
+    claimIds: ['dekant-instructions', 'dekant-tests'],
     skills: ['rust', 'solana', 'amm-math', 'typescript-node', 'postgresql'],
   },
   {
@@ -28,13 +29,13 @@ export const experiences: Experience[] = [
     period: 'Dec 2023 – Mar 2026',
     location: 'Tehran / Hybrid',
     description:
-      'Progressed from junior to senior backend engineer across two products: Omenium, a Web2 crypto price-prediction game on iOS and Android, and OmenArena, a Gnosis-based EVM prediction-market web app (source private under company NDA).',
+      'Progressed from junior to senior backend engineer across two products: Omenium, a prediction-market product with a React Native iOS/Android client, and OmenArena, a Gnosis CTF prediction-market web app (Next.js + NestJS) deployed to production on Kubernetes (source private under company NDA).',
     highlights: [
-      'Omenium (first project): built the backend services, REST APIs, operator tools, and admin panels for a crypto price-prediction game with leaderboards and leagues; the React Native client was built by the mobile team. Built OmenBot to drive bots through leagues and edge cases.',
-      'OmenArena: built the NestJS/PostgreSQL backend and Gnosis Conditional Tokens integrations for an EVM prediction market with a Next.js frontend, and deployed both to production on Kubernetes.',
+      'Omenium: built the backend services, REST APIs, operator tools, and admin panels for the prediction-market product; the React Native client was built by the mobile team. Built OmenBot to drive bots through leagues and edge cases.',
+      'OmenArena: built its Gnosis Conditional Token Framework integrations plus Next.js frontend and NestJS backend, and deployed both to production on Kubernetes.',
       'Ran services with production metrics, structured logging, and observability (Prometheus, Grafana, Loki); built React, Angular, and Next.js admin dashboards, Gnosis CTF try-out apps, and Polymarket scrapers.',
     ],
-    projectIds: ['omenium-ios', 'omenarena', 'askaround'],
+    projectIds: ['omenium-ios', 'omenarena'],
     claimIds: [],
     skills: ['typescript-node', 'solidity', 'defi-lending', 'postgresql', 'redis', 'docker', 'react-preact', 'mobile-backend'],
   },
